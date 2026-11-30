@@ -62,8 +62,11 @@ section.topic h4{margin:20px 0 6px;font-size:16px}
 .formula{background:var(--surface-2);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}
 .formula math[display="block"]{margin:4px 0}
 math{font-size:1.06em}
+.katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
 .note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
 .tip{border-left:4px solid var(--good);background:var(--good-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+.example{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+.example b:first-child{color:var(--accent)}
 .key{border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
 table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
 th,td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
@@ -131,8 +134,8 @@ footer{margin-top:50px;color:var(--muted);font-size:13.5px;border-top:1px solid 
 <div class="layout">
 <nav class="toc" aria-label="Mục lục">
   <div class="brand">Ôn tập LLM · CO5317</div>
-  <div class="sub">Lý thuyết · Bài tập · 7 LAB</div>
-  <h4>Phần A · Lý thuyết</h4>
+  <div class="sub">Bài giảng · Giải bài tập · 7 LAB</div>
+  <h4>Phần A · Bài giảng lý thuyết</h4>
   <a href="#t1">1. Mô hình ngôn ngữ &amp; sinh chuỗi</a>
   <a href="#t2">2. RNN, teacher forcing, GRU/LSTM</a>
   <a href="#t3">3. Seq2seq &amp; attention</a>
@@ -143,7 +146,16 @@ footer{margin-top:50px;color:var(--muted);font-size:13.5px;border-top:1px solid 
   <a href="#t8">8. BART/BARTpho &amp; fine-tune seq2seq</a>
   <a href="#t9">9. Phân rã ma trận, PEFT &amp; LoRA</a>
   <a href="#t10">10. Hàm loss &amp; độ đo</a>
-  <h4>Phần B · Giảng giải LAB</h4>
+  <h4>Phần B · Giải bài tập trên lớp</h4>
+  <a href="#ex1">Buổi 1 · LM đếm tiền tố</a>
+  <a href="#ex2">Buổi 2 · RNN, teacher forcing</a>
+  <a href="#ex3">Buổi 3 · Seq2seq ± attention</a>
+  <a href="#ex4">Buổi 4 · Self-attention</a>
+  <a href="#ex5">Buổi 5 · MLM</a>
+  <a href="#ex6">Bài 6 · BERT [CLS] sentiment</a>
+  <a href="#ex7">Bài 7 · BK-GPT, soft prompt</a>
+  <a href="#ex8">Bài 8 · Causal mask, last token</a>
+  <h4>Phần C · Giảng giải LAB</h4>
   <a href="#lab1">LAB 1 · RNN Language Model</a>
   <a href="#lab2">LAB 2 · Seq2seq (+attention)</a>
   <a href="#lab3">LAB 3 · Transformer</a>
@@ -159,16 +171,18 @@ footer{margin-top:50px;color:var(--muted);font-size:13.5px;border-top:1px solid 
   <a href="#t1">1. Mô hình ngôn ngữ &amp; sinh chuỗi</a><a href="#t2">2. RNN</a><a href="#t3">3. Seq2seq &amp; attention</a>
   <a href="#t4">4. Transformer</a><a href="#t5">5. Attention mask</a><a href="#t6">6. BERT</a><a href="#t7">7. GPT</a>
   <a href="#t8">8. BART</a><a href="#t9">9. LoRA</a><a href="#t10">10. Loss &amp; độ đo</a>
+  <a href="#ex1">Bài tập Buổi 1</a><a href="#ex2">Buổi 2</a><a href="#ex3">Buổi 3</a><a href="#ex4">Buổi 4</a><a href="#ex5">Buổi 5</a><a href="#ex6">Bài 6</a><a href="#ex7">Bài 7</a><a href="#ex8">Bài 8</a>
   <a href="#lab1">LAB 1</a><a href="#lab2">LAB 2</a><a href="#lab3">LAB 3</a><a href="#lab4">LAB 4</a><a href="#lab5">LAB 5</a><a href="#lab6">LAB 6</a><a href="#lab7">LAB 7</a>
   <a href="quiz.html"><b>→ Trang trắc nghiệm &amp; tự luận</b></a>
 </details>
 
 <header class="hero">
   <h1>Ôn tập Mô hình Ngôn ngữ Lớn (CO5317)</h1>
-  <p>Trang này gom lại những phần lý thuyết trong slide <b>được dùng thật sự</b> trong bài tập trên lớp (Buổi 1–5, bài 6–8) và 7 bài LAB, rồi giảng lại từng LAB theo đúng code trong repo: chạy thế nào, dòng code nào làm gì, dựa trên lý thuyết nào.</p>
+  <p>Trang gồm ba phần. <b>Phần A</b> giảng lại lý thuyết trong slide mà bài tập và LAB thật sự dùng, đi từ vấn đề và trực giác đến công thức, kèm ví dụ số nhỏ. <b>Phần B</b> hướng dẫn giải từng bài tập trên lớp (Buổi 1–5, bài 6–8): cách nghĩ, từng bước, cách làm bằng Excel, bảng kết quả đầy đủ và lỗi hay gặp. <b>Phần C</b> giảng từng LAB theo đúng code trong repo: chạy thế nào, dòng code nào làm gì, dựa trên lý thuyết nào.</p>
   <p>Mỗi chủ đề có nhãn <span class="tag ex">Buổi x</span> và <span class="tag lab">LAB y</span> cho biết nó được áp dụng ở đâu. Các ô viền xanh nét đứt là <b>bộ tính tương tác</b>: chúng dùng đúng số liệu của đề trên lớp, nên bạn có thể đổi đầu vào và xem từng bước.</p>
   <div class="actions">
     <a class="btn primary" href="quiz.html">Làm trắc nghiệm &amp; tự luận →</a>
-    <a class="btn" href="#lab1">Đi thẳng tới phần LAB</a>
+    <a class="btn" href="#partB">Giải bài tập trên lớp</a>
+    <a class="btn" href="#lab1">Giảng giải LAB</a>
   </div>
 </header>

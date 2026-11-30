@@ -31,7 +31,7 @@ Các bài tập LAB được tổ chức tách biệt trên từng nhánh (branc
 
 ## 📘 Trang ôn tập (thư mục `study-guide/`)
 
-* **`study-guide/index.html`**: tóm tắt lý thuyết (10 chủ đề được dùng trong bài tập và LAB) và giảng giải 7 LAB (luồng chạy, code chính, lý thuyết áp dụng, câu hỏi đọc hiểu). Có bộ tính tương tác dùng đúng số liệu của Buổi 1–5.
+* **`study-guide/index.html`**: (A) bài giảng lý thuyết 10 chủ đề được dùng trong bài tập và LAB, đi từ trực giác đến công thức kèm ví dụ số nhỏ; (B) hướng dẫn giải chi tiết bài tập trên lớp Buổi 1–5 và bài 6–8 (cách nghĩ, từng bước, cách làm bằng Excel, bảng kết quả, lỗi hay gặp); (C) giảng giải 7 LAB (luồng chạy, code chính, lý thuyết áp dụng, câu hỏi đọc hiểu). Có bộ tính tương tác dùng đúng số liệu của đề.
 * **`study-guide/quiz.html`**: 49 câu trắc nghiệm và 12 bài tự luận; bấm **OK** để xem đáp án và lời giải chi tiết.
 * Mở trực tiếp bằng trình duyệt, không cần mạng (công thức đã được dựng sẵn thành MathML).
 * Muốn sửa nội dung: sửa các file trong `study-guide/_build/src/`, rồi chạy `npm install` và `npm run build` trong `study-guide/_build/`. File `solve.py` tính lại toàn bộ đáp số của phần tự luận.

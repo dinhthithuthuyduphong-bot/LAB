@@ -10,6 +10,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>3 từ (cách nhau dấu phẩy) <input type="text" data-expect-text="ang, em, anh" style="width:180px"></label><label>Số lượng số đã dùng <input type="text" data-expect="11"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Đếm số từ của mỗi loại, kiểm tra tổng bằng 10.</li><li>Vẽ cây tiền tố: (rỗng) → a/e → an/em → anh/ang/eos…; tại mỗi nút ghi số từ đi qua.</li><li>Mỗi nút cho một phân bố = số ở nhánh con / số ở nút; xếp giảm dần, cộng dồn thành ngưỡng %.</li><li>Lần lượt lấy từng số: so với ngưỡng để chọn ký tự; một khả năng 100% vẫn tiêu một số; gặp eos thì sang từ mới.</li></ol></div>
 <h4>(a) Bảng xác suất</h4>
 <div class="table-wrap"><table>
 <tr><th>Tiền tố</th><th>Từ khớp</th><th>Phân bố (giảm dần)</th><th>Hàm quyết định</th></tr>
@@ -47,6 +48,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>loss₁ <input type="text" data-expect="2.534715"></label><label>Tổng (teacher forcing) <input type="text" data-expect="5.239009"></label><label>Tổng (non-teacher) <input type="text" data-expect="5.256251"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Bước 1: wxh·x₁ = cột của ký tự đầu vào; cộng whh·h₀ + bias (h₀ = 0 nên chỉ còn bias); lấy tanh được h₁.</li><li>why·h₁ ra 4 điểm, softmax ra xác suất, loss₁ = −log₂ p(ký tự đúng).</li><li>Bước 2: tính whh·h₁ + bias một lần, dùng cho cả hai chế độ; chỉ đổi cột wxh (ký tự thật hay ký tự dự đoán).</li><li>Nhãn bước 2 luôn là ký tự thật; cộng hai loss.</li></ol></div>
 <h4>(a) Bước 1: x₁ = 'e' = [0, 1, 0, 0]ᵀ, h₀ = 0</h4>
 <p>wxh·x₁ = cột "e" = [0.846060, 0.871522, 0.092240]; whh·h₀ + bias = [0.567001, 0.567001, 0.567001].</p>
 <p>Tổng = [1.413061, 1.438523, 0.659241], nên <b>h₁ = tanh(…) = [0.888142, 0.893400, 0.577858]</b>.</p>
@@ -78,6 +80,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>α₃ <input type="text" data-expect="0.449078"></label><label>c₁ (thành phần 1) <input type="text" data-expect="0.349588"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Chấm điểm: tích vô hướng s·hᵢ cho từng trạng thái encoder.</li><li>Softmax các điểm thành α (EXP rồi chia tổng).</li><li>c = Σ αᵢ hᵢ, tính riêng từng thành phần.</li><li>Ghép [s; c]: s ở trước, c ở sau.</li></ol></div>
 <div class="table-wrap"><table>
 <tr><th>Encoder</th><th>Dot product s·hᵢ</th><th>EXP</th><th>α</th></tr>
 <tr><td>h₁</td><td class="num">0.5·0.2 + 0.9·0.5 + 0.2·0.1 = 0.57</td><td class="num">1.768267</td><td class="num">0.289223</td></tr>
@@ -98,6 +101,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>z₁ <input type="text" data-expect="0.674828"></label><label>z₂ <input type="text" data-expect="1.040582"></label><label>z₃ <input type="text" data-expect="0.79421"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Lấy q của từ đang hỏi (bạn), k và v của mọi từ trong câu (có thể chép từ Buổi 4).</li><li>Điểm = q·k, chia √3.</li><li>Softmax chỉ trên 3 từ của câu.</li><li>z = Σ αⱼ vⱼ.</li></ol></div>
 <p>Dùng lại kết quả Buổi 4: q(bạn) = [1.3960, 1.2653, 1.0625]; k(Tôi) = [0.8920, 0.9654, 0.4771], k(thích) = [1.0683, 1.0118, 0.4310], k(bạn) = [1.4443, 1.5302, 0.6872]; v(Tôi) = [0.7026, 0.7981, 0.6819], v(thích) = [0.4413, 0.9045, 0.4464], v(bạn) = [0.7654, 1.1898, 0.9864].</p>
 <div class="table-wrap"><table>
 <tr><th>Key</th><th>Score q·k</th><th>/√3</th><th>EXP</th><th>Softmax</th><th>softmax·v</th></tr>
@@ -118,6 +122,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>p(hate) <input type="text" data-expect="0.001015"></label><label>loss (−ln) <input type="text" data-expect="6.892772"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Viết câu sau khi che: "I [MASK] you". Nhận ra nó trùng câu (1) che "like" của Buổi 5.</li><li>Vì đầu vào giống hệt, z_[MASK] và các xác suất đầu ra giống Buổi 5; chỉ đổi nhãn.</li><li>Lấy p(hate) từ bảng softmax; loss = −ln p.</li></ol></div>
 <p><b>Nhận xét then chốt:</b> sau khi che, câu thành "I [MASK] you", giống hệt câu (1) khi che "like". Đầu vào X giống nhau, nên Q, K, V, attention và \(z_{MASK}\) đều giống Buổi 5. Chỉ có <b>nhãn</b> đổi từ "like" sang "hate".</p>
 <p>X_[MASK] = tổng các hàng WE = [2.36, 2.46, 3.18, 2.1]; hàng [MASK] của (QKᵀ)/√3 = [7.139766, 46.855311, 10.875705], nên A ≈ [0, 1, 0] và z_[MASK] = v_[MASK] = [3.799, 5.489, 3.3504].</p>
 <div class="table-wrap"><table>
@@ -141,6 +146,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>p(positive) <input type="text" data-expect="0.439864"></label><label>loss (−ln) <input type="text" data-expect="0.821289"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Thêm CLS = [1,1,1,1] làm token thứ nhất; q, k, v của CLS = tổng từng cột của WQ, WK, WV.</li><li>Tính điểm q_CLS·k với 4 token, chia √3, softmax.</li><li>e_CLS = Σ α·v.</li><li>Logit = W_out·e_CLS (2 số), softmax, loss = −ln p(positive). Ghi rõ giả thiết hàng 1 = positive.</li></ol></div>
 <p>Với e_CLS = [1, 1, 1, 1], các tích e·W chính là <b>tổng theo cột</b>: q_CLS = [2.47, 1.96, 1.55], k_CLS = [2.38, 2.38, 1.15], v_CLS = [1.67, 2.17, 1.36]. q, k, v của Tôi, thích, bạn lấy từ Buổi 4.</p>
 <div class="table-wrap"><table>
 <tr><th>Key</th><th>q_CLS·k</th><th>/√3</th><th>EXP</th><th>Softmax</th><th>softmax·v</th></tr>
@@ -164,6 +170,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>Câu 1: loss (−log₁₀) <input type="text" data-expect="0.823919"></label><label>Câu 3: loss (−log₁₀) <input type="text" data-expect="0.905476"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Viết chuỗi 6 token; MASK có e = q = k = v = 0.</li><li>Token cuối là MASK nên q = 0, mọi điểm bằng 0; causal mask cho nhìn cả 6 vị trí, nên α = 1/6.</li><li>z = (tổng v của các token thật)/6.</li><li>Logit = W_Oᵀ z, softmax, loss = −log₁₀ p(It's). Soft prompt: dùng thẳng vector làm z.</li></ol></div>
 <h4>Câu 1</h4>
 <p>e_Hello = [0.95, 0.93, 0.87, 0.26], nên q = [1.8193, 1.5235, 1.3365], k = [1.7420, 1.8728, 0.8262], v_Hello = [1.0247, 1.4432, 1.2343]. Năm vị trí MASK có e = q = k = v = 0.</p>
 <p>Token cuối (vị trí 6) có q₆ = 0. Causal mask cho phép nhìn mọi j ≤ 6, tức cả 6 vị trí. Mọi điểm q₆·kⱼ = 0, nên softmax chia đều: αⱼ = 1/6.</p>
@@ -194,6 +201,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>Tham số LoRA (a) <input type="text" data-expect="65536"></label><label>h₁ <input type="text" data-expect="0"></label><label>h₂ <input type="text" data-expect="-1"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Số tham số: full = d·k; LoRA = r(d+k).</li><li>ΔW = B·A (cột × hàng thành ma trận 2×3).</li><li>h₀ = W₀x; h = (W₀ + (α/r)ΔW)x, hoặc h₀ + (α/r)·B(Ax).</li></ol></div>
 <p>(a) Full: 4096 × 4096 = 16 777 216. LoRA: r(d + k) = 8 × 8192 = <b>65 536</b>, chỉ khoảng 0.39%.</p>
 <p>(b) \(\Delta W=BA=\begin{bmatrix}1&amp;0&amp;0.5\\-2&amp;0&amp;-1\end{bmatrix}\). \(h_0=W_0x=[1\cdot1+0+2\cdot(-1),\ 0+2+(-1)]=[-1,\ 1]\).</p>
 <p>\(W_0+\tfrac{\alpha}{r}\Delta W=W_0+2\Delta W=\begin{bmatrix}3&amp;0&amp;3\\-4&amp;1&amp;-1\end{bmatrix}\), nên \(h=[3-3,\ -4+2+1]=[0,\ -1]\).</p>
@@ -209,6 +217,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>α(We) <input type="text" data-expect="0.436702"></label><label>α(NLP) <input type="text" data-expect="0"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Tính q·k cho mọi key, chia √2.</li><li>Lập mask: causal (j ≤ vị trí query) AND không phải PAD.</li><li>Cộng −10000 vào các ô bị chặn, softmax.</li><li>z = Σ α·v (chỉ các ô được giữ đóng góp).</li></ol></div>
 <div class="table-wrap"><table>
 <tr><th>Key</th><th>q·k</th><th>/√2</th><th>Causal keep</th><th>Padding keep</th><th>Combined</th><th>Điểm cuối</th></tr>
 <tr><td>We</td><td class="num">0.02</td><td class="num">0.014142</td><td>1</td><td>1</td><td>1</td><td class="num">0.014142</td></tr>
@@ -229,6 +238,7 @@
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>Tổng loss (ln) <input type="text" data-expect="4.382027"></label><label>Perplexity <input type="text" data-expect="2.990698"></label></div>
 <div class="sol" hidden>
+<div class="method"><b>Cách làm</b><ol><li>Mỗi token: loss = −log p, tính theo từng cơ số.</li><li>Cộng lại được tổng; chia 4 được trung bình (ln).</li><li>PPL = e^(trung bình ln) = 2^(trung bình log₂).</li></ol></div>
 <div class="table-wrap"><table>
 <tr><th>p</th><th>−ln p</th><th>−log₂ p</th><th>−log₁₀ p</th></tr>
 <tr><td>0.5</td><td class="num">0.693147</td><td class="num">1</td><td class="num">0.301030</td></tr>

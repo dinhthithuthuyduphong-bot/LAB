@@ -1,0 +1,217 @@
+
+<h2 class="part" id="partB">Phần B · Hướng dẫn giải bài tập trên lớp</h2>
+<p class="part-intro">Mỗi bài gồm: <b>đề hỏi gì</b> → <b>cách nghĩ</b> (nên hiểu bài toán thế nào) → <b>các bước làm</b>, có cách bấm trong Excel → <b>bảng kết quả đầy đủ</b> → <b>mẹo tự kiểm tra</b> và những lỗi hay gặp. Số liệu Buổi 1–5 khớp với lời giải chi tiết trong <code>Exercises/</code>. Bài 6 và bài 8 chưa có lời giải trên lớp nên được tính bằng chương trình và ghi rõ giả thiết. Ở cuối mỗi bài có bộ tính để bạn đổi số và xem lại từng bước.</p>
+
+<!-- ============================ EX1 ============================ -->
+<section class="topic" id="ex1">
+<h3>Buổi 1 · LM mức ký tự: đếm tần suất và sinh từ bằng số ngẫu nhiên</h3>
+<div class="tags"><span class="tag ex">Exercises/1-LM</span><span class="tag">Lý thuyết: mục 1</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Cho corpus 42 từ (hello, helllo, helo, …) và dãy 34 số ngẫu nhiên từ 1 đến 100. Xây mô hình ngôn ngữ mức ký tự bằng cách đếm, rồi dùng lần lượt từng số để sinh từng ký tự (kể cả ký tự kết thúc <code>eos</code>). Tìm <b>3 từ đầu tiên</b> được sinh ra.</p>
+<h4>Cách nghĩ</h4>
+<p>Mô hình trả lời câu hỏi: "đã viết được phần đầu này rồi, ký tự tiếp theo là gì?". Để trả lời, ta <b>lọc ra các từ trong corpus có cùng phần đầu</b> rồi xem ký tự tiếp theo của chúng phân bố ra sao. Đây là điều kiện trên <b>toàn bộ tiền tố</b>, không phải bigram.</p>
+<h4>Bước 1 · Đếm loại từ</h4>
+<div class="table-wrap"><table>
+<tr><th>Từ</th><th>hello</th><th>ello</th><th>heloo</th><th>helllo</th><th>helo</th><th>helloo</th><th>elo</th><th>Tổng</th></tr>
+<tr><td>Số lần</td><td>21</td><td>6</td><td>6</td><td>3</td><td>3</td><td>2</td><td>1</td><td><b>42</b></td></tr>
+</table></div>
+<p>Kiểm tra: tổng phải bằng 42. Đếm sai bước này thì sai hết.</p>
+<h4>Bước 2 · Vẽ "cây tiền tố" và lập bảng xác suất</h4>
+<p>Viết các từ chồng lên nhau theo chữ cái đầu cho dễ đếm:</p>
+<pre><code>(rỗng) ─ h (35) ─ he (35) ─ hel (35) ┬ hell (26) ┬ hello (23) ┬ eos (21)
+       │                              │           │            └ helloo (2) ─ eos
+       │                              │           └ helll (3) ─ helllo (3) ─ eos
+       │                              └ helo (9)  ┬ eos (3)
+       │                                          └ heloo (6) ─ eos
+       └ e (7) ─ el (7) ┬ ell (6) ─ ello (6) ─ eos
+                        └ elo (1) ─ eos</code></pre>
+<p>Từ cây, mỗi nút cho một phân bố bằng cách chia số ở nhánh con cho số ở nút:</p>
+<div class="table-wrap"><table>
+<tr><th>Tiền tố</th><th>Số từ khớp</th><th>Phân bố ký tự kế (xếp giảm dần)</th><th>Hàm quyết định</th></tr>
+<tr><td>(rỗng)</td><td>42</td><td>p(h) = 35/42 = 83.33%; p(e) = 7/42</td><td>x ≤ 83.33 → h; x &gt; 83.33 → e</td></tr>
+<tr><td>e</td><td>7</td><td>p(l|e) = 7/7</td><td>luôn ra l</td></tr>
+<tr><td>el</td><td>7</td><td>p(l|el) = 6/7 = 85.71%; p(o|el) = 1/7</td><td>x ≤ 85.71 → l; x &gt; 85.71 → o</td></tr>
+<tr><td>ell, ello, elo</td><td>6, 6, 1</td><td>o (100%), eos (100%), eos (100%)</td><td>luôn ra</td></tr>
+<tr><td>h, he</td><td>35</td><td>e (100%), l (100%)</td><td>luôn ra</td></tr>
+<tr><td>hel</td><td>35</td><td>p(l|hel) = 26/35 = 74.29%; p(o|hel) = 9/35</td><td>x ≤ 74.29 → l; x &gt; 74.29 → o</td></tr>
+<tr><td>hell</td><td>26</td><td>p(o|hell) = 23/26 = 88.46%; p(l|hell) = 3/26</td><td>x ≤ 88.46 → o; x &gt; 88.46 → l</td></tr>
+<tr><td>hello</td><td>23</td><td>p(eos|hello) = 21/23 = 91.30%; p(o|hello) = 2/23</td><td>x ≤ 91.30 → eos; x &gt; 91.30 → o</td></tr>
+<tr><td>helo</td><td>9</td><td>p(o|helo) = 6/9 = 66.67%; p(eos|helo) = 3/9</td><td>x ≤ 66.67 → o; x &gt; 66.67 → eos</td></tr>
+<tr><td>helll, helllo, heloo, helloo</td><td>3, 3, 6, 2</td><td>o, eos, eos, eos (100%)</td><td>luôn ra</td></tr>
+</table></div>
+<h4>Bước 3 · Quy tắc dùng số ngẫu nhiên</h4>
+<ol>
+  <li>Xếp ký tự theo xác suất <b>giảm dần</b>; ký tự lớn nhất chiếm khoảng đầu [0, p₁]. (Lời giải đã đối chiếu: chỉ thứ tự này mới khớp mọi dòng trong bài của Thầy.)</li>
+  <li>x ≤ ngưỡng thì chọn ký tự đầu; x đúng bằng ngưỡng thì vẫn thuộc khoảng trước.</li>
+  <li><b>Mỗi số dùng đúng một lần, kể cả khi chỉ có một khả năng 100%.</b></li>
+  <li>Gặp <code>eos</code> thì xong một từ; số tiếp theo dùng cho chữ cái đầu của từ mới.</li>
+</ol>
+<h4>Bước 4 · Chạy lần lượt (16 số đầu)</h4>
+<div class="table-wrap"><table>
+<tr><th>STT</th><th>Giá trị</th><th>Chuỗi</th><th>Phân bố đang dùng</th></tr>
+<tr><td colspan="4"><b>Từ thứ nhất</b></td></tr>
+<tr><td>1</td><td>x = 98 &gt; 83.33</td><td>e (mở đầu)</td><td>p(h) = 35/42, p(e) = 7/42</td></tr>
+<tr><td>2</td><td>x = 39 (l là 100%)</td><td>el</td><td>p(l|e) = 7/7</td></tr>
+<tr><td>3</td><td>x = 4 ≤ 85.71</td><td>ell</td><td>p(l|el) = 6/7, p(o|el) = 1/7</td></tr>
+<tr><td>4</td><td>x = 93 (o là 100%)</td><td>ello</td><td>p(o|ell) = 6/6</td></tr>
+<tr><td>5</td><td>x = 22 (eos là 100%)</td><td><b>ello</b> (kết thúc)</td><td>p(eos|ello) = 6/6</td></tr>
+<tr><td colspan="4"><b>Từ thứ hai</b></td></tr>
+<tr><td>6</td><td>x = 12 ≤ 83.33</td><td>h</td><td>p(h) = 35/42</td></tr>
+<tr><td>7</td><td>x = 22 (100%)</td><td>he</td><td>p(e|h) = 35/35</td></tr>
+<tr><td>8</td><td>x = 6 (100%)</td><td>hel</td><td>p(l|he) = 35/35</td></tr>
+<tr><td>9</td><td>x = 80 &gt; 74.29</td><td>helo</td><td>p(l|hel) = 26/35, p(o|hel) = 9/35</td></tr>
+<tr><td>10</td><td>x = 68 &gt; 66.67</td><td><b>helo</b> (eos)</td><td>p(o|helo) = 6/9, p(eos|helo) = 3/9</td></tr>
+<tr><td colspan="4"><b>Từ thứ ba</b></td></tr>
+<tr><td>11</td><td>x = 52 ≤ 83.33</td><td>h</td><td>p(h) = 35/42</td></tr>
+<tr><td>12</td><td>x = 73 (100%)</td><td>he</td><td></td></tr>
+<tr><td>13</td><td>x = 66 (100%)</td><td>hel</td><td></td></tr>
+<tr><td>14</td><td>x = 15 ≤ 74.29</td><td>hell</td><td>p(l|hel) = 26/35</td></tr>
+<tr><td>15</td><td>x = 35 ≤ 88.46</td><td>hello</td><td>p(o|hell) = 23/26</td></tr>
+<tr><td>16</td><td>x = 43 ≤ 91.30</td><td><b>hello</b> (eos)</td><td>p(eos|hello) = 21/23</td></tr>
+</table></div>
+<div class="key"><b>Đáp án:</b> ba từ đầu là <b>ello, helo, hello</b> (dùng 16 số). Nếu đề bắt dùng hết 34 số: ello, helo, hello, ello, elo, helllo và một từ dở dang "he".</div>
+<div class="note"><b>Lỗi hay gặp:</b> (1) bỏ qua số khi xác suất 100%, làm lệch cả dãy; (2) xếp khoảng theo bảng chữ cái thay vì giảm dần; (3) dùng bigram, kiểu \(p(o\mid l)\), thay vì cả tiền tố \(p(o\mid hell)\).</div>
+<div class="widget" id="w-charlm">
+  <div class="wtitle">Bộ tính · Sinh từ bằng LM đếm tiền tố (dữ liệu Buổi 1)</div>
+  <label style="display:block">Corpus (các từ cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+  <textarea id="clm-corpus"></textarea>
+  <label style="display:block">Dãy số ngẫu nhiên (1–100)</label>
+  <textarea id="clm-rand"></textarea>
+  <label>Dừng sau <input type="number" id="clm-n" value="3" min="1" max="50" style="width:70px"> từ (hoặc khi hết số)</label>
+  <button class="btn" type="button" id="clm-run">Sinh</button>
+  <button class="btn" type="button" id="clm-reset">Dữ liệu Buổi 1</button>
+  <div class="out" id="clm-out"></div>
+</div>
+</section>
+
+<!-- ============================ EX2 ============================ -->
+<section class="topic" id="ex2">
+<h3>Buổi 2 · RNN: lan truyền tiến, teacher forcing và non-teacher forcing</h3>
+<div class="tags"><span class="tag ex">Exercises/2-RNN</span><span class="tag">Lý thuyết: mục 2</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Chuỗi huấn luyện "hello"; từ điển h, e, l, o (one-hot 4 chiều); trạng thái ẩn 3 chiều; cho sẵn wxh (3×4), whh (3×3), bias (0.567001 ở cả 3 thành phần), why (4×3), h0 = 0. Hỏi:</p>
+<ul>
+  <li><b>Teacher forcing</b>: hai ký tự tiếp theo mô hình sinh ra là gì, và loss tích luỹ sau hai ký tự đó?</li>
+  <li><b>Non-teacher forcing</b>: đầu ra thứ hai là gì, và loss tích luỹ sau hai ký tự đầu?</li>
+</ul>
+<h4>Cách nghĩ</h4>
+<p>Bước 1: đọc "h", mô hình phải đoán "e". Bước 2: đọc ký tự thứ hai, phải đoán "l". Hai chế độ chỉ khác <b>ký tự đưa vào ở bước 2</b>: teacher forcing đưa "e" thật, non-teacher forcing đưa ký tự mà bước 1 đoán ra. Loss dùng <b>−log₂</b> của xác suất ký tự thật.</p>
+<h4>Bước 1 · t = 1 (giống nhau ở cả hai chế độ)</h4>
+<ol>
+  <li><b>wxh·x₁</b>: x₁ = h = [1, 0, 0, 0]ᵀ nên lấy <b>cột 1</b> của wxh: [0.287027, 0.902874, 0.537524].</li>
+  <li><b>whh·h₀ + bias</b>: h₀ = 0 nên chỉ còn bias: [0.567001, 0.567001, 0.567001].</li>
+  <li><b>Cộng</b>: [0.854028, 1.469875, 1.104525]. Lấy tanh từng phần tử: <b>h₁ = [0.693168, 0.899554, 0.802119]</b>.</li>
+  <li><b>why·h₁</b>: mỗi hàng của why nhân vô hướng với h₁. Ví dụ hàng 1: 0.37168·0.693168 + 0.974829·0.899554 + 0.830035·0.802119 = 1.800334.</li>
+  <li><b>Softmax</b>: lấy exp từng số, chia cho tổng.</li>
+</ol>
+<div class="table-wrap"><table>
+<tr><th>Ký tự</th><th>why·h₁</th><th>exp</th><th>softmax</th><th>predict</th><th>real (y₁ = e)</th></tr>
+<tr><td>h</td><td class="num">1.800334</td><td class="num">6.051671</td><td class="num">0.432319</td><td>✔</td><td>0</td></tr>
+<tr class="hl"><td>e</td><td class="num">1.054780</td><td class="num">2.871345</td><td class="num">0.205123</td><td></td><td>1</td></tr>
+<tr><td>l</td><td class="num">0.806943</td><td class="num">2.241047</td><td class="num">0.160096</td><td></td><td>0</td></tr>
+<tr><td>o</td><td class="num">1.041726</td><td class="num">2.834106</td><td class="num">0.202463</td><td></td><td>0</td></tr>
+<tr><td colspan="2">Tổng</td><td class="num">13.998168</td><td class="num">1</td><td></td><td></td></tr>
+</table></div>
+<p>Mô hình đoán "h" (xác suất lớn nhất), nhưng đáp án là "e": <b>loss₁ = −log₂(0.205123) = 2.285440</b>.</p>
+<h4>Bước 2a · Teacher forcing: x₂ = e (ký tự thật)</h4>
+<ol>
+  <li>wxh·x₂ = cột 2 (e) = [0.84606, 0.871522, 0.09224].</li>
+  <li>whh·h₁ + bias, từng hàng: 0.427043·0.693168 + 0.17·0.899554 + 0.23·0.802119 + 0.567001 = 1.200425; tương tự hàng 2 = 1.224540, hàng 3 = 2.437147.</li>
+  <li>Cộng: [2.046485, 2.096062, 2.529387]. Tanh: <b>h₂ = [0.967169, 0.970222, 0.987374]</b>.</li>
+  <li>why·h₂ = [2.124833, 1.304235, 1.053872, 1.341614]; softmax = [0.446472, 0.196523, <b>0.152997</b>, 0.204008]. Mô hình đoán h.</li>
+  <li>Đáp án là l: loss₂ = −log₂(0.152997) = 2.708427.</li>
+</ol>
+<div class="key"><b>Teacher forcing:</b> hai ký tự sinh ra là <b>"h", "h"</b>; loss tích luỹ = 2.285440 + 2.708427 = <b>4.993867</b>.</div>
+<h4>Bước 2b · Non-teacher forcing: x₂ = h (ký tự vừa đoán)</h4>
+<ol>
+  <li>wxh·x₂ = cột 1 (h) = [0.287027, 0.902874, 0.537524]. Phần whh·h₁ + bias <b>giữ nguyên</b>: [1.200425, 1.224540, 2.437147].</li>
+  <li>Cộng: [1.487452, 2.127414, 2.974671]. h₂ = [0.902855, 0.972006, 0.994798].</li>
+  <li>why·h₂ = [2.108831, 1.284465, 1.014735, 1.284573]; softmax = [0.452097, 0.198250, <b>0.151381</b>, 0.198272]. Đoán h.</li>
+  <li>Nhãn <b>vẫn là l</b>: loss₂ = −log₂(0.151381) = 2.723743.</li>
+</ol>
+<div class="key"><b>Non-teacher forcing:</b> đầu ra thứ hai là <b>"h"</b>; loss tích luỹ = 2.285440 + 2.723743 = <b>5.009183</b>.</div>
+<h4>Làm bằng Excel</h4>
+<ul>
+  <li>Nhân ma trận: chọn vùng 3 ô, gõ <code>=MMULT(wxh_vùng, x_vùng)</code>, rồi Ctrl+Shift+Enter (Excel cũ) hoặc Enter (Excel 365).</li>
+  <li><code>=TANH(ô)</code>, <code>=EXP(ô)</code>, softmax <code>=EXP(ô)/SUM(vùng_exp)</code>, loss <code>=-LOG(p, 2)</code>.</li>
+</ul>
+<div class="note"><b>Mẹo tự kiểm tra:</b> tổng softmax phải bằng 1; mọi thành phần h nằm trong (−1, 1). <b>Lỗi hay gặp:</b> dùng ln thay cho log₂; ở non-teacher forcing lấy nhãn bằng ký tự dự đoán (sai, nhãn luôn là ký tự thật).</div>
+<div class="widget" id="w-rnn">
+  <div class="wtitle">Bộ tính · RNN Buổi 2 (trọng số của đề)</div>
+  <label>Chuỗi (chỉ gồm h, e, l, o) <input type="text" id="rnn-seq" value="hello" size="10"></label>
+  <label>Số bước <input type="number" id="rnn-steps" value="2" min="1" max="10" style="width:60px"></label>
+  <label>Chế độ <select id="rnn-mode"><option value="tf">Teacher forcing</option><option value="free">Non-teacher forcing</option></select></label>
+  <label>Log <select id="rnn-log"><option value="2">cơ số 2 (như Buổi 2)</option><option value="e">ln</option><option value="10">cơ số 10</option></select></label>
+  <button class="btn" type="button" id="rnn-run">Tính</button>
+  <div class="out" id="rnn-out"></div>
+</div>
+</section>
+
+<!-- ============================ EX3 ============================ -->
+<section class="topic" id="ex3">
+<h3>Buổi 3 · Seq2seq: loss của 2 từ đầu, không và có attention</h3>
+<div class="tags"><span class="tag ex">Exercises/3-Seq2seq</span><span class="tag">Lý thuyết: mục 3</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Dịch "hello" sang "bonjour". Encoder dùng đúng trọng số Buổi 2. Decoder có từ điển 6 ký tự b, o, n, j, u, r (one-hot 6 chiều), wxh giải mã (3×6), whh giải mã (3×3), bias 0.567001; why 6×3 (không attention) hoặc 6×6 (có attention). Tính <b>loss của 2 từ đầu tiên</b> (b, o) trong hai trường hợp.</p>
+<h4>Cách nghĩ</h4>
+<p>Ba giai đoạn: (1) encoder đọc hết "hello" thành \(h_1..h_5\); (2) decoder chạy hai bước ra \(h_6, h_7\); (3) từ mỗi trạng thái decoder, tính phân bố đầu ra (có hoặc không trộn thêm attention) và loss. Thứ tự quan trọng: <b>từ thứ nhất (b) dùng \(h_6\), từ thứ hai (o) dùng \(h_7\)</b>.</p>
+<h4>Bước 1 · Encoder (5 bước RNN y như Buổi 2, luôn đưa ký tự thật)</h4>
+<div class="table-wrap"><table>
+<tr><th>t</th><th>Đầu vào</th><th>wxh·x + whh·h + bias</th><th>hₜ = tanh(…)</th></tr>
+<tr><td>1</td><td>h</td><td class="num">[0.854028, 1.469875, 1.104525]</td><td class="num">[0.693168, 0.899554, 0.802119]</td></tr>
+<tr><td>2</td><td>e</td><td class="num">[2.046485, 2.096062, 2.529387]</td><td class="num">[0.967169, 0.970222, 0.987374]</td></tr>
+<tr><td>3</td><td>l</td><td class="num">[1.944449, 2.088622, 3.427878]</td><td class="num">[0.959885, 0.969782, 0.997895]</td></tr>
+<tr><td>4</td><td>l</td><td class="num">[1.943684, 2.090374, 3.431230]</td><td class="num">[0.959825, 0.969886, 0.997910]</td></tr>
+<tr><td>5</td><td>o</td><td class="num">[1.858100, 1.589273, 3.364633]</td><td class="num">[0.952503, 0.920038, 0.997612]</td></tr>
+</table></div>
+<h4>Bước 2 · Decoder</h4>
+<ul>
+  <li><b>t = 6</b>: đầu vào = vector 0 (START), \(h_{t-1}=h_5\). wxh·0 = 0, nên chỉ còn whh_giải_mã·h₅ + bias = [1.023392, 1.791029, 1.908937], và <b>h₆ = [0.771245, 0.945869, 0.956996]</b>.</li>
+  <li><b>t = 7</b>: đầu vào = "b" (teacher forcing), nên wxh·x = cột b = [1, 0.84, 0.82]; whh·h₆ + bias = [0.980110, 1.713479, 1.810274]; tổng [1.980110, 2.553479, 2.630274], nên <b>h₇ = [0.962595, 0.987964, 0.989669]</b>.</li>
+</ul>
+<h4>Bước 3a · Không attention: \(\hat y=\operatorname{softmax}(W_{hy}h)\), \(W_{hy}\) 6×3</h4>
+<div class="table-wrap"><table>
+<tr><th>Ký tự</th><th>why·h₆</th><th>Softmax (từ 1)</th><th>why·h₇</th><th>Softmax (từ 2)</th></tr>
+<tr class="hl"><td>b</td><td class="num">0.953444</td><td class="num"><b>0.152908</b></td><td class="num">1.006124</td><td class="num">0.145241</td></tr>
+<tr><td>o</td><td class="num">0.332595</td><td class="num">0.082186</td><td class="num">0.354537</td><td class="num"><b>0.075702</b></td></tr>
+<tr><td>n</td><td class="num">1.422030</td><td class="num">0.244307</td><td class="num">1.499481</td><td class="num">0.237876</td></tr>
+<tr><td>j</td><td class="num">0.441990</td><td class="num">0.091687</td><td class="num">0.463991</td><td class="num">0.084459</td></tr>
+<tr><td>u</td><td class="num">1.100870</td><td class="num">0.177198</td><td class="num">1.274178</td><td class="num">0.189891</td></tr>
+<tr><td>r</td><td class="num">1.451895</td><td class="num">0.251713</td><td class="num">1.614346</td><td class="num">0.266831</td></tr>
+</table></div>
+<p>Loss dùng <b>−log₁₀</b>: từ 1 (b): −log₁₀(0.152908) = 0.815568; từ 2 (o): −log₁₀(0.075702) = 1.120891. Cả hai bước đều đoán "r".</p>
+<h4>Bước 3b · Có attention</h4>
+<p>Với mỗi trạng thái decoder (h₆ rồi h₇), làm 4 việc:</p>
+<ol>
+  <li><b>Dot product</b> với từng \(h_i\) của encoder. Ví dụ h₆·h₁ = 0.771245·0.693168 + 0.945869·0.899554 + 0.956996·0.802119 = 2.153086.</li>
+  <li><b>EXP</b> rồi chia tổng, được α (Attention Score).</li>
+  <li><b>Attention vector</b> \(c=\sum\alpha_i h_i\) (cộng theo từng thành phần).</li>
+  <li><b>Ghép</b> [h; c] (6 chiều: 3 số của h ở trên, 3 số của c ở dưới), nhân why 6×6, softmax.</li>
+</ol>
+<div class="table-wrap"><table>
+<tr><th>Encoder</th><th>h₆·hᵢ</th><th>α (từ 1)</th><th>h₇·hᵢ</th><th>α (từ 2)</th></tr>
+<tr><td>h₁</td><td class="num">2.153086</td><td class="num">0.138026</td><td class="num">2.349798</td><td class="num">0.131062</td></tr>
+<tr><td>h₂</td><td class="num">2.608539</td><td class="num">0.217651</td><td class="num">2.866709</td><td class="num">0.219770</td></tr>
+<tr><td>h₃</td><td class="num">2.612575</td><td class="num">0.218531</td><td class="num">2.869676</td><td class="num">0.220423</td></tr>
+<tr><td>h₄</td><td class="num">2.612641</td><td class="num">0.218545</td><td class="num">2.869735</td><td class="num">0.220436</td></tr>
+<tr><td>h₅</td><td class="num">2.559559</td><td class="num">0.207247</td><td class="num">2.813144</td><td class="num">0.208308</td></tr>
+</table></div>
+<p>c₁ = [0.923114, 0.949898, 0.968527]; c₂ = [0.924978, 0.950335, 0.969868].</p>
+<p>Từ 1: why·[h₆; c₁] = [2.015610, 3.319709, 2.094261, 0.767782, 3.180589, 2.140800], softmax của b là <b>0.096223</b>, loss = 1.016722 (đoán o).<br>
+Từ 2: why·[h₇; c₂] = [2.120029, 3.525729, 2.249326, 0.781432, 3.321045, 2.251925], softmax của o là <b>0.372690</b>, loss = 0.428653 (đoán o).</p>
+<div class="table-wrap"><table>
+<tr><th>Trường hợp</th><th>Loss từ 1 (b)</th><th>Loss từ 2 (o)</th><th>Tổng</th><th>Trung bình</th></tr>
+<tr><td>Không attention</td><td class="num">0.815568</td><td class="num">1.120891</td><td class="num"><b>1.936460</b></td><td class="num">0.968230</td></tr>
+<tr><td>Có attention</td><td class="num">1.016722</td><td class="num">0.428653</td><td class="num"><b>1.445374</b></td><td class="num">0.722687</td></tr>
+</table></div>
+<div class="key"><b>Kết luận:</b> có attention thì tổng loss 2 từ thấp hơn (1.445 &lt; 1.936). Xác suất đúng của "o" tăng từ 0.0757 lên 0.3727. Riêng từ thứ nhất, loss với attention lại cao hơn một chút, nhưng tổng thể tốt hơn.</div>
+<div class="note"><b>Lỗi hay gặp:</b> (1) dùng h₇ cho từ thứ nhất; (2) đưa "b" vào ngay bước đầu của decoder (phải là vector 0); (3) ghép sai thứ tự [c; h]; (4) dùng ln thay cho log₁₀.</div>
+<div class="widget" id="w-s2s">
+  <div class="wtitle">Bộ tính · Seq2seq Buổi 3 (hello → bonjour)</div>
+  <label>Số từ đích cần tính <input type="number" id="s2s-n" value="2" min="1" max="7" style="width:60px"></label>
+  <label><input type="checkbox" id="s2s-att" checked> Có attention (dot-product)</label>
+  <label>Log <select id="s2s-log"><option value="10">cơ số 10 (như Buổi 3)</option><option value="e">ln</option><option value="2">cơ số 2</option></select></label>
+  <button class="btn" type="button" id="s2s-run">Tính</button>
+  <div class="out" id="s2s-out"></div>
+</div>
+</section>

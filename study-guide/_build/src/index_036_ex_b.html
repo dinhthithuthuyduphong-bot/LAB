@@ -1,0 +1,171 @@
+
+<!-- ============================ EX4 ============================ -->
+<section class="topic" id="ex4">
+<h3>Buổi 4 · Self-attention: embedding ngữ cảnh của chữ "Tôi"</h3>
+<div class="tags"><span class="tag ex">Exercises/4-SelfAttention</span><span class="tag">Lý thuyết: mục 4</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Ba câu: (1) "Tôi thích bạn", (2) "Tôi ghét bạn", (3) "Tôi vừa thích vừa ghét". Từ điển: Tôi, thích, ghét, bạn, vừa (one-hot 5 chiều). Cho WE (5×4, mỗi hàng là embedding một từ), WQ, WK, WV (4×3). Hỏi: <b>vector embedding của chữ "Tôi" trong 3 câu</b>, tức đầu ra self-attention \(z_{\text{Tôi}}\) ở từng câu.</p>
+<h4>Cách nghĩ</h4>
+<p>Đề muốn bạn thấy bằng số: embedding tĩnh \(e_{\text{Tôi}}\) giống nhau, nhưng sau self-attention thì khác nhau theo câu. Quan sát quan trọng giúp làm nhanh: q, k, v của <b>mỗi từ</b> giống nhau ở mọi câu, nên chỉ cần tính <b>một lần</b>. Các câu chỉ khác nhau ở bước softmax, vì mỗi câu có tập từ khác nhau.</p>
+<h4>Bước 1 · Embedding: lấy hàng của WE</h4>
+<div class="table-wrap"><table>
+<tr><th>Từ</th><th>e = hàng của WE</th><th>q = e·WQ</th><th>k = e·WK</th><th>v = e·WV</th></tr>
+<tr class="hl"><td>Tôi</td><td>[0.5, 0.54, 0.26, 0.33]</td><td class="num">[1.0444, 0.6915, 0.7510]</td><td class="num">[0.8920, 0.9654, 0.4771]</td><td class="num">[0.7026, 0.7981, 0.6819]</td></tr>
+<tr><td>thích</td><td>[0.16, 0.37, 0.78, 0.26]</td><td class="num">[0.8413, 1.0086, 0.5064]</td><td class="num">[1.0683, 1.0118, 0.4310]</td><td class="num">[0.4413, 0.9045, 0.4464]</td></tr>
+<tr><td>ghét</td><td>[0.75, 0.37, 0.78, 0.46]</td><td class="num">[1.4297, 1.3009, 0.8157]</td><td class="num">[1.4618, 1.4224, 0.6308]</td><td class="num">[0.8963, 1.3025, 0.7042]</td></tr>
+<tr><td>bạn</td><td>[0.47, 0.88, 0.8, 0.26]</td><td class="num">[1.3960, 1.2653, 1.0625]</td><td class="num">[1.4443, 1.5302, 0.6872]</td><td class="num">[0.7654, 1.1898, 0.9864]</td></tr>
+<tr><td>vừa</td><td>[0.48, 0.3, 0.56, 0.79]</td><td class="num">[1.3248, 1.0907, 0.6592]</td><td class="num">[1.3322, 1.2238, 0.6133]</td><td class="num">[0.9934, 1.2941, 0.5315]</td></tr>
+</table></div>
+<p><b>Cách nhân e·W</b> (e là hàng 4 số, W là 4×3): thành phần thứ j = tổng của e[i]·W[i][j] theo i. Ví dụ q(Tôi) thành phần 1 = 0.5·0.76 + 0.54·0.61 + 0.26·0.4 + 0.33·0.7 = 1.0444. Trong Excel: <code>=MMULT(e_hàng, WQ)</code>, hoặc <code>=MMULT(TRANSPOSE(WQ), e_cột)</code> như lời giải gốc.</p>
+<h4>Bước 2 · Điểm của "Tôi" với mọi từ (chỉ cần q của Tôi)</h4>
+<div class="table-wrap"><table>
+<tr><th></th><th>Tôi</th><th>thích</th><th>ghét</th><th>bạn</th><th>vừa</th></tr>
+<tr><td>Score = q_Tôi·k</td><td class="num">1.957481</td><td class="num">2.139073</td><td class="num">2.984024</td><td class="num">3.082647</td><td class="num">2.698196</td></tr>
+<tr><td>Norm = Score/√3</td><td class="num">1.130152</td><td class="num">1.234994</td><td class="num">1.722827</td><td class="num">1.779767</td><td class="num">1.557804</td></tr>
+<tr><td>EXP(Norm)</td><td class="num">3.096128</td><td class="num">3.438360</td><td class="num">5.600340</td><td class="num">5.928477</td><td class="num">4.748382</td></tr>
+</table></div>
+<p>Đến đây ba câu <b>chưa khác gì nhau</b> ("Until step này, những sentence khác nhau vẫn no diff").</p>
+<h4>Bước 3 · Softmax trong từng câu, rồi cộng softmax·v</h4>
+<p><b>Câu 1 "Tôi thích bạn"</b>: mẫu số = 3.096128 + 3.438360 + 5.928477 = 12.462964, nên α = [0.248426, 0.275886, 0.475688].<br>
+z = 0.248426·v(Tôi) + 0.275886·v(thích) + 0.475688·v(bạn) = <b>[0.660384, 1.013781, 0.761776]</b>.</p>
+<p><b>Câu 2 "Tôi ghét bạn"</b>: mẫu số = 3.096128 + 5.600340 + 5.928477 = 14.624944, nên α = [0.211702, 0.382931, 0.405367].<br>
+z = <b>[0.802231, 1.150033, 0.813874]</b>.</p>
+<p><b>Câu 3 "Tôi vừa thích vừa ghét"</b>: "vừa" xuất hiện <b>hai lần</b> nên được cộng hai lần. Mẫu số = 3.096128 + 4.748382 + 3.438360 + 4.748382 + 5.600340 = 21.631592, nên α = [0.143130, 0.219511, 0.158951, 0.219511, 0.258896].<br>
+z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
+<div class="key"><b>Đáp án:</b> e(Tôi) = [0.5, 0.54, 0.26, 0.33] giống hệt ở cả 3 câu, nhưng z(Tôi) khác nhau: câu 1 [0.660384, 1.013781, 0.761776]; câu 2 [0.802231, 1.150033, 0.813874]; câu 3 [0.838882, 1.163355, 0.584211]. Đó là embedding <b>theo ngữ cảnh</b>.</div>
+<div class="note"><b>Lỗi hay gặp:</b> (1) quên chia √3; (2) softmax trên cả 5 từ của từ điển thay vì chỉ các từ trong câu; (3) gộp hai chữ "vừa" thành một; (4) lấy hàng của WQ thay vì nhân e·WQ. Ghi chú của Thầy: kết quả phụ thuộc cách đánh số one-hot, vì WE cố định theo hàng.</div>
+<div class="widget" id="w-sa">
+  <div class="wtitle">Bộ tính · Self-attention / MLM (Buổi 4–5, cùng WE, WQ, WK, WV)</div>
+  <label>Từ điển <select id="sa-vocab"><option value="vi">Buổi 4: Tôi, thích, ghét, bạn, vừa</option><option value="en">Buổi 5: I, like, you, hate, and</option></select></label><br>
+  <label>Câu <input type="text" id="sa-sent" value="Tôi thích bạn" size="30"></label>
+  <label>Vị trí query (1, 2, …) <input type="number" id="sa-q" value="1" min="1" style="width:60px"></label><br>
+  <label><input type="checkbox" id="sa-mlm"> Chế độ MLM: che từ ở vị trí query bằng [MASK] = one-hot toàn 1, rồi dự đoán bằng Output matrix Wy của Buổi 5 (loss = −ln)</label>
+  <button class="btn" type="button" id="sa-run">Tính</button>
+  <div class="out" id="sa-out"></div>
+</div>
+</section>
+
+<!-- ============================ EX5 ============================ -->
+<section class="topic" id="ex5">
+<h3>Buổi 5 · Masked Language Model: tính loss khi che một từ</h3>
+<div class="tags"><span class="tag ex">Exercises/5-MLM</span><span class="tag">Lý thuyết: mục 6</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Ba câu: (1) "I like you", (2) "I hate you", (3) "I like and hate you". WE, WQ, WK, WV giống Buổi 4; thêm Output matrix Wy (5×3). Hỏi: <b>khi xử lý câu (1) và che chữ "like", loss bằng bao nhiêu?</b></p>
+<h4>Cách nghĩ</h4>
+<p>Đây là MLM của BERT, làm bằng tay: thay "like" bằng [MASK], cho cả câu qua <b>một lớp self-attention</b> (y như Buổi 4), lấy vector ngữ cảnh ở vị trí [MASK], nhân Wy ra điểm cho 5 từ, softmax, rồi tính loss = −ln p("like").</p>
+<h4>Bước 1 · Từ điển và cách biểu diễn [MASK]</h4>
+<ul>
+  <li>Từ điển phải gộp từ <b>cả 3 câu</b>: I, like, you, hate, and (5 từ), nên one-hot 5 chiều; hàng i của WE là embedding của từ thứ i.</li>
+  <li>[MASK]: Thầy dặn <b>không dùng vector 0</b> ("phi lý": q = 0 thì attention chia đều) mà dùng <b>one-hot toàn 1</b> = [1, 1, 1, 1, 1]. Khi đó embedding = <b>tổng 5 hàng của WE</b> = [2.36, 2.46, 3.18, 2.1].</li>
+</ul>
+<h4>Bước 2 · Ma trận X (mỗi hàng một token) và Q, K, V = X·W</h4>
+<div class="table-wrap"><table>
+<tr><th>Token</th><th>X</th><th>Q</th><th>K</th><th>V</th></tr>
+<tr><td>I</td><td>[0.5, 0.54, 0.26, 0.33]</td><td class="num">[1.0444, 0.6915, 0.7510]</td><td class="num">[0.8920, 0.9654, 0.4771]</td><td class="num">[0.7026, 0.7981, 0.6819]</td></tr>
+<tr class="hl"><td>[MASK]</td><td>[2.36, 2.46, 3.18, 2.1]</td><td class="num">[6.0362, 5.3570, 3.7948]</td><td class="num">[6.1986, 6.1536, 2.8394]</td><td class="num">[3.7990, 5.4890, 3.3504]</td></tr>
+<tr><td>you</td><td>[0.75, 0.37, 0.78, 0.46]</td><td class="num">[1.4297, 1.3009, 0.8157]</td><td class="num">[1.4618, 1.4224, 0.6308]</td><td class="num">[0.8963, 1.3025, 0.7042]</td></tr>
+</table></div>
+<p>Mẹo: hàng I và you trùng với "Tôi" và "ghét" của Buổi 4 (cùng hàng WE), nên có thể chép lại kết quả.</p>
+<h4>Bước 3 · (Q·Kᵀ)/√3 và softmax theo hàng</h4>
+<div class="table-wrap"><table>
+<tr><th>Q \ K</th><th>I</th><th>[MASK]</th><th>you</th><th>Softmax (hàng)</th></tr>
+<tr><td>I</td><td class="num">1.130152</td><td class="num">7.425545</td><td class="num">1.722827</td><td class="num">[0.001835, 0.994845, 0.003320]</td></tr>
+<tr class="hl"><td>[MASK]</td><td class="num">7.139766</td><td class="num">46.855311</td><td class="num">10.875705</td><td class="num">[5.6e-18, 1.000000, 2.4e-16]</td></tr>
+<tr><td>you</td><td class="num">1.686066</td><td class="num">11.075573</td><td class="num">2.572026</td><td class="num">[0.000084, 0.999714, 0.000203]</td></tr>
+</table></div>
+<p>Hàng [MASK] dồn gần 100% trọng số vào chính nó, vì embedding toàn 1 có độ lớn vượt trội. Vậy <b>z_[MASK] ≈ v_[MASK] = [3.799, 5.489, 3.3504]</b>. Thực ra chỉ cần hàng [MASK] là đủ trả lời đề; các hàng khác để hiểu bức tranh chung.</p>
+<h4>Bước 4 · Dự đoán từ bị che: logit = Wy·z, softmax, loss</h4>
+<div class="table-wrap"><table>
+<tr><th>Từ</th><th>Hàng Wy</th><th>logit</th><th>EXP</th><th>Softmax</th></tr>
+<tr><td>I</td><td>[0.39, 0.25, 0.2]</td><td class="num">3.523940</td><td class="num">33.917802</td><td class="num">0.001325</td></tr>
+<tr class="hl"><td>like (nhãn)</td><td>[0.29, 0.13, 0.36]</td><td class="num">3.021424</td><td class="num">20.520492</td><td class="num">0.000801</td></tr>
+<tr><td>you</td><td>[0.59, 0.65, 0.89]</td><td class="num">8.791116</td><td class="num">6575.566414</td><td class="num">0.256822</td></tr>
+<tr><td>hate</td><td>[0.34, 0.23, 0.21]</td><td class="num">3.257714</td><td class="num">25.990056</td><td class="num">0.001015</td></tr>
+<tr><td>and</td><td>[0.44, 0.91, 0.95]</td><td class="num">9.849430</td><td class="num">18947.551619</td><td class="num">0.740036</td></tr>
+<tr><td colspan="3">Tổng</td><td class="num">25603.546383</td><td class="num">1</td></tr>
+</table></div>
+<p>Ví dụ logit(like) = 0.29·3.799 + 0.13·5.489 + 0.36·3.3504 = 3.021424.</p>
+<div class="key"><b>Đáp án:</b> p(like) = 20.520492 / 25603.546383 = 0.000801; <b>loss = −ln(0.000801) = 7.129062</b> (nếu dùng log₁₀ thì 3.096). Mô hình đoán "and" (0.740), tức đoán sai.</div>
+<div class="note"><b>Lỗi hay gặp:</b> dùng vector 0 cho [MASK]; dựng từ điển chỉ từ câu 1 (3 từ) thay vì 5 từ; lấy cột 1 của kết quả thay vì cột (vị trí) của [MASK]. Bộ tính ở <a href="#ex4">Buổi 4</a> có chế độ MLM: chọn từ điển "Buổi 5", câu "I like you", vị trí 2.</div>
+</section>
+
+<!-- ============================ EX6 ============================ -->
+<section class="topic" id="ex6">
+<h3>Bài 6 · BERT phân loại cảm xúc bằng vector [CLS]</h3>
+<div class="tags"><span class="tag ex">Exercises/6-BERT-Sentiment</span><span class="tag">Lý thuyết: mục 6.4</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Câu "Tôi thích bạn" (WE, WQ, WK, WV như Buổi 4). Đệm thêm một vector CLS = [1, 1, 1, 1] vào câu. (1) Tính vector embedding \(e_{CLS}\) của CLS. (2) Đưa \(e_{CLS}\) qua ma trận đầu ra 2×3 [[0.4, 0.35, 0.17], [0.13, 0.21, 0.9]] để ra cảm xúc. Câu có nhãn positive; tính loss.</p>
+<h4>Cách nghĩ</h4>
+<p>Đây là cách fine-tune BERT để phân loại: token [CLS] đứng đầu, qua self-attention nó "nhìn" mọi từ, nên vector ngữ cảnh của nó tóm tắt cả câu. Bài làm đúng như Buổi 4 với 4 token (CLS, Tôi, thích, bạn), query là CLS. Sau đó thêm một lớp phân loại 2 lớp.</p>
+<div class="note"><b>Giả thiết cần ghi:</b> đề chưa nói hàng nào là positive; ở đây chọn <b>hàng 1 = positive</b>, hàng 2 = negative. Embedding của CLS chính là [1, 1, 1, 1] (4 chiều). Loss dùng −ln (có ghi thêm giá trị log₁₀).</div>
+<h4>Các bước và kết quả</h4>
+<ol>
+  <li>q, k, v của CLS: vì e = [1, 1, 1, 1], tích e·W chính là <b>tổng từng cột</b> của W: q_CLS = [2.47, 1.96, 1.55], k_CLS = [2.38, 2.38, 1.15], v_CLS = [1.67, 2.17, 1.36]. q, k, v của Tôi, thích, bạn lấy từ Buổi 4.</li>
+  <li>Điểm q_CLS·k và softmax:</li>
+</ol>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>q_CLS·k</th><th>/√3</th><th>EXP</th><th>α</th><th>α·v</th></tr>
+<tr class="hl"><td>[CLS]</td><td class="num">12.325900</td><td class="num">7.116362</td><td class="num">1231.960009</td><td class="num">0.911601</td><td class="num">[1.522373, 1.978174, 1.239777]</td></tr>
+<tr><td>Tôi</td><td class="num">4.834929</td><td class="num">2.791448</td><td class="num">16.304605</td><td class="num">0.012065</td><td class="num">[0.008477, 0.009629, 0.008227]</td></tr>
+<tr><td>thích</td><td class="num">5.289879</td><td class="num">3.054113</td><td class="num">21.202372</td><td class="num">0.015689</td><td class="num">[0.006924, 0.014191, 0.007004]</td></tr>
+<tr><td>bạn</td><td class="num">7.631773</td><td class="num">4.406206</td><td class="num">81.957941</td><td class="num">0.060646</td><td class="num">[0.046418, 0.072156, 0.059821]</td></tr>
+</table></div>
+<ol start="3">
+  <li>Cộng cột α·v: <b>e_CLS = [1.584192, 2.074149, 1.314828]</b>.</li>
+  <li>Logit = W·e_CLS: positive = 0.4·1.584192 + 0.35·2.074149 + 0.17·1.314828 = 1.583150; negative = 0.13·1.584192 + 0.21·2.074149 + 0.9·1.314828 = 1.824862.</li>
+  <li>Softmax: e^1.583150 = 4.870272, e^1.824862 = 6.201938, nên p(positive) = 4.870272/11.072210 = <b>0.439864</b>.</li>
+</ol>
+<div class="key"><b>Đáp án:</b> e_CLS = [1.584192, 2.074149, 1.314828]; <b>loss = −ln(0.439864) = 0.821289</b> (−log₁₀ = 0.356681). Mô hình đang nghiêng về negative (0.56), nên quá trình huấn luyện sẽ điều chỉnh. Nếu chọn hàng 2 là positive thì loss = −ln(0.560136) = 0.579575.</div>
+</section>
+
+<!-- ============================ EX7 ============================ -->
+<section class="topic" id="ex7">
+<h3>Bài 7 · BK-GPT: instruction tuning, hard prompt và soft prompt</h3>
+<div class="tags"><span class="tag ex">Exercises/7-Prompt</span><span class="tag ex">Slide 7_Exercises_GPT_Explaination</span><span class="tag">Lý thuyết: mục 7</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Huấn luyện BK-GPT để khi nhận "Hello" thì trả lời "It's me you're looking for?". Từ điển 6 token: Hello, It's, me, you're, looking, for; WE (6×4); WQ, WK, WV như Buổi 4; ma trận đầu ra W_O (3×6). (1) Loss của từ đầu tiên sau khi nhận input. (2) Loss của từ thứ hai. (3) Tính lại câu 1 khi dùng soft prompt [0.29, 0.33, 0.88].</p>
+<h4>Cách nghĩ (theo lời giải trên lớp)</h4>
+<ul>
+  <li>Thêm một vị trí <code>MASK</code> sau input để làm "chỗ sinh từ"; lời giải cho MASK = <b>vector 0</b>.</li>
+  <li>Tính self-attention tại vị trí MASK (query của MASK nhìn các token trước và chính nó), được vector attention z.</li>
+  <li>Logit = W_Oᵀ·z (6 số, một cho mỗi token); softmax; loss = −log₁₀ p(token đúng).</li>
+</ul>
+<h4>Câu 1 · Input "Hello", đáp án "It's"</h4>
+<ol>
+  <li>e(Hello) = hàng 1 của WE = [0.95, 0.93, 0.87, 0.26]; q = [1.8193, 1.5235, 1.3365], k = [1.7420, 1.8728, 0.8262], v = [1.0247, 1.4432, 1.2343]. MASK có e = q = k = v = 0.</li>
+  <li>q_MASK = 0, nên mọi điểm đều bằng 0. Softmax của [0, 0] là [0.5, 0.5].</li>
+  <li>z = 0.5·v(Hello) + 0.5·0 = [0.51235, 0.7216, 0.61715].</li>
+  <li>Logit = W_Oᵀ z = [1.308725, 0.646610, 0.978918, 0.809684, 0.860766, 1.124969]; tổng exp 15.964373.</li>
+</ol>
+<div class="key">p(It's) = 1.909057 / 15.964373 = 0.119582; <b>loss = −log₁₀(0.119582) = 0.922333</b>. Mô hình đoán "Hello" (0.2319), sai.</div>
+<div class="note">Lời giải trên lớp ghi công thức "−ln", nhưng con số 0.9223 là −log₁₀. Nếu dùng ln thì loss = 2.123750. Trong lời giải đó, q₃ của Hello được chép nhầm thành 1.5235; đúng phải là 1.3365. Lỗi này không ảnh hưởng kết quả, vì q của Hello không được dùng.</div>
+<h4>Câu 2 · Input "Hello It's", đáp án "me"</h4>
+<p>Ba token: Hello, It's, MASK. v(It's) = [0.7780, 0.9722, 0.5516]. q_MASK = 0 nên α = [1/3, 1/3, 1/3]; z = (v_Hello + v_It's)/3 = [0.600900, 0.805133, 0.595300].<br>
+Logit = [1.372419, 0.700533, 1.028688, 0.862532, 0.960868, 1.170955]; p(me) = 0.164889.</p>
+<div class="key"><b>loss = −log₁₀(0.164889) = 0.782808</b> (khớp đáp số 0.7828 trên lớp).</div>
+<h4>Câu 3 · Soft prompt</h4>
+<p>Soft prompt thay cho cả chuỗi prompt; lời giải dùng thẳng [0.29, 0.33, 0.88] làm vector đưa vào W_O: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; p(It's) = 0.124315.</p>
+<div class="key"><b>loss = −log₁₀(0.124315) = 0.905476</b>, thấp hơn 0.922 của hard prompt. Soft prompt được tối ưu bằng gradient nên có thể tốt hơn chuỗi từ do người viết.</div>
+</section>
+
+<!-- ============================ EX8 ============================ -->
+<section class="topic" id="ex8">
+<h3>Bài 8 · BK-GPT v2: causal mask và "last token"</h3>
+<div class="tags"><span class="tag ex">Exercises/8-CausalMask</span><span class="tag">Lý thuyết: mục 5, 7</span></div>
+<h4>Đề hỏi gì?</h4>
+<p>Cùng dữ liệu bài 7. Vòng đầu, input là "Hello – MASK MASK MASK MASK MASK" (5 MASK cho 5 từ đáp án). (1) Tính attention của <b>token cuối</b>, dùng nó sinh từ đầu tiên và tính loss. (2) Loss của từ thứ hai và thứ ba, vẫn dùng token cuối, có causal mask. (3) Câu 1 với soft prompt. (4) Làm lại câu 1 và câu 3 khi cặp input–output là &lt;Hello. It's&gt; – &lt;me you're looking for&gt;.</p>
+<div class="note"><b>Bài này chưa có lời giải trên lớp.</b> Các số dưới đây tính bằng chương trình, với giả thiết: MASK = vector 0 (như lời giải bài 7); mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó (độ dài luôn là 6); loss dùng −log₁₀ (kèm giá trị ln).</div>
+<h4>Cách nghĩ</h4>
+<p>Causal mask cho token cuối (vị trí 6) nhìn mọi vị trí j ≤ 6, tức <b>cả 6 vị trí</b>. Vì token cuối là MASK (q = 0), mọi điểm đều bằng 0, nên trọng số chia đều 1/6 cho cả 6 vị trí. Vị trí MASK có v = 0, nên chỉ các token thật đóng góp: <b>z = (tổng v của các token thật)/6</b>. Causal mask "làm việc" thật sự ở chỗ: <b>các token phía trước chỉ nhìn được bên trái</b>. Ở đây ta chỉ cần hàng của token cuối, nên mask không loại bỏ cột nào.</p>
+<div class="table-wrap"><table>
+<tr><th>Câu</th><th>Chuỗi đầu vào</th><th>z = Σv/6</th><th>Từ cần đoán</th><th>p</th><th>Loss −log₁₀ (ln)</th></tr>
+<tr><td>1</td><td>Hello MASK×5</td><td class="num">[0.170783, 0.240533, 0.205717]</td><td>It's</td><td class="num">0.149997</td><td class="num"><b>0.823919</b> (1.897143)</td></tr>
+<tr><td>2 · từ thứ 2</td><td>Hello It's MASK×4</td><td class="num">[0.300450, 0.402567, 0.297650]</td><td>me</td><td class="num">0.166754</td><td class="num"><b>0.777924</b> (1.791235)</td></tr>
+<tr><td>2 · từ thứ 3</td><td>Hello It's me MASK×3</td><td class="num">[0.456517, 0.575567, 0.392450]</td><td>you're</td><td class="num">0.148575</td><td class="num"><b>0.828053</b> (1.906663)</td></tr>
+<tr><td>3</td><td>soft prompt [0.29, 0.33, 0.88]</td><td>(dùng thẳng)</td><td>It's</td><td class="num">0.124315</td><td class="num"><b>0.905476</b> (2.084935)</td></tr>
+<tr><td>4 · làm lại câu 1</td><td>Hello It's MASK×4</td><td class="num">[0.300450, 0.402567, 0.297650]</td><td>me</td><td class="num">0.166754</td><td class="num"><b>0.777924</b></td></tr>
+<tr><td>4 · làm lại câu 3</td><td>soft prompt</td><td>(dùng thẳng)</td><td>me</td><td class="num">0.190627</td><td class="num"><b>0.719815</b></td></tr>
+</table></div>
+<p><b>Chi tiết câu 1:</b> v(Hello) = [1.0247, 1.4432, 1.2343]; z = v(Hello)/6; logit = W_Oᵀz = [0.436242, 0.215537, 0.326306, 0.269895, 0.286922, 0.374990]; tổng exp = 8.270372; p(It's) = 1.240527/8.270372 = 0.149997.</p>
+<div class="key"><b>Nhận xét:</b> so với bài 7 (z = v/2, loss 0.922), thêm 4 MASK làm z nhỏ đi 3 lần, logit gần nhau hơn, phân bố phẳng hơn và loss lại thấp hơn. Lý do không phải mô hình "hiểu" tốt hơn, mà vì phân bố gần đều thì không có từ nào bị phạt nặng. Ở mọi bước mô hình vẫn đoán "Hello". Câu 4 cho thấy khi "It's" đã nằm trong input, từ cần sinh đầu tiên là "me".</div>
+</section>
