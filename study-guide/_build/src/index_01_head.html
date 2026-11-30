@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập LLM CO5317</title>
+<meta name="description" content="Tóm tắt lý thuyết và giảng giải 7 LAB môn Mô hình ngôn ngữ lớn (CO5317), kèm bộ tính tương tác và liên kết tới trang trắc nghiệm.">
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f0efeb; --text:#1d1d1b; --muted:#5d5d58;
+  --border:#dcdad3; --accent:#1f5fae; --accent-soft:#e4edf8; --good:#1d7a46; --good-soft:#e3f3e9;
+  --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#b3261e; --bad-soft:#fbe7e5; --code-bg:#f3f2ee;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+  --radius:10px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151614; --surface:#1d1f1c; --surface-2:#252824; --text:#e9e8e3; --muted:#a6a59d;
+    --border:#363933; --accent:#7fb0ef; --accent-soft:#1f2d40; --good:#6fcf97; --good-soft:#1c3326;
+    --warn:#f0b75c; --warn-soft:#3a2d16; --bad:#f28b82; --bad-soft:#3d2120; --code-bg:#202320;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151614; --surface:#1d1f1c; --surface-2:#252824; --text:#e9e8e3; --muted:#a6a59d;
+  --border:#363933; --accent:#7fb0ef; --accent-soft:#1f2d40; --good:#6fcf97; --good-soft:#1c3326;
+  --warn:#f0b75c; --warn-soft:#3a2d16; --bad:#f28b82; --bad-soft:#3d2120; --code-bg:#202320;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 14px 40px 20px;border-right:1px solid var(--border);font-size:14px}
+nav.toc .brand{font-weight:700;font-size:15px;margin-bottom:2px}
+nav.toc .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+nav.toc h4{margin:16px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.toc a{display:block;padding:3px 8px;border-radius:6px;color:var(--text);text-decoration:none}
+nav.toc a:hover,nav.toc a.active{background:var(--accent-soft);color:var(--accent)}
+nav.toc .quiz-link{margin-top:16px;display:block;text-align:center;background:var(--accent);color:#fff;border-radius:8px;padding:8px;font-weight:600}
+nav.toc .quiz-link:hover{background:var(--accent);color:#fff;filter:brightness(1.08)}
+main{padding:28px 36px 80px;min-width:0}
+.mobile-toc{display:none}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow);margin-bottom:28px}
+header.hero h1{margin:0 0 6px;font-size:26px;line-height:1.3}
+header.hero p{margin:6px 0;color:var(--muted)}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08);color:#fff}
+h2.part{font-size:22px;margin:44px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.part-intro{color:var(--muted);margin:0 0 18px}
+section.topic{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin:18px 0;box-shadow:var(--shadow)}
+section.topic h3{margin:0 0 4px;font-size:19px}
+section.topic h4{margin:20px 0 6px;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.tag.ex{background:var(--good-soft);color:var(--good);border-color:transparent}
+.tag.lab{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.formula{background:var(--surface-2);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+.formula math[display="block"]{margin:4px 0}
+math{font-size:1.06em}
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+.tip{border-left:4px solid var(--good);background:var(--good-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+.key{border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13.5px}
+.table-wrap{overflow-x:auto;margin:10px 0}
+.table-wrap table{margin:0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+:not(pre)>code{overflow-wrap:anywhere}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:10px 0}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:var(--muted);font-style:italic}
+pre .k{color:var(--accent);font-weight:600}
+.walk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start;margin:12px 0}
+.walk pre{margin:0}
+.walk .explain{font-size:14.5px}
+.walk .explain ol,.walk .explain ul{margin:0;padding-left:20px}
+.flow{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+.flow li{position:relative;padding:6px 0 6px 40px;border-left:2px solid var(--border);margin-left:14px}
+.flow li::before{counter-increment:step;content:counter(step);position:absolute;left:-14px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.flow li:last-child{border-left-color:transparent}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.summary-grid div{background:var(--surface-2);border-radius:8px;padding:8px 12px;font-size:14.5px}
+.summary-grid b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+details.qa{border:1px solid var(--border);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.qa summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"▸ ";color:var(--accent)}
+details.qa[open] summary::before{content:"▾ "}
+details.qa .ans{padding:0 14px 10px;font-size:15px}
+.widget{border:1px dashed var(--accent);border-radius:var(--radius);padding:14px 16px;margin:14px 0;background:var(--surface)}
+.widget .wtitle{font-weight:700;color:var(--accent);margin-bottom:8px}
+.widget label{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0}
+.widget input[type=text],.widget input[type=number],.widget select,.widget textarea{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);max-width:100%}
+.widget textarea{width:100%;min-height:58px;font-family:var(--mono);font-size:13px}
+.widget .out{margin-top:10px;font-size:14px}
+.widget .result{font-weight:700;color:var(--good)}
+.bar{height:12px;background:var(--accent);border-radius:3px;min-width:1px}
+.grid-mask{display:inline-grid;gap:2px;font-family:var(--mono);font-size:13px;margin-top:8px}
+.grid-mask div{padding:4px 6px;text-align:center;border-radius:4px}
+.grid-mask .h{background:var(--surface-2);font-weight:600}
+.grid-mask .ok{background:var(--good-soft);color:var(--good)}
+.grid-mask .no{background:var(--bad-soft);color:var(--bad)}
+.hl{background:var(--accent-soft)}
+footer{margin-top:50px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);padding-top:14px}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:5;border-radius:999px;box-shadow:var(--shadow)}
+@media (max-width: 900px){
+  .layout{display:block}
+  nav.toc{display:none}
+  .mobile-toc{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin-bottom:18px}
+  .mobile-toc summary{font-weight:600;cursor:pointer}
+  .mobile-toc a{display:block;padding:3px 0;text-decoration:none}
+  main{padding:16px 16px 70px}
+  section.topic{padding:16px 14px}
+  .walk{grid-template-columns:1fr}
+  header.hero{padding:18px 16px}
+  header.hero h1{font-size:22px}
+  .widget label{display:flex;flex-wrap:wrap;max-width:100%}
+  .widget input[type=text]{width:100%}
+}
+</style>
+</head>
+<body>
+<button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">◐ Giao diện</button>
+<div class="layout">
+<nav class="toc" aria-label="Mục lục">
+  <div class="brand">Ôn tập LLM · CO5317</div>
+  <div class="sub">Lý thuyết · Bài tập · 7 LAB</div>
+  <h4>Phần A · Lý thuyết</h4>
+  <a href="#t1">1. Mô hình ngôn ngữ &amp; sinh chuỗi</a>
+  <a href="#t2">2. RNN, teacher forcing, GRU/LSTM</a>
+  <a href="#t3">3. Seq2seq &amp; attention</a>
+  <a href="#t4">4. Transformer &amp; self-attention</a>
+  <a href="#t5">5. Attention mask</a>
+  <a href="#t6">6. BERT &amp; MLM</a>
+  <a href="#t7">7. GPT, instruction &amp; soft prompt</a>
+  <a href="#t8">8. BART/BARTpho &amp; fine-tune seq2seq</a>
+  <a href="#t9">9. Phân rã ma trận, PEFT &amp; LoRA</a>
+  <a href="#t10">10. Hàm loss &amp; độ đo</a>
+  <h4>Phần B · Giảng giải LAB</h4>
+  <a href="#lab1">LAB 1 · RNN Language Model</a>
+  <a href="#lab2">LAB 2 · Seq2seq (+attention)</a>
+  <a href="#lab3">LAB 3 · Transformer</a>
+  <a href="#lab4">LAB 4 · BERT / PhoBERT</a>
+  <a href="#lab5">LAB 5 · GPT-2 Truyện Kiều</a>
+  <a href="#lab6">LAB 6 · BARTpho (Tày → Việt)</a>
+  <a href="#lab7">LAB 7 · Matrix Factorization / LoRA</a>
+  <a class="quiz-link" href="quiz.html">Làm trắc nghiệm &amp; tự luận →</a>
+</nav>
+<main>
+<details class="mobile-toc">
+  <summary>Mục lục</summary>
+  <a href="#t1">1. Mô hình ngôn ngữ &amp; sinh chuỗi</a><a href="#t2">2. RNN</a><a href="#t3">3. Seq2seq &amp; attention</a>
+  <a href="#t4">4. Transformer</a><a href="#t5">5. Attention mask</a><a href="#t6">6. BERT</a><a href="#t7">7. GPT</a>
+  <a href="#t8">8. BART</a><a href="#t9">9. LoRA</a><a href="#t10">10. Loss &amp; độ đo</a>
+  <a href="#lab1">LAB 1</a><a href="#lab2">LAB 2</a><a href="#lab3">LAB 3</a><a href="#lab4">LAB 4</a><a href="#lab5">LAB 5</a><a href="#lab6">LAB 6</a><a href="#lab7">LAB 7</a>
+  <a href="quiz.html"><b>→ Trang trắc nghiệm &amp; tự luận</b></a>
+</details>
+
+<header class="hero">
+  <h1>Ôn tập Mô hình Ngôn ngữ Lớn (CO5317)</h1>
+  <p>Trang này gom lại những phần lý thuyết trong slide <b>được dùng thật sự</b> trong bài tập trên lớp (Buổi 1–5, bài 6–8) và 7 bài LAB, rồi giảng lại từng LAB theo đúng code trong repo: chạy thế nào, dòng code nào làm gì, dựa trên lý thuyết nào.</p>
+  <p>Mỗi chủ đề có nhãn <span class="tag ex">Buổi x</span> và <span class="tag lab">LAB y</span> cho biết nó được áp dụng ở đâu. Các ô viền xanh nét đứt là <b>bộ tính tương tác</b>: chúng dùng đúng số liệu của đề trên lớp, nên bạn có thể đổi đầu vào và xem từng bước.</p>
+  <div class="actions">
+    <a class="btn primary" href="quiz.html">Làm trắc nghiệm &amp; tự luận →</a>
+    <a class="btn" href="#lab1">Đi thẳng tới phần LAB</a>
+  </div>
+</header>

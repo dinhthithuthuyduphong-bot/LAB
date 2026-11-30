@@ -1,0 +1,240 @@
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const f = (x, d = 6) => (Number.isFinite(x) ? Number(x).toFixed(d) : (x < 0 ? "−∞" : "∞"));
+const vec = (a, d = 6) => "[" + a.map(v => f(v, d)).join(", ") + "]";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mv = (M, x) => M.map(r => r.reduce((s, v, i) => s + v * x[i], 0));          // M·x (M theo hàng)
+const vm = (x, M) => M[0].map((_, j) => x.reduce((s, v, i) => s + v * M[i][j], 0)); // x·M (x là vector hàng)
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+function softmax(z){ const m = Math.max(...z.filter(Number.isFinite)); const e = z.map(v => Number.isFinite(v) ? Math.exp(v - m) : 0); const s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); }
+function logb(p, base){ return base === "e" ? Math.log(p) : Math.log(p) / Math.log(Number(base)); }
+const logName = b => b === "e" ? "ln" : "log" + (b === "2" ? "₂" : "₁₀");
+const onehot = (i, n) => { const v = Array(n).fill(0); v[i] = 1; return v; };
+function table(head, rows, numCols){
+  numCols = numCols || [];
+  let h = '<div class="table-wrap"><table><tr>' + head.map((c, i) => `<th${numCols.includes(i) ? ' class="num"' : ''}>${c}</th>`).join("") + "</tr>";
+  for (const r of rows) h += "<tr" + (r.cls ? ` class="${r.cls}"` : "") + ">" + (r.cells || r).map((c, i) => `<td${numCols.includes(i) ? ' class="num"' : ''}>${c}</td>`).join("") + "</tr>";
+  return h + "</table></div>";
+}
+
+/* ---------------- Theme + TOC ---------------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+$("themeToggle").addEventListener("click", () => {
+  const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+const links = [...document.querySelectorAll("nav.toc a[href^='#']")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("section.topic").forEach(s => io.observe(s));
+}
+
+/* ---------------- W1: char LM (Buổi 1) ---------------- */
+const B1_CORPUS = "hello, helllo, helo, hello, hello, helo, hello, hello, hello, ello, elo, hello, hello, helo, heloo, hello, hello, ello, heloo, heloo, hello, ello, hello, hello, ello, heloo, hello, helloo, hello, helllo, hello, hello, ello, heloo, hello, ello, heloo, helloo, hello, helllo, hello, hello";
+const B1_RAND = "98, 39, 4, 93, 22, 12, 22, 6, 80, 68, 52, 73, 66, 15, 35, 43, 97, 70, 43, 57, 69, 85, 15, 97, 57, 63, 10, 24, 32, 100, 47, 9, 66, 99";
+function resetCharLM(){ $("clm-corpus").value = B1_CORPUS; $("clm-rand").value = B1_RAND; $("clm-n").value = 3; runCharLM(); }
+function runCharLM(){
+  const words = $("clm-corpus").value.split(/[\s,;]+/).filter(Boolean);
+  const rand = $("clm-rand").value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  const nWords = Math.max(1, Number($("clm-n").value) || 3);
+  let prefix = "", out = [], rows = [], k = 0;
+  if (!words.length) { $("clm-out").innerHTML = "Corpus trống."; return; }
+  while (out.length < nWords && k < rand.length) {
+    const m = words.filter(w => w.startsWith(prefix));
+    if (!m.length) break;
+    const cnt = new Map();
+    for (const w of m) { const c = w.length > prefix.length ? w[prefix.length] : "eos"; cnt.set(c, (cnt.get(c) || 0) + 1); }
+    const dist = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
+    const x = rand[k++];
+    let cum = 0, choice = null, thr = null, prev = 0;
+    for (const [c, n] of dist) { prev = cum; cum += n / m.length * 100; if (x <= cum + 1e-6) { choice = c; thr = cum; break; } }
+    if (choice === null) { choice = dist[dist.length - 1][0]; thr = 100; }
+    let rule;
+    if (dist.length === 1) rule = `x = ${x} (chỉ có ${choice}, 100%)`;
+    else rule = (prev === 0 ? `x = ${x} ≤ ${f(thr, 2)}` : `${f(prev, 2)} &lt; x = ${x} ≤ ${f(thr, 2)}`) + ` → ${choice}`;
+    const distTxt = dist.map(([c, n]) => `p(${c}|${prefix || "·"}) = ${n}/${m.length}`).join("; ");
+    const after = choice === "eos" ? `<b>${esc(prefix)}</b> (kết thúc)` : esc(prefix + choice);
+    rows.push([k, esc(prefix || "(rỗng)"), esc(distTxt), rule, after]);
+    if (choice === "eos") { out.push(prefix); prefix = ""; } else prefix += choice;
+  }
+  let html = table(["STT", "Tiền tố", "Phân bố ký tự kế (giảm dần)", "Quyết định", "Chuỗi sau bước"], rows);
+  html += `<div>Các từ sinh ra: <span class="result">${out.map(esc).join(", ") || "(chưa đủ một từ)"}</span>` +
+          (prefix ? ` · từ dở dang: <b>${esc(prefix)}</b>` : "") + ` · đã dùng ${k}/${rand.length} số.</div>`;
+  $("clm-out").innerHTML = html;
+}
+$("clm-run").addEventListener("click", runCharLM);
+$("clm-reset").addEventListener("click", resetCharLM);
+resetCharLM();
+
+/* ---------------- W-decode ---------------- */
+function runDecode(){
+  const z = $("dec-logits").value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  let lab = $("dec-labels").value.split(",").map(s => s.trim());
+  if (lab.length !== z.length) lab = z.map((_, i) => "w" + (i + 1));
+  const T = Number($("dec-T").value); $("dec-Tv").textContent = T.toFixed(1);
+  const K = Number($("dec-k").value) || 0, P = Math.min(1, Math.max(0, Number($("dec-p").value)));
+  if (z.some(v => !Number.isFinite(v)) || !z.length) { $("dec-out").textContent = "Logits không hợp lệ."; return; }
+  const p0 = softmax(z), pT = softmax(z.map(v => v / T));
+  const order = pT.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  let keep = new Set(order);
+  if (K > 0) keep = new Set(order.slice(0, K));
+  let pk = pT.map((p, i) => keep.has(i) ? p : 0); let s = pk.reduce((a, b) => a + b, 0); pk = pk.map(v => v / s);
+  if (P < 1) { let cum = 0; const kp = new Set(); for (const i of order) { if (!keep.has(i)) continue; kp.add(i); cum += pk[i]; if (cum >= P - 1e-12) break; } keep = kp; }
+  let pf = pT.map((p, i) => keep.has(i) ? p : 0); s = pf.reduce((a, b) => a + b, 0); pf = pf.map(v => v / s);
+  const rows = order.map(i => [esc(lab[i]), f(z[i], 4), f(p0[i], 4), f(pT[i], 4), keep.has(i) ? f(pf[i], 4) : "—",
+    `<div class="bar" style="width:${Math.round(pf[i] * 160)}px"></div>`]);
+  $("dec-out").innerHTML = table(["Token", "Logit", "softmax (T=1)", `softmax (T=${T.toFixed(1)})`, "Sau top-k/top-p", ""], rows, [1, 2, 3, 4]) +
+    `<div>Còn ${keep.size}/${z.length} token được phép lấy mẫu. T nhỏ thì phân bố nhọn hơn, T lớn thì phẳng hơn.</div>`;
+}
+["dec-logits", "dec-labels", "dec-T", "dec-k", "dec-p"].forEach(id => $(id).addEventListener("input", runDecode));
+runDecode();
+
+/* ---------------- W-rnn (Buổi 2) ---------------- */
+const R2 = {
+  wxh: [[0.287027, 0.84606, 0.572392, 0.486813], [0.902874, 0.871522, 0.691079, 0.18998], [0.537524, 0.09224, 0.558159, 0.491528]],
+  whh: [[0.427043, 0.17, 0.23], [0.33, 0.12, 0.4], [0.8, 0.66, 0.9]],
+  b: [0.567001, 0.567001, 0.567001],
+  why: [[0.37168, 0.974829459, 0.830034886], [0.39141, 0.282585823, 0.659835709], [0.64985, 0.09821557, 0.334287084], [0.91266, 0.32581642, 0.144630018]]
+};
+function rnnStep(W, x, h){ const a = mv(W.wxh, x), c = mv(W.whh, h).map((v, i) => v + W.b[i]); const pre = a.map((v, i) => v + c[i]); const hn = pre.map(Math.tanh); return { a, c, pre, h: hn }; }
+function runRNN(){
+  const CH = "helo";
+  const seq = $("rnn-seq").value.trim().toLowerCase();
+  if (!seq || [...seq].some(c => !CH.includes(c))) { $("rnn-out").textContent = "Chuỗi chỉ được chứa h, e, l, o."; return; }
+  const steps = Math.min(Math.max(1, Number($("rnn-steps").value) || 1), seq.length - 1);
+  if (steps < 1) { $("rnn-out").textContent = "Chuỗi cần ít nhất 2 ký tự."; return; }
+  const mode = $("rnn-mode").value, base = $("rnn-log").value;
+  let h = [0, 0, 0], prevPred = null, total = 0, html = "";
+  for (let t = 1; t <= steps; t++) {
+    const xin = t === 1 ? seq[0] : (mode === "tf" ? seq[t - 1] : prevPred);
+    const tgt = seq[t];
+    const st = rnnStep(R2, onehot(CH.indexOf(xin), 4), h);
+    const s = mv(R2.why, st.h), y = softmax(s);
+    const pred = CH[y.indexOf(Math.max(...y))];
+    const L = -logb(y[CH.indexOf(tgt)], base); total += L;
+    html += `<h4 style="margin:12px 0 4px">Bước t = ${t}: x<sub>${t}</sub> = '${xin}'${t > 1 ? (mode === "tf" ? " (ký tự thật)" : " (dự đoán bước trước)") : ""}, h<sub>${t - 1}</sub> = ${vec(h)}</h4>`;
+    html += table(["", "Giá trị"], [
+      ["wxh·x (cột '" + xin + "')", vec(st.a)], ["whh·h<sub>t−1</sub> + bias", vec(st.c)], ["tổng (trước tanh)", vec(st.pre)], [`<b>h<sub>${t}</sub> = tanh(…)</b>`, "<b>" + vec(st.h) + "</b>"]
+    ], [1]);
+    html += table(["Ký tự", "why·h", "exp", "softmax", "predict", `real (${tgt})`],
+      [...CH].map((c, i) => ({ cls: c === tgt ? "hl" : "", cells: [c, f(s[i]), f(Math.exp(s[i])), f(y[i]), c === pred ? "✔" : "", c === tgt ? "1" : "0"] })), [1, 2, 3]);
+    html += `<div>predict = <b>${pred}</b>; loss<sub>${t}</sub> = −${logName(base)}(${f(y[CH.indexOf(tgt)])}) = <b>${f(L)}</b></div>`;
+    h = st.h; prevPred = pred;
+  }
+  html += `<div style="margin-top:8px">Loss tích luỹ = <span class="result">${f(total)}</span></div>`;
+  $("rnn-out").innerHTML = html;
+}
+$("rnn-run").addEventListener("click", runRNN); runRNN();
+
+/* ---------------- W-s2s (Buổi 3) ---------------- */
+const D3 = {
+  wxh: [[1, 0.56, 0.31, 0.17, 0.23, 0.88], [0.84, 0.39, 0.02, 0.89, 0.03, 0.31], [0.82, 0.84, 0.1, 0.78, 0.05, 0.48]],
+  whh: [[0.24, 0.15, 0.09], [0.35, 0.35, 0.57], [0.54, 0.52, 0.35]],
+  b: [0.567001, 0.567001, 0.567001],
+  whyWO: [[0.1, 0.37, 0.55], [0.06, 0.07, 0.23], [0.13, 0.76, 0.63], [0.03, 0.2, 0.24], [0.81, 0.21, 0.29], [0.63, 0.91, 0.11]],
+  whyW: [[0.45, 0.34, 0.09, 0.22, 0.93, 0.18], [0.96, 0.07, 0.51, 0.79, 0.63, 0.72], [0.61, 0.17, 0.93, 0.31, 0.2, 0.1], [0.02, 0.16, 0.08, 0.05, 0.32, 0.18], [0.51, 0.7, 0.34, 0.96, 0.87, 0.09], [0.25, 0.95, 0.7, 0.1, 0.18, 0.12]]
+};
+function runS2S(){
+  const n = Math.min(7, Math.max(1, Number($("s2s-n").value) || 2)), att = $("s2s-att").checked, base = $("s2s-log").value;
+  const SRC = "hello", CH = "helo", TGT = "bonjour", DV = "bonjur";
+  let h = [0, 0, 0]; const H = [];
+  for (const c of SRC) { h = rnnStep(R2, onehot(CH.indexOf(c), 4), h).h; H.push(h); }
+  let html = "<b>Encoder</b> (trọng số Buổi 2):" + table(["", "trạng thái"], H.map((v, i) => [`h${i + 1} ('${SRC[i]}')`, vec(v)]), [1]);
+  let hd = H[4], total = 0;
+  for (let t = 1; t <= n; t++) {
+    const x = t === 1 ? Array(6).fill(0) : onehot(DV.indexOf(TGT[t - 2]), 6);
+    hd = rnnStep(D3, x, hd).h;
+    const tgt = TGT[t - 1];
+    html += `<h4 style="margin:12px 0 4px">Từ thứ ${t} (Expect = ${tgt}) · h${5 + t} từ đầu vào ${t === 1 ? "0 (START)" : "'" + TGT[t - 2] + "' (teacher forcing)"}: ${vec(hd)}</h4>`;
+    let feat = hd, W = D3.whyWO;
+    if (att) {
+      const sc = H.map(hi => dot(hd, hi)), al = softmax(sc);
+      const ctx = [0, 1, 2].map(j => H.reduce((s, hi, i) => s + al[i] * hi[j], 0));
+      html += table(["Trạng thái encoder", "Dot product", "EXP", "Attention α"], H.map((hi, i) => [`h${i + 1}`, f(sc[i]), f(Math.exp(sc[i])), f(al[i])]), [1, 2, 3]);
+      html += `<div>Attention vector c = Σ α·h = ${vec(ctx)} · ghép [h; c] = ${vec(hd.concat(ctx))}</div>`;
+      feat = hd.concat(ctx); W = D3.whyW;
+    }
+    const s = mv(W, feat), y = softmax(s);
+    const pred = DV[y.indexOf(Math.max(...y))];
+    const L = -logb(y[DV.indexOf(tgt)], base); total += L;
+    html += table(["Ký tự", att ? "why·[h;c]" : "why·h", "EXP", "Softmax", `Expect (${tgt})`],
+      [...DV].map((c, i) => ({ cls: c === tgt ? "hl" : "", cells: [c, f(s[i]), f(Math.exp(s[i])), f(y[i]), c === tgt ? "1" : "0"] })), [1, 2, 3]);
+    html += `<div>Predict = <b>${pred}</b>; LOSS = −${logName(base)}(${f(y[DV.indexOf(tgt)])}) = <b>${f(L)}</b></div>`;
+  }
+  html += `<div style="margin-top:8px">Tổng loss ${n} từ = <span class="result">${f(total)}</span> · trung bình = ${f(total / n)}</div>`;
+  $("s2s-out").innerHTML = html;
+}
+$("s2s-run").addEventListener("click", runS2S); runS2S();
+
+/* ---------------- W-sa (Buổi 4–5) ---------------- */
+const WE = [[0.5, 0.54, 0.26, 0.33], [0.16, 0.37, 0.78, 0.26], [0.75, 0.37, 0.78, 0.46], [0.47, 0.88, 0.8, 0.26], [0.48, 0.3, 0.56, 0.79]];
+const WQ = [[0.76, 0.37, 0.47], [0.61, 0.24, 0.8], [0.4, 0.98, 0.12], [0.7, 0.37, 0.16]];
+const WK = [[0.45, 0.54, 0.22], [0.43, 0.66, 0.36], [0.86, 0.72, 0.22], [0.64, 0.46, 0.35]];
+const WV = [[0.5, 0.4, 0.42], [0.33, 0.29, 0.8], [0.04, 0.67, 0.09], [0.8, 0.81, 0.05]];
+const WY = [[0.39, 0.25, 0.2], [0.29, 0.13, 0.36], [0.59, 0.65, 0.89], [0.34, 0.23, 0.21], [0.44, 0.91, 0.95]];
+const VOC = { vi: ["Tôi", "thích", "ghét", "bạn", "vừa"], en: ["I", "like", "you", "hate", "and"] };
+$("sa-vocab").addEventListener("change", () => {
+  const v = $("sa-vocab").value;
+  $("sa-sent").value = v === "vi" ? "Tôi thích bạn" : "I like you";
+  $("sa-q").value = v === "vi" ? 1 : 2; $("sa-mlm").checked = v === "en"; runSA();
+});
+function runSA(){
+  const voc = VOC[$("sa-vocab").value];
+  const toks = $("sa-sent").value.trim().split(/\s+/).filter(Boolean);
+  const idx = toks.map(w => voc.findIndex(v => v.toLowerCase() === w.toLowerCase()));
+  if (!toks.length || idx.some(i => i < 0)) { $("sa-out").innerHTML = "Từ không có trong từ điển: " + esc(toks.filter((_, i) => idx[i] < 0).join(", ") || "(câu trống)") + ". Từ điển: " + voc.join(", "); return; }
+  const qi = Math.min(Math.max(1, Number($("sa-q").value) || 1), toks.length) - 1;
+  const mlm = $("sa-mlm").checked;
+  const X = idx.map(i => WE[i].slice());
+  const names = toks.slice();
+  if (mlm) { X[qi] = [0, 1, 2, 3].map(j => WE.reduce((s, r) => s + r[j], 0)); names[qi] = "[MASK]"; }
+  const Q = X.map(e => vm(e, WQ)), K = X.map(e => vm(e, WK)), V = X.map(e => vm(e, WV));
+  const sc = K.map(k => dot(Q[qi], k)), nm = sc.map(v => v / Math.sqrt(3)), a = softmax(nm);
+  const z = [0, 1, 2].map(j => V.reduce((s, v, i) => s + a[i] * v[j], 0));
+  let html = table(["Token", "e (embedding)", "q", "k", "v"], names.map((w, i) => ({ cls: i === qi ? "hl" : "", cells: [esc(w), vec(X[i], 4), vec(Q[i], 4), vec(K[i], 4), vec(V[i], 4)] })));
+  html += table([`Key (query = ${esc(names[qi])})`, "Score q·k", "Score/√3", "EXP", "Softmax", "softmax·v"],
+    names.map((w, i) => [esc(w), f(sc[i]), f(nm[i]), Math.exp(nm[i]).toPrecision(7), a[i] < 1e-4 ? a[i].toExponential(4) : f(a[i]), vec(V[i].map(v => v * a[i]))]), [1, 2, 3, 4]);
+  html += `<div>z(${esc(names[qi])}) = <span class="result">${vec(z)}</span></div>`;
+  if (mlm) {
+    const lg = mv(WY, z), p = softmax(lg), truth = idx[qi];
+    html += table(["Từ", "Wy·z (logit)", "EXP", "Softmax", "Nhãn"], voc.map((w, i) => ({ cls: i === truth ? "hl" : "", cells: [w, f(lg[i]), f(Math.exp(lg[i]), 4), f(p[i]), i === truth ? "1" : "0"] })), [1, 2, 3]);
+    html += `<div>Dự đoán = <b>${voc[p.indexOf(Math.max(...p))]}</b>; loss = −ln p(${voc[truth]}) = −ln(${f(p[truth])}) = <span class="result">${f(-Math.log(p[truth]))}</span> (−log₁₀ = ${f(-Math.log10(p[truth]))})</div>`;
+  }
+  $("sa-out").innerHTML = html;
+}
+$("sa-run").addEventListener("click", runSA); runSA();
+
+/* ---------------- W-mask ---------------- */
+function runMask(){
+  const t = $("mask-tok").value.trim().split(/\s+/).filter(Boolean);
+  const causal = $("mask-causal").checked, pad = $("mask-pad").checked;
+  const isPad = t.map(w => /^(\[PAD\]|<pad>)$/i.test(w));
+  const g = $("mask-out");
+  let h = `<div class="grid-mask" style="grid-template-columns:repeat(${t.length + 1},auto)"><div class="h">Q \\ K</div>`;
+  t.forEach(w => h += `<div class="h">${esc(w)}</div>`);
+  t.forEach((wq, i) => { h += `<div class="h">${esc(wq)}</div>`; t.forEach((_, j) => { const ok = (!causal || j <= i) && (!pad || !isPad[j]); h += `<div class="${ok ? "ok" : "no"}">${ok ? "✓" : "×"}</div>`; }); });
+  g.innerHTML = h + "</div><div style='margin-top:6px'>✓ được nhìn · × bị chặn (cộng −10000 hoặc −∞ trước softmax).</div>";
+}
+["mask-tok", "mask-causal", "mask-pad"].forEach(id => $(id).addEventListener("input", runMask)); runMask();
+
+/* ---------------- W-lora ---------------- */
+function runLoRA(){
+  const d = Number($("lora-d").value), k = Number($("lora-k").value), r = Number($("lora-r").value);
+  if (!(d > 0 && k > 0 && r > 0)) { $("lora-out").textContent = "Nhập số dương."; return; }
+  const full = d * k, lo = r * (d + k);
+  $("lora-out").innerHTML = `Full fine-tune: d·k = <b>${full.toLocaleString("vi-VN")}</b> tham số · LoRA: r(d+k) = <b>${lo.toLocaleString("vi-VN")}</b> tham số · tỉ lệ <span class="result">${(lo / full * 100).toFixed(4)}%</span>` +
+    (lo >= full ? " · <b>r quá lớn: LoRA còn tốn hơn full.</b>" : "");
+}
+["lora-d", "lora-k", "lora-r"].forEach(id => $(id).addEventListener("input", runLoRA)); runLoRA();
+})();
+</script>
+</body>
+</html>

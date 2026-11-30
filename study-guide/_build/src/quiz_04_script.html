@@ -1,0 +1,109 @@
+
+<footer>Nội dung bám theo slide trong <code>Siles/</code>, bài tập trong <code>Exercises/</code> và code của 7 nhánh LAB. <a href="index.html">← Về trang lý thuyết và giảng giải LAB</a></footer>
+</div>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const L = "ABCD";
+const root = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) root.setAttribute("data-theme", t); } catch (e) {}
+$("themeToggle").addEventListener("click", () => {
+  const cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+
+/* ---------- Trắc nghiệm ---------- */
+const qs = [...document.querySelectorAll(".q")];
+$("scoreTotal").textContent = qs.length;
+qs.forEach((q, n) => {
+  q.id = q.id || "mc" + (n + 1);
+  const head = q.querySelector(".qh");
+  head.insertAdjacentHTML("afterbegin", `<span class="qn">Câu ${n + 1}</span>`);
+  const items = [...q.querySelectorAll(".opts > li")];
+  items.forEach((li, i) => {
+    li.innerHTML = `<label><input type="radio" name="${q.id}" value="${i}"><span><b>${L[i]}.</b> ${li.innerHTML}</span></label>`;
+  });
+  const bar = document.createElement("div");
+  bar.innerHTML = `<button class="btn primary ok" type="button">OK</button><span class="verdict" aria-live="polite"></span>`;
+  q.querySelector(".opts").after(bar);
+  bar.querySelector(".ok").addEventListener("click", () => grade(q, true));
+});
+function grade(q, needChoice){
+  if (q.dataset.done) return true;
+  const chosen = q.querySelector("input[type=radio]:checked");
+  const v = q.querySelector(".verdict");
+  if (!chosen) { if (needChoice) { v.className = "verdict hint"; v.textContent = "Hãy chọn một đáp án trước."; } return false; }
+  const ans = Number(q.dataset.answer), pick = Number(chosen.value);
+  const labels = q.querySelectorAll(".opts label");
+  labels[ans].classList.add("is-right");
+  if (pick !== ans) labels[pick].classList.add("is-wrong");
+  q.querySelectorAll("input[type=radio]").forEach(r => r.disabled = true);
+  q.querySelector(".ok").disabled = true;
+  q.classList.add(pick === ans ? "correct" : "wrong");
+  v.className = "verdict " + (pick === ans ? "ok" : "no");
+  v.textContent = pick === ans ? "✔ Đúng" : `✘ Sai. Đáp án đúng: ${L[ans]}`;
+  q.querySelector(".sol").hidden = false;
+  q.dataset.done = "1"; q.dataset.right = pick === ans ? "1" : "0";
+  updateScore();
+  return true;
+}
+function updateScore(){
+  const done = qs.filter(q => q.dataset.done), right = done.filter(q => q.dataset.right === "1");
+  $("scoreDone").textContent = done.length; $("scoreRight").textContent = right.length;
+  return { done: done.length, right: right.length };
+}
+$("submitAll").addEventListener("click", () => {
+  let skipped = 0;
+  qs.forEach(q => { if (!grade(q, false)) skipped++; });
+  const s = updateScore(), box = $("mcqSummary");
+  box.hidden = false;
+  const wrong = qs.filter(q => q.dataset.right === "0").map(q => `<a href="#${q.id}">${qs.indexOf(q) + 1}</a>`);
+  box.innerHTML = `<b>Kết quả trắc nghiệm:</b> đúng ${s.right}/${s.done} câu đã làm` +
+    (skipped ? ` · còn ${skipped} câu chưa chọn đáp án` : "") +
+    (wrong.length ? `<br>Câu sai (bấm để xem lại): ${wrong.join(", ")}` : (s.done ? "<br>Không sai câu nào." : ""));
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* ---------- Tự luận ---------- */
+const norm = s => s.toLowerCase().replace(/[\s.;]+/g, " ").split(/[,\s]+/).filter(Boolean).join(",");
+document.querySelectorAll(".essay").forEach(es => {
+  const bar = document.createElement("div");
+  bar.innerHTML = `<button class="btn primary ok" type="button">OK, xem lời giải</button> <button class="btn hide" type="button" hidden>Ẩn lời giải</button>`;
+  es.querySelector(".sol").before(bar);
+  const sol = es.querySelector(".sol"), okB = bar.querySelector(".ok"), hideB = bar.querySelector(".hide");
+  okB.addEventListener("click", () => {
+    es.querySelectorAll(".checks input").forEach(inp => {
+      inp.classList.remove("good", "bad");
+      const val = inp.value.trim();
+      if (!val) return;
+      let ok;
+      if (inp.dataset.expectText) ok = norm(val) === norm(inp.dataset.expectText);
+      else { const x = Number(val.replace(",", ".").replace("−", "-")); ok = Number.isFinite(x) && Math.abs(x - Number(inp.dataset.expect)) <= 1e-3; }
+      inp.classList.add(ok ? "good" : "bad");
+      inp.title = ok ? "Khớp đáp số" : "Chưa khớp, đáp số: " + (inp.dataset.expectText || inp.dataset.expect);
+    });
+    sol.hidden = false; hideB.hidden = false;
+  });
+  hideB.addEventListener("click", () => { sol.hidden = true; hideB.hidden = true; });
+});
+
+$("resetAll").addEventListener("click", () => {
+  qs.forEach(q => {
+    delete q.dataset.done; delete q.dataset.right; q.classList.remove("correct", "wrong");
+    q.querySelectorAll("input[type=radio]").forEach(r => { r.checked = false; r.disabled = false; });
+    q.querySelectorAll(".opts label").forEach(l => l.classList.remove("is-right", "is-wrong"));
+    q.querySelector(".ok").disabled = false; q.querySelector(".verdict").textContent = ""; q.querySelector(".sol").hidden = true;
+  });
+  document.querySelectorAll(".essay").forEach(es => {
+    es.querySelector(".sol").hidden = true; es.querySelector(".hide").hidden = true;
+    es.querySelectorAll("textarea, .checks input").forEach(i => { i.value = ""; i.classList.remove("good", "bad"); });
+  });
+  $("mcqSummary").hidden = true; updateScore(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+})();
+</script>
+</body>
+</html>

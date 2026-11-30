@@ -28,3 +28,10 @@ Các bài tập LAB được tổ chức tách biệt trên từng nhánh (branc
 1. **Đọc và hiểu các slide** bài giảng trong thư mục `slides/`.
 2. **Làm bài tập** trong thư mục `Exrcises/`.
 3. **Làm bài tập LAB ở các nhánh** tương ứng (dùng lệnh `git checkout <ten-nhanh>` để chuyển nhánh).
+
+## 📘 Trang ôn tập (thư mục `study-guide/`)
+
+* **`study-guide/index.html`**: tóm tắt lý thuyết (10 chủ đề được dùng trong bài tập và LAB) và giảng giải 7 LAB (luồng chạy, code chính, lý thuyết áp dụng, câu hỏi đọc hiểu). Có bộ tính tương tác dùng đúng số liệu của Buổi 1–5.
+* **`study-guide/quiz.html`**: 49 câu trắc nghiệm và 12 bài tự luận; bấm **OK** để xem đáp án và lời giải chi tiết.
+* Mở trực tiếp bằng trình duyệt, không cần mạng (công thức đã được dựng sẵn thành MathML).
+* Muốn sửa nội dung: sửa các file trong `study-guide/_build/src/`, rồi chạy `npm install` và `npm run build` trong `study-guide/_build/`. File `solve.py` tính lại toàn bộ đáp số của phần tự luận.

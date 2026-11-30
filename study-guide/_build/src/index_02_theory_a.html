@@ -1,0 +1,187 @@
+
+<h2 class="part" id="partA">Phần A · Tóm tắt lý thuyết</h2>
+<p class="part-intro">Chỉ giữ những công thức và khái niệm xuất hiện trong bài tập trên lớp và trong code LAB. Các phần trong slide không được dùng tới (ví dụ phần kinh doanh trong bài GenAI) được bỏ qua.</p>
+
+<!-- ============================ T1 ============================ -->
+<section class="topic" id="t1">
+<h3>1. Mô hình ngôn ngữ và cách sinh chuỗi</h3>
+<div class="tags"><span class="tag ex">Buổi 1</span><span class="tag lab">LAB 1</span><span class="tag lab">LAB 3</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Chapter 0, llm-chap-1</span></div>
+
+<p>Mô hình ngôn ngữ (LM) gán xác suất cho một chuỗi, bằng cách phân rã thành tích các xác suất "từ tiếp theo khi biết phần trước":</p>
+<div class="formula">\[ P(w_1,\dots,w_n)=\prod_{t=1}^{n} P(w_t \mid w_1,\dots,w_{t-1}) \]</div>
+<ul>
+  <li><b>n-gram</b> chỉ nhìn <i>n−1</i> từ trước: \(P(w_t\mid w_{t-n+1..t-1}) = \dfrac{C(w_{t-n+1..t})}{C(w_{t-n+1..t-1})}\). Hạn chế: <b>xác suất 0</b> cho cụm chưa gặp (cần smoothing: Laplace, back-off…) và <b>không nhìn được ngữ cảnh xa</b> (muốn xa thì n lớn, bộ nhớ tăng theo hàm mũ).</li>
+  <li><b>LM nơ-ron</b> (RNN, Transformer) học biểu diễn ngữ cảnh nên khắc phục hai hạn chế trên. LLM bản chất vẫn là "đoán token tiếp theo", chỉ là huấn luyện trên dữ liệu rất lớn.</li>
+</ul>
+
+<h4>Buổi 1: LM mức ký tự bằng cách đếm theo tiền tố</h4>
+<p>Đề Buổi 1 không dùng bigram mà điều kiện trên <b>toàn bộ tiền tố đã sinh</b> của từ:</p>
+<div class="formula">\[ p(c \mid \text{tiền tố}) = \frac{\#\{\text{từ trong corpus bắt đầu bằng tiền tố và ký tự kế là } c\}}{\#\{\text{từ bắt đầu bằng tiền tố}\}} \]</div>
+<p>Nếu tiền tố đã là cả từ thì ký tự kế là <code>eos</code>. Cách sinh: mỗi bước lấy một số ngẫu nhiên \(x\in[1,100]\), xếp các ký tự có xác suất &gt; 0 theo <b>xác suất giảm dần</b>, cộng dồn thành các ngưỡng phần trăm, chọn ký tự đầu tiên có \(x \le\) ngưỡng cộng dồn.</p>
+<div class="note"><b>Quy ước dễ sai:</b> (1) mỗi số chỉ dùng một lần, <b>kể cả khi chỉ còn một khả năng 100%</b> thì vẫn "tiêu" một số; (2) x đúng bằng ngưỡng thì thuộc khoảng trước; (3) gặp <code>eos</code> thì kết thúc từ, số tiếp theo dùng cho ký tự đầu của từ mới.</div>
+<p>Ví dụ với corpus 42 từ của đề: \(p(h)=35/42=83.33\%\), \(p(l\mid hel)=26/35=74.29\%\), \(p(o\mid hell)=23/26\), \(p(eos\mid hello)=21/23\). Với 16 số đầu, ba từ sinh ra là <b>ello, helo, hello</b>.</p>
+
+<div class="widget" id="w-charlm">
+  <div class="wtitle">Bộ tính · Sinh từ bằng LM đếm tiền tố (Buổi 1)</div>
+  <label style="display:block">Corpus (các từ cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+  <textarea id="clm-corpus"></textarea>
+  <label style="display:block">Dãy số ngẫu nhiên (1–100)</label>
+  <textarea id="clm-rand"></textarea>
+  <label>Dừng sau <input type="number" id="clm-n" value="3" min="1" max="50" style="width:70px"> từ (hoặc khi hết số)</label>
+  <button class="btn" type="button" id="clm-run">Sinh</button>
+  <button class="btn" type="button" id="clm-reset">Dữ liệu Buổi 1</button>
+  <div class="out" id="clm-out"></div>
+</div>
+
+<h4>Các chiến lược giải mã (decoding)</h4>
+<div class="table-wrap"><table>
+<tr><th>Cách</th><th>Ý tưởng</th><th>Gặp ở đâu</th></tr>
+<tr><td>Greedy</td><td>Luôn chọn \(\arg\max_w P(w\mid\cdot)\). Nhanh, nhưng dễ lặp.</td><td>LAB 2 <code>evaluate()</code> (<code>topk(1)</code>), LAB 3 QA (argmax start/end)</td></tr>
+<tr><td>Sampling</td><td>Rút ngẫu nhiên theo phân bố. Buổi 1 làm bằng tay bằng ngưỡng cộng dồn; LAB 1 dùng <code>np.random.choice(p=y)</code>.</td><td>Buổi 1, LAB 1</td></tr>
+<tr><td>Temperature \(T\)</td><td>\(p_i=\dfrac{e^{z_i/T}}{\sum_j e^{z_j/T}}\). \(T&lt;1\) làm phân bố nhọn hơn (an toàn), \(T&gt;1\) làm phẳng hơn (đa dạng).</td><td>LAB 1 (Shakespeare), LAB 5 (<code>temperature=0.9</code>)</td></tr>
+<tr><td>Top-k / Top-p</td><td>Top-k: chỉ giữ k token xác suất cao nhất. Top-p (nucleus): giữ tập nhỏ nhất có tổng xác suất ≥ p, rồi chuẩn hoá lại.</td><td>LAB 5 (<code>top_p=0.95</code>)</td></tr>
+<tr><td>Beam search</td><td>Giữ song song <i>B</i> chuỗi có log-xác suất cao nhất ở mỗi bước.</td><td>LAB 3 bài Eng–Vi (<code>num_beams=5</code>)</td></tr>
+<tr><td>Repetition penalty</td><td>Giảm logit của token đã xuất hiện để bớt lặp.</td><td>LAB 5 (<code>1.15</code>)</td></tr>
+</table></div>
+
+<div class="widget" id="w-decode">
+  <div class="wtitle">Bộ tính · Softmax, temperature, top-k, top-p</div>
+  <label>Logits <input type="text" id="dec-logits" size="42" value="1.3087, 0.6466, 0.9789, 0.8097, 0.8608, 1.1250"></label>
+  <label>Nhãn <input type="text" id="dec-labels" size="38" value="Hello, It's, me, you're, looking, for"></label><br>
+  <label>T = <input type="range" id="dec-T" min="0.1" max="3" step="0.1" value="1"> <span id="dec-Tv">1.0</span></label>
+  <label>top-k <input type="number" id="dec-k" min="0" max="50" value="0" style="width:60px"> (0 = tắt)</label>
+  <label>top-p <input type="number" id="dec-p" min="0" max="1" step="0.05" value="1" style="width:70px"></label>
+  <div class="out" id="dec-out"></div>
+</div>
+</section>
+
+<!-- ============================ T2 ============================ -->
+<section class="topic" id="t2">
+<h3>2. RNN, teacher forcing, BPTT, GRU/LSTM</h3>
+<div class="tags"><span class="tag ex">Buổi 2</span><span class="tag ex">Buổi 3 (encoder)</span><span class="tag lab">LAB 1</span><span class="tag lab">LAB 2 (GRU)</span><span class="tag">Slide: Slides-RNN</span></div>
+<p>RNN xử lý chuỗi từng bước, mang theo trạng thái ẩn \(h_t\) (slide ký hiệu \(a^{\langle t\rangle}\)) làm "bộ nhớ". Cùng một bộ trọng số được dùng ở mọi bước:</p>
+<div class="formula">\[ h_t = \tanh\!\left(W_{xh}\,x_t + W_{hh}\,h_{t-1} + b\right),\qquad \hat y_t=\operatorname{softmax}(W_{hy}\,h_t + b_y) \]</div>
+<p>Kích thước trong Buổi 2: \(x_t\in\mathbb R^4\) (one-hot h, e, l, o), \(h_t\in\mathbb R^3\), \(W_{xh}\): 3×4, \(W_{hh}\): 3×3, \(W_{hy}\): 4×3, \(h_0=\mathbf 0\), không có bias đầu ra. Nhân \(W_{xh}\) với vector one-hot chính là <b>lấy một cột</b> của \(W_{xh}\).</p>
+<div class="formula">\[ \operatorname{softmax}(s)_i=\frac{e^{s_i}}{\sum_j e^{s_j}},\qquad \mathcal L_t=-\log p_t(y_t),\qquad \mathcal L=\sum_t \mathcal L_t \]</div>
+
+<h4>Teacher forcing và non-teacher forcing</h4>
+<ul>
+  <li><b>Teacher forcing</b>: đầu vào bước \(t+1\) là <b>ký tự thật</b> của chuỗi (Buổi 2: \(x_2=e\)). Huấn luyện nhanh, ổn định; LAB 2 và LAB 3 đều dùng khi train (đưa cả <code>[SOS] + target[:-1]</code> vào decoder).</li>
+  <li><b>Non-teacher forcing</b> (free-running): đầu vào bước \(t+1\) là <b>ký tự mô hình vừa dự đoán</b> (argmax), giống lúc suy luận. Buổi 2: bước 1 đoán <code>h</code> nên \(x_2=h\).</li>
+  <li>Ở <b>cả hai</b> chế độ, nhãn để tính loss luôn là ký tự thật kế tiếp (\(y_1=e,\ y_2=l\)).</li>
+</ul>
+<div class="key">Kết quả Buổi 2 (log cơ số 2): bước 1 \(p(e)=0.205123\), \(\mathcal L_1=2.285440\). Teacher forcing: \(p(l)=0.152997\), tổng loss <b>4.993867</b>, hai ký tự sinh ra là "h", "h". Non-teacher forcing: \(p(l)=0.151381\), tổng loss <b>5.009183</b>.</div>
+
+<div class="widget" id="w-rnn">
+  <div class="wtitle">Bộ tính · RNN Buổi 2 (trọng số của đề)</div>
+  <label>Chuỗi (chỉ gồm h, e, l, o) <input type="text" id="rnn-seq" value="hello" size="10"></label>
+  <label>Số bước <input type="number" id="rnn-steps" value="2" min="1" max="10" style="width:60px"></label>
+  <label>Chế độ <select id="rnn-mode"><option value="tf">Teacher forcing</option><option value="free">Non-teacher forcing</option></select></label>
+  <label>Log <select id="rnn-log"><option value="2">cơ số 2 (như Buổi 2)</option><option value="e">ln</option><option value="10">cơ số 10</option></select></label>
+  <button class="btn" type="button" id="rnn-run">Tính</button>
+  <div class="out" id="rnn-out"></div>
+</div>
+
+<h4>Lan truyền ngược theo thời gian (BPTT), mất/bùng nổ gradient</h4>
+<p>Loss là tổng theo thời gian nên gradient chảy ngược qua mọi bước. Với softmax + cross-entropy, gradient tại đầu ra rất gọn: \(\partial\mathcal L/\partial z_t=\hat y_t - y_t\) (LAB 1: <code>dy[Y[t]] -= 1</code>). Qua tanh nhân thêm \(1-h_t^2\) (LAB 1: <code>daraw = (1 - a*a) * da</code>). Tích nhiều ma trận \(W_{hh}\) liên tiếp làm gradient <b>tắt dần</b> (vanishing) hoặc <b>bùng nổ</b> (exploding).</p>
+<ul>
+  <li>Bùng nổ → <b>gradient clipping</b>: LAB 1 kẹp từng phần tử vào \([-5,5]\) bằng <code>np.clip</code>; LAB 3 và LAB 4 dùng <code>clip_grad_norm_(…, 1.0)</code> (kẹp theo chuẩn).</li>
+  <li>Tắt dần → dùng ô có cổng <b>GRU/LSTM</b>.</li>
+</ul>
+<div class="formula">\[ \text{GRU: }\ \tilde c_t=\tanh(W_c[\Gamma_r\odot c_{t-1},x_t]+b_c),\quad \Gamma_u=\sigma(W_u[c_{t-1},x_t]+b_u),\quad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} \]</div>
+<div class="formula">\[ \text{LSTM: }\ c_t=\Gamma_u\odot\tilde c_t+\Gamma_f\odot c_{t-1},\qquad h_t=\Gamma_o\odot\tanh(c_t) \]</div>
+<p>Khi cổng cập nhật \(\Gamma_u\approx 0\), \(c_t\approx c_{t-1}\): thông tin được giữ nguyên qua nhiều bước, nên gradient không bị nhân nhỏ dần. LAB 1.2 dùng <code>nn.LSTM</code> 2 tầng; LAB 2 dùng <code>nn.GRU</code>.</p>
+<p><b>Các dạng RNN</b> (slide): one-to-many (sinh nhạc), many-to-one (phân loại cảm xúc), many-to-many cùng độ dài (NER, LM ký tự như Buổi 2), many-to-many khác độ dài (dịch máy, tức Seq2seq).</p>
+</section>
+
+<!-- ============================ T3 ============================ -->
+<section class="topic" id="t3">
+<h3>3. Seq2seq (encoder–decoder) và attention</h3>
+<div class="tags"><span class="tag ex">Buổi 3</span><span class="tag lab">LAB 2</span><span class="tag">Slide: Transformer-RADL (trang 12–20)</span></div>
+<p><b>Encoder</b> (một RNN) đọc câu nguồn và tạo các trạng thái \(h_1..h_S\). Trạng thái cuối \(h_S\) là "context vector" khởi tạo <b>decoder</b> (một RNN khác, trọng số riêng). Decoder sinh câu đích từng token, bắt đầu bằng ký hiệu START.</p>
+<div class="note"><b>Nút thắt (bottleneck):</b> cả câu nguồn bị nén vào một vector \(h_S\), câu dài thì mất thông tin. Attention giải quyết bằng cách cho decoder <b>nhìn lại mọi</b> \(h_i\) ở từng bước.</div>
+<h4>Attention trong Seq2seq</h4>
+<div class="formula">\[ e_{t,i}=\operatorname{score}(s_t,h_i),\qquad \alpha_{t,i}=\frac{e^{e_{t,i}}}{\sum_j e^{e_{t,j}}},\qquad c_t=\sum_i \alpha_{t,i}\,h_i,\qquad \hat y_t=\operatorname{softmax}\!\big(W\,[s_t;c_t]\big) \]</div>
+<div class="table-wrap"><table>
+<tr><th>Hàm score</th><th>Công thức</th><th>Dùng ở</th></tr>
+<tr><td>Dot-product (Luong)</td><td>\(s_t^\top h_i\)</td><td>Buổi 3 (tính tay)</td></tr>
+<tr><td>Additive (Bahdanau)</td><td>\(w^\top\tanh(W_q s_t + W_k h_i + b)\)</td><td>LAB 2, lớp <code>AdditiveAttention</code></td></tr>
+<tr><td>Scaled dot-product</td><td>\(q^\top k/\sqrt{d_k}\)</td><td>Transformer (Buổi 4, LAB 3)</td></tr>
+</table></div>
+<p>Trong Seq2seq dùng RNN thì <b>key = value = các trạng thái encoder</b>, còn <b>query là trạng thái decoder</b> (slide 28).</p>
+
+<h4>Buổi 3: dịch "hello" sang "bonjour"</h4>
+<ul>
+  <li>Encoder dùng đúng trọng số của Buổi 2, chạy qua h, e, l, l, o để ra \(h_1..h_5\).</li>
+  <li>Decoder: bước đầu nhận <b>vector 0</b> làm START, với \(h_{t-1}=h_5\), và ra \(h_6\). Từ thứ nhất (b) dùng \(h_6\). Bước sau nhận <code>b</code> (teacher forcing) và ra \(h_7\); từ thứ hai (o) dùng \(h_7\).</li>
+  <li>Không attention: \(\hat y=\operatorname{softmax}(W_{hy}h)\) với \(W_{hy}\) 6×3. Có attention: ghép \([h;c]\) (6 chiều), \(W_{hy}\) 6×6.</li>
+  <li>Loss dùng <b>log cơ số 10</b> (hàm <code>LOG</code> của Excel).</li>
+</ul>
+<div class="key">Không attention: loss 0.815568 + 1.120891 = <b>1.936460</b> (dự đoán r, r). Có attention: 1.016722 + 0.428653 = <b>1.445374</b> (dự đoán o, o). Xác suất đúng của "o" ở từ thứ hai tăng từ 0.0757 lên 0.3727.</div>
+<div class="widget" id="w-s2s">
+  <div class="wtitle">Bộ tính · Seq2seq Buổi 3 (hello → bonjour)</div>
+  <label>Số từ đích cần tính <input type="number" id="s2s-n" value="2" min="1" max="7" style="width:60px"></label>
+  <label><input type="checkbox" id="s2s-att" checked> Có attention (dot-product)</label>
+  <label>Log <select id="s2s-log"><option value="10">cơ số 10 (như Buổi 3)</option><option value="e">ln</option><option value="2">cơ số 2</option></select></label>
+  <button class="btn" type="button" id="s2s-run">Tính</button>
+  <div class="out" id="s2s-out"></div>
+</div>
+</section>
+
+<!-- ============================ T4 ============================ -->
+<section class="topic" id="t4">
+<h3>4. Transformer và self-attention</h3>
+<div class="tags"><span class="tag ex">Buổi 4</span><span class="tag ex">Buổi 5</span><span class="tag ex">Bài 6–8</span><span class="tag lab">LAB 3</span><span class="tag">Slide: Transformer-RADL (trang 22–39)</span></div>
+<p>Transformer bỏ hẳn RNN: mọi token nhìn nhau qua attention, nên tính <b>song song</b> được và nắm được ngữ cảnh xa. Mỗi token có embedding \(e_i\), rồi chiếu thành ba vector:</p>
+<div class="formula">\[ q_i = e_i W_Q,\quad k_i = e_i W_K,\quad v_i = e_i W_V\qquad(\text{Buổi 4: } e_i\in\mathbb R^4,\ W_\ast\in\mathbb R^{4\times 3}) \]</div>
+<div class="formula">\[ \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,\qquad z_i=\sum_j \operatorname{softmax}_j\!\left(\frac{q_i\cdot k_j}{\sqrt{d_k}}\right) v_j \]</div>
+<ul>
+  <li><b>Chia \(\sqrt{d_k}\)</b>: tích vô hướng lớn dần theo số chiều, làm softmax bão hoà (gần one-hot) và gradient rất nhỏ. Buổi 4–5: \(d_k=3\).</li>
+  <li><b>Embedding tĩnh và embedding ngữ cảnh</b>: \(e_{\text{Tôi}}\) giống nhau trong mọi câu, nhưng \(z_{\text{Tôi}}\) khác nhau theo câu, vì softmax chỉ chạy trên các từ <b>có mặt trong câu</b> ("Until step này, những sentence khác nhau vẫn no diff").</li>
+  <li><b>Không có positional encoding</b> trong bài tính tay, nên từ lặp lại ("vừa" hai lần) đóng góp hai lần, và đảo thứ tự từ không đổi kết quả.</li>
+  <li><b>Multi-head</b>: chạy \(h\) đầu attention song song, mỗi đầu có số chiều \(d_k=d_{model}/h\) (LAB 3 NMT: 256/8 = 32), rồi nối lại và nhân \(W_O\).</li>
+  <li>Mỗi khối encoder gồm: Multi-head self-attention → Add &amp; LayerNorm → Feed-forward (2 lớp Linear) → Add &amp; LayerNorm. Decoder có thêm <b>masked self-attention</b> và <b>cross-attention</b> (query từ decoder, key/value từ đầu ra encoder, gọi là <code>memory</code> trong LAB 3).</li>
+</ul>
+<div class="formula">\[ PE_{(pos,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big),\qquad PE_{(pos,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big) \]</div>
+<p>LAB 3 tính mẫu số bằng <code>den = exp(-arange(0,d,2) * ln(10000)/d)</code>, rồi gán <code>pe[:,0::2]=sin(pos*den)</code>, <code>pe[:,1::2]=cos(pos*den)</code> và <b>cộng</b> vào embedding.</p>
+<div class="key">Buổi 4, embedding ngữ cảnh của "Tôi": câu 1 <b>[0.660384, 1.013781, 0.761776]</b>; câu 2 <b>[0.802231, 1.150033, 0.813874]</b>; câu 3 <b>[0.838882, 1.163355, 0.584211]</b>.</div>
+
+<div class="widget" id="w-sa">
+  <div class="wtitle">Bộ tính · Self-attention / MLM (Buổi 4–5, cùng WE, WQ, WK, WV)</div>
+  <label>Từ điển <select id="sa-vocab"><option value="vi">Buổi 4: Tôi, thích, ghét, bạn, vừa</option><option value="en">Buổi 5: I, like, you, hate, and</option></select></label><br>
+  <label>Câu <input type="text" id="sa-sent" value="Tôi thích bạn" size="30"></label>
+  <label>Vị trí query (1, 2, …) <input type="number" id="sa-q" value="1" min="1" style="width:60px"></label><br>
+  <label><input type="checkbox" id="sa-mlm"> Chế độ MLM: che từ ở vị trí query bằng [MASK] = one-hot toàn 1, rồi dự đoán bằng Output matrix Wy của Buổi 5 (loss = −ln)</label>
+  <button class="btn" type="button" id="sa-run">Tính</button>
+  <div class="out" id="sa-out"></div>
+</div>
+</section>
+
+<!-- ============================ T5 ============================ -->
+<section class="topic" id="t5">
+<h3>5. Attention mask: causal và padding</h3>
+<div class="tags"><span class="tag ex">Bài 8 (causal mask)</span><span class="tag lab">LAB 3</span><span class="tag lab">LAB 4</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Attention_Masks, BERT_MASK</span></div>
+<p>Mask quyết định <b>vị trí nào được phép nhìn tới</b> trong attention. Cách làm chung: sau khi có điểm \(q\cdot k/\sqrt{d_k}\), các vị trí bị chặn nhận một số âm rất lớn trước softmax, nên trọng số của chúng gần như bằng 0.</p>
+<div class="formula">\[ \text{score}'_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}} + M_{ij},\qquad M_{ij}=\begin{cases}0 &amp; \text{được phép}\\ -\infty \text{ hoặc } -10000 &amp; \text{bị chặn}\end{cases} \]</div>
+<ul>
+  <li><b>Causal mask</b> (GPT, decoder Transformer): query \(i\) chỉ nhìn được key \(j\le i\), vì lúc sinh chưa có tương lai. Khi train thì cả câu đích đã có sẵn, nên mask buộc mô hình không "nhìn trộm" đáp án.</li>
+  <li><b>Padding mask</b>: chặn các cột <code>[PAD]</code> (thêm vào để các câu dài bằng nhau trong một batch).</li>
+  <li><b>Kết hợp</b>: bị chặn nếu vi phạm <b>một trong hai</b> (OR); được giữ nếu thoả cả hai (AND).</li>
+  <li>Giá trị âm tuỳ cài đặt: bài báo 2017 dùng \(-\infty\) (ra 0 tuyệt đối); BERT cộng \(-10000\); GPT-1 thay bằng \(-10^9\); GPT-2 thay bằng \(-10^{10}\). Lưu ý logit bằng 0 vẫn đóng góp \(e^0=1\) vào mẫu số, nên "đặt score = 0" <b>không</b> phải là chặn.</li>
+</ul>
+<div class="table-wrap"><table>
+<tr><th>Trong code LAB</th><th>Ý nghĩa</th></tr>
+<tr><td><code>generate_square_subsequent_mask(sz)</code> (LAB 3 NMT)</td><td>Ma trận sz×sz: 0 ở trên và dưới đường chéo chính, <code>-inf</code> ở phía trên, tức là causal mask cho decoder.</td></tr>
+<tr><td><code>src_key_padding_mask = (src == pad_idx)</code></td><td><code>True</code> = bỏ qua vị trí PAD (quy ước của PyTorch: True là chặn).</td></tr>
+<tr><td><code>attention_mask</code> của HuggingFace (LAB 4, 6)</td><td>1 = token thật, 0 = PAD (ngược với PyTorch). LAB 3 QA đổi bằng <code>pad_mask = (attention_mask == 0)</code>.</td></tr>
+</table></div>
+<div class="note"><b>[MASK] không phải attention mask.</b> Token <code>[MASK]</code> của BERT chỉ <b>che nội dung</b> (thay bằng embedding riêng của [MASK]); vị trí đó vẫn tham gia self-attention bình thường. Attention mask mới là thứ đưa trọng số về 0.</div>
+<p>Ví dụ trên slide: query "like" trong <code>I like cats [PAD]</code>, \(q=[0.84,-0.57]\). Điểm đã chia \(\sqrt2\) là [0.5335, −0.4726, 0.6735, −0.1629]. "cats" (tương lai) và [PAD] bị cộng −10000, nên trọng số còn [0.7323, 0.2677, 0, 0], và \(z\approx(0.4236,\,0.3953)\).</p>
+<div class="widget" id="w-mask">
+  <div class="wtitle">Bộ tính · Vẽ ma trận mask (hàng = query, cột = key)</div>
+  <label>Token <input type="text" id="mask-tok" value="A B C [PAD] [PAD]" size="34"></label>
+  <label><input type="checkbox" id="mask-causal" checked> Causal</label>
+  <label><input type="checkbox" id="mask-pad" checked> Padding</label>
+  <div class="out" id="mask-out"></div>
+</div>
+</section>

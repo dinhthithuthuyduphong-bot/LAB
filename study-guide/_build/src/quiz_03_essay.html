@@ -1,0 +1,293 @@
+
+<h2 class="part" id="essay">Phần II · Tự luận bài tập (12 bài)</h2>
+<p style="color:var(--muted)">Bài 1–10 tính tay cùng dạng đề trên lớp; bài 11–12 đọc hiểu code LAB. Ô "Tự kiểm tra" là tuỳ chọn: điền số của bạn, bấm OK thì ô chuyển xanh (đúng, sai số ±0.001) hoặc đỏ.</p>
+
+<!-- ============ TL1 ============ -->
+<div class="essay" id="tl1">
+<h3>Bài 1 · LM mức ký tự bằng đếm tiền tố <span class="qtag">dạng Buổi 1</span></h3>
+<div class="given">Corpus 10 từ: an ×4, anh ×3, ang ×1, em ×2. Ký tự kết thúc là <code>eos</code>. Dãy số ngẫu nhiên dùng lần lượt: 35, 72, 91, 55, 93, 40, 66, 15, 88, 75, 30, 50.<br>Quy ước như Buổi 1: điều kiện trên toàn bộ tiền tố; xếp ký tự theo xác suất giảm dần; chọn ký tự đầu tiên có x ≤ ngưỡng cộng dồn (%); mỗi số dùng đúng một lần, kể cả khi chỉ có một khả năng.</div>
+<p><b>Yêu cầu:</b> (a) Lập bảng xác suất có điều kiện cần dùng. (b) Tìm 3 từ đầu tiên được sinh ra và cho biết đã dùng bao nhiêu số.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>3 từ (cách nhau dấu phẩy) <input type="text" data-expect-text="ang, em, anh" style="width:180px"></label><label>Số lượng số đã dùng <input type="text" data-expect="11"></label></div>
+<div class="sol" hidden>
+<h4>(a) Bảng xác suất</h4>
+<div class="table-wrap"><table>
+<tr><th>Tiền tố</th><th>Từ khớp</th><th>Phân bố (giảm dần)</th><th>Hàm quyết định</th></tr>
+<tr><td>(rỗng)</td><td>10</td><td>p(a) = 8/10, p(e) = 2/10</td><td>x ≤ 80 → a; x &gt; 80 → e</td></tr>
+<tr><td>a</td><td>8</td><td>p(n|a) = 8/8</td><td>luôn ra n</td></tr>
+<tr><td>an</td><td>8</td><td>p(eos|an) = 4/8, p(h|an) = 3/8, p(g|an) = 1/8</td><td>x ≤ 50 → eos; 50 &lt; x ≤ 87.5 → h; x &gt; 87.5 → g</td></tr>
+<tr><td>anh / ang</td><td>3 / 1</td><td>p(eos) = 3/3 / 1/1</td><td>luôn ra eos</td></tr>
+<tr><td>e</td><td>2</td><td>p(m|e) = 2/2</td><td>luôn ra m</td></tr>
+<tr><td>em</td><td>2</td><td>p(eos|em) = 2/2</td><td>luôn ra eos</td></tr>
+</table></div>
+<h4>(b) Bảng sinh chuỗi</h4>
+<div class="table-wrap"><table>
+<tr><th>STT</th><th>Giá trị</th><th>Chuỗi</th></tr>
+<tr><td>1</td><td>x = 35 ≤ 80</td><td>a (mở đầu)</td></tr>
+<tr><td>2</td><td>x = 72 (n là 100%)</td><td>an</td></tr>
+<tr><td>3</td><td>x = 91 &gt; 87.5</td><td>ang</td></tr>
+<tr><td>4</td><td>x = 55 (eos là 100%)</td><td><b>ang</b> (kết thúc)</td></tr>
+<tr><td>5</td><td>x = 93 &gt; 80</td><td>e (mở đầu)</td></tr>
+<tr><td>6</td><td>x = 40 (m là 100%)</td><td>em</td></tr>
+<tr><td>7</td><td>x = 66 (eos là 100%)</td><td><b>em</b> (kết thúc)</td></tr>
+<tr><td>8</td><td>x = 15 ≤ 80</td><td>a (mở đầu)</td></tr>
+<tr><td>9</td><td>x = 88 (n là 100%)</td><td>an</td></tr>
+<tr><td>10</td><td>50 &lt; x = 75 ≤ 87.5</td><td>anh</td></tr>
+<tr><td>11</td><td>x = 30 (eos là 100%)</td><td><b>anh</b> (kết thúc)</td></tr>
+</table></div>
+<p class="final">Ba từ: ang, em, anh. Dùng 11 số (số 50 còn lại chưa dùng).</p>
+<div class="note">Bẫy thường gặp: ở tiền tố "an" phải xếp eos (4/8) trước h (3/8) rồi mới đến g (1/8), không xếp theo bảng chữ cái. Nếu xếp sai thứ tự thì x = 91 và x = 75 sẽ ra ký tự khác.</div>
+</div></div>
+
+<!-- ============ TL2 ============ -->
+<div class="essay" id="tl2">
+<h3>Bài 2 · RNN: teacher forcing và non-teacher forcing <span class="qtag">dạng Buổi 2</span></h3>
+<div class="given">Dùng đúng wxh, whh, bias = 0.567001, why, h0 = 0 của Buổi 2; từ điển h, e, l, o. Chuỗi huấn luyện là "ell": x₁ = e, nhãn y₁ = l, y₂ = l. Loss = −log₂(p của ký tự đúng).</div>
+<p><b>Yêu cầu:</b> (a) Tính h₁, phân bố đầu ra bước 1 và loss₁. (b) Teacher forcing: tính loss₂ và loss tích luỹ 2 bước. (c) Non-teacher forcing: tính lại loss tích luỹ.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>loss₁ <input type="text" data-expect="2.534715"></label><label>Tổng (teacher forcing) <input type="text" data-expect="5.239009"></label><label>Tổng (non-teacher) <input type="text" data-expect="5.256251"></label></div>
+<div class="sol" hidden>
+<h4>(a) Bước 1: x₁ = 'e' = [0, 1, 0, 0]ᵀ, h₀ = 0</h4>
+<p>wxh·x₁ = cột "e" = [0.846060, 0.871522, 0.092240]; whh·h₀ + bias = [0.567001, 0.567001, 0.567001].</p>
+<p>Tổng = [1.413061, 1.438523, 0.659241], nên <b>h₁ = tanh(…) = [0.888142, 0.893400, 0.577858]</b>.</p>
+<div class="table-wrap"><table>
+<tr><th>Ký tự</th><th>why·h₁</th><th>exp</th><th>softmax</th></tr>
+<tr><td>h</td><td class="num">1.680660</td><td class="num">5.369097</td><td class="num">0.392843</td></tr>
+<tr><td>e</td><td class="num">0.981381</td><td class="num">2.668139</td><td class="num">0.195221</td></tr>
+<tr class="hl"><td>l (đúng)</td><td class="num">0.858076</td><td class="num">2.358617</td><td class="num">0.172574</td></tr>
+<tr><td>o</td><td class="num">1.185232</td><td class="num">3.271446</td><td class="num">0.239363</td></tr>
+</table></div>
+<p>Dự đoán = h. <b>loss₁ = −log₂(0.172574) = 2.534715</b>.</p>
+<h4>(b) Teacher forcing: x₂ = 'l' (ký tự thật)</h4>
+<p>wxh·x₂ = cột "l" = [0.572392, 0.691079, 0.558159]; whh·h₁ + bias = [1.231061, 1.198439, 2.387231].</p>
+<p>Tổng = [1.803453, 1.889518, 2.945390], nên h₂ = [0.947162, 0.955331, 0.994486].</p>
+<p>why·h₂ = [2.108784, 1.296889, 1.041786, 1.319532]; softmax = [0.445983, 0.198023, <b>0.153436</b>, 0.202558]; dự đoán = h.</p>
+<p>loss₂ = −log₂(0.153436) = 2.704294. <span class="final">Tổng = 2.534715 + 2.704294 = 5.239009</span>.</p>
+<h4>(c) Non-teacher forcing: x₂ = 'h' (dự đoán bước 1)</h4>
+<p>wxh·x₂ = cột "h" = [0.287027, 0.902874, 0.537524]; cộng với whh·h₁ + bias (như trên) được [1.518088, 2.101313, 2.924755]. h₂ = [0.908364, 0.970528, 0.994254].</p>
+<p>why·h₂ = [2.108986, 1.285845, 1.017988, 1.289040]; softmax = [0.451388, 0.198182, <b>0.151613</b>, 0.198817].</p>
+<p>loss₂ = −log₂(0.151613) = 2.721537 (nhãn vẫn là 'l'). <span class="final">Tổng = 2.534715 + 2.721537 = 5.256251</span>.</p>
+<div class="note">Chỉ đầu vào x₂ đổi giữa hai chế độ; whh·h₁ + bias dùng chung. Nhãn luôn là ký tự thật.</div>
+</div></div>
+
+<!-- ============ TL3 ============ -->
+<div class="essay" id="tl3">
+<h3>Bài 3 · Attention trong Seq2seq <span class="qtag">dạng Buổi 3</span></h3>
+<div class="given">Ba trạng thái encoder h₁ = [0.2, 0.5, 0.1], h₂ = [0.6, 0.1, 0.4], h₃ = [0.3, 0.8, 0.7]. Trạng thái decoder hiện tại s = [0.5, 0.9, 0.2]. Score dạng dot-product (như Buổi 3).</div>
+<p><b>Yêu cầu:</b> tính điểm attention, phân bố α, vector context c và vector ghép [s; c] đưa vào lớp đầu ra.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>α₃ <input type="text" data-expect="0.449078"></label><label>c₁ (thành phần 1) <input type="text" data-expect="0.349588"></label></div>
+<div class="sol" hidden>
+<div class="table-wrap"><table>
+<tr><th>Encoder</th><th>Dot product s·hᵢ</th><th>EXP</th><th>α</th></tr>
+<tr><td>h₁</td><td class="num">0.5·0.2 + 0.9·0.5 + 0.2·0.1 = 0.57</td><td class="num">1.768267</td><td class="num">0.289223</td></tr>
+<tr><td>h₂</td><td class="num">0.30 + 0.09 + 0.08 = 0.47</td><td class="num">1.599994</td><td class="num">0.261699</td></tr>
+<tr><td>h₃</td><td class="num">0.15 + 0.72 + 0.14 = 1.01</td><td class="num">2.745601</td><td class="num">0.449078</td></tr>
+<tr><td colspan="2">Tổng EXP</td><td class="num">6.113862</td><td class="num">1</td></tr>
+</table></div>
+<p>c = 0.289223·h₁ + 0.261699·h₂ + 0.449078·h₃ = <b>[0.349588, 0.530044, 0.447957]</b>.</p>
+<p class="final">[s; c] = [0.5, 0.9, 0.2, 0.349588, 0.530044, 0.447957] (6 chiều, nên W đầu ra phải có 6 cột).</p>
+<p>Nhận xét: h₃ khớp nhất với s nên nhận trọng số lớn nhất. Không có attention thì decoder chỉ dùng s, nên mọi thông tin từ h₁, h₂ phải đi qua trạng thái cuối của encoder.</p>
+</div></div>
+
+<!-- ============ TL4 ============ -->
+<div class="essay" id="tl4">
+<h3>Bài 4 · Self-attention: embedding ngữ cảnh của "bạn" <span class="qtag">dạng Buổi 4</span></h3>
+<div class="given">Dùng WE, WQ, WK, WV của Buổi 4 (từ điển Tôi, thích, ghét, bạn, vừa; d_k = 3). Câu: "Tôi thích bạn".</div>
+<p><b>Yêu cầu:</b> tính vector embedding ngữ cảnh z của chữ "bạn" (query là "bạn").</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>z₁ <input type="text" data-expect="0.674828"></label><label>z₂ <input type="text" data-expect="1.040582"></label><label>z₃ <input type="text" data-expect="0.79421"></label></div>
+<div class="sol" hidden>
+<p>Dùng lại kết quả Buổi 4: q(bạn) = [1.3960, 1.2653, 1.0625]; k(Tôi) = [0.8920, 0.9654, 0.4771], k(thích) = [1.0683, 1.0118, 0.4310], k(bạn) = [1.4443, 1.5302, 0.6872]; v(Tôi) = [0.7026, 0.7981, 0.6819], v(thích) = [0.4413, 0.9045, 0.4464], v(bạn) = [0.7654, 1.1898, 0.9864].</p>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>Score q·k</th><th>/√3</th><th>EXP</th><th>Softmax</th><th>softmax·v</th></tr>
+<tr><td>Tôi</td><td class="num">2.973671</td><td class="num">1.716850</td><td class="num">5.566965</td><td class="num">0.206554</td><td class="num">[0.145125, 0.164851, 0.140849]</td></tr>
+<tr><td>thích</td><td class="num">3.229515</td><td class="num">1.864561</td><td class="num">6.453104</td><td class="num">0.239433</td><td class="num">[0.105662, 0.216567, 0.106883]</td></tr>
+<tr class="hl"><td>bạn</td><td class="num">4.682555</td><td class="num">2.703474</td><td class="num">14.931518</td><td class="num">0.554013</td><td class="num">[0.424041, 0.659164, 0.546478]</td></tr>
+<tr><td colspan="3">Tổng</td><td class="num">26.951587</td><td class="num">1</td><td></td></tr>
+</table></div>
+<p class="final">z(bạn) = [0.674828, 1.040582, 0.794210]</p>
+<p>So sánh: z(Tôi) trong cùng câu là [0.660384, 1.013781, 0.761776]. Hai vector khác nhau vì query khác nhau, dù cùng một tập key/value.</p>
+</div></div>
+
+<!-- ============ TL5 ============ -->
+<div class="essay" id="tl5">
+<h3>Bài 5 · Masked Language Model <span class="qtag">dạng Buổi 5</span></h3>
+<div class="given">Dữ liệu Buổi 5 (từ điển I, like, you, hate, and; WE, WQ, WK, WV, Output matrix Wy). [MASK] dùng one-hot toàn 1. Loss = −ln.</div>
+<p><b>Yêu cầu:</b> khi xử lý câu (2) "I hate you" và che từ <b>hate</b>, tính loss. So sánh với kết quả Buổi 5 (che "like" ở câu 1) và giải thích.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>p(hate) <input type="text" data-expect="0.001015"></label><label>loss (−ln) <input type="text" data-expect="6.892772"></label></div>
+<div class="sol" hidden>
+<p><b>Nhận xét then chốt:</b> sau khi che, câu thành "I [MASK] you", giống hệt câu (1) khi che "like". Đầu vào X giống nhau, nên Q, K, V, attention và \(z_{MASK}\) đều giống Buổi 5. Chỉ có <b>nhãn</b> đổi từ "like" sang "hate".</p>
+<p>X_[MASK] = tổng các hàng WE = [2.36, 2.46, 3.18, 2.1]; hàng [MASK] của (QKᵀ)/√3 = [7.139766, 46.855311, 10.875705], nên A ≈ [0, 1, 0] và z_[MASK] = v_[MASK] = [3.799, 5.489, 3.3504].</p>
+<div class="table-wrap"><table>
+<tr><th>Từ</th><th>Wy·z</th><th>EXP</th><th>Softmax</th></tr>
+<tr><td>I</td><td class="num">3.523940</td><td class="num">33.917802</td><td class="num">0.001325</td></tr>
+<tr><td>like</td><td class="num">3.021424</td><td class="num">20.520492</td><td class="num">0.000801</td></tr>
+<tr><td>you</td><td class="num">8.791116</td><td class="num">6575.566414</td><td class="num">0.256822</td></tr>
+<tr class="hl"><td>hate (nhãn)</td><td class="num">3.257714</td><td class="num">25.990056</td><td class="num">0.001015</td></tr>
+<tr><td>and</td><td class="num">9.849430</td><td class="num">18947.551619</td><td class="num">0.740036</td></tr>
+<tr><td colspan="2">Tổng</td><td class="num">25603.546383</td><td class="num">1</td></tr>
+</table></div>
+<p class="final">loss = −ln(0.001015) = 6.892772 (nhỏ hơn 7.129062 của Buổi 5 vì p(hate) &gt; p(like)).</p>
+<div class="note">Đây là giới hạn của bài toán MLM: cùng ngữ cảnh "I ___ you" thì cả "like" lẫn "hate" đều hợp lý, nên mô hình không thể đúng cả hai. Mô hình hiện đoán "and" (0.74), sai cả hai trường hợp. Huấn luyện sẽ đẩy xác suất về phía các từ thật sự xuất hiện trong ngữ cảnh này.</div>
+</div></div>
+
+<!-- ============ TL6 ============ -->
+<div class="essay" id="tl6">
+<h3>Bài 6 · BERT phân loại cảm xúc bằng [CLS] <span class="qtag">Bài tập 6 trên lớp</span></h3>
+<div class="given">Câu "Tôi thích bạn"; WE, WQ, WK, WV như Buổi 4. Thêm vector CLS = [1, 1, 1, 1] làm embedding của token đứng đầu câu. Ma trận đầu ra 2×3: hàng 1 = [0.4, 0.35, 0.17] (positive), hàng 2 = [0.13, 0.21, 0.9] (negative). Nhãn: positive. Loss = −ln.</div>
+<p><b>Yêu cầu:</b> tính embedding ngữ cảnh e_CLS (đầu ra self-attention tại [CLS]) và loss.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>p(positive) <input type="text" data-expect="0.439864"></label><label>loss (−ln) <input type="text" data-expect="0.821289"></label></div>
+<div class="sol" hidden>
+<p>Với e_CLS = [1, 1, 1, 1], các tích e·W chính là <b>tổng theo cột</b>: q_CLS = [2.47, 1.96, 1.55], k_CLS = [2.38, 2.38, 1.15], v_CLS = [1.67, 2.17, 1.36]. q, k, v của Tôi, thích, bạn lấy từ Buổi 4.</p>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>q_CLS·k</th><th>/√3</th><th>EXP</th><th>Softmax</th><th>softmax·v</th></tr>
+<tr class="hl"><td>[CLS]</td><td class="num">12.325900</td><td class="num">7.116362</td><td class="num">1231.960009</td><td class="num">0.911601</td><td class="num">[1.522373, 1.978174, 1.239777]</td></tr>
+<tr><td>Tôi</td><td class="num">4.834929</td><td class="num">2.791448</td><td class="num">16.304605</td><td class="num">0.012065</td><td class="num">[0.008477, 0.009629, 0.008227]</td></tr>
+<tr><td>thích</td><td class="num">5.289879</td><td class="num">3.054113</td><td class="num">21.202372</td><td class="num">0.015689</td><td class="num">[0.006924, 0.014191, 0.007004]</td></tr>
+<tr><td>bạn</td><td class="num">7.631773</td><td class="num">4.406206</td><td class="num">81.957941</td><td class="num">0.060646</td><td class="num">[0.046418, 0.072156, 0.059821]</td></tr>
+</table></div>
+<p><b>e_CLS = [1.584192, 2.074149, 1.314828]</b>.</p>
+<p>Logit = W·e_CLS: positive = 0.4·1.584192 + 0.35·2.074149 + 0.17·1.314828 = 1.583150; negative = 1.824862.</p>
+<p>Softmax: p(positive) = 4.870272 / (4.870272 + 6.201938) = 0.439864; p(negative) = 0.560136.</p>
+<p class="final">loss = −ln(0.439864) = 0.821289 (−log₁₀ = 0.356681). Mô hình hiện nghiêng về negative, nên huấn luyện sẽ chỉnh lại.</p>
+<div class="note">Giả thiết cần ghi rõ khi làm bài: hàng 1 của ma trận đầu ra ứng với positive. CLS toàn 1 có độ lớn lớn nên lại "tự nhìn mình" là chính (giống [MASK] ở Buổi 5).</div>
+</div></div>
+
+<!-- ============ TL7 ============ -->
+<div class="essay" id="tl7">
+<h3>Bài 7 · BK-GPT với causal mask <span class="qtag">Bài tập 8 (GPT-v2), câu 1 và 3</span></h3>
+<div class="given">Từ điển: Hello, It's, me, you're, looking, for. WE (6×4): Hello = [0.95, 0.93, 0.87, 0.26], … (như đề). WQ, WK, WV như Buổi 4. Ma trận đầu ra W_O (3×6). Vòng đầu, đầu vào là "Hello MASK MASK MASK MASK MASK"; dùng token cuối để sinh từ đầu tiên, có áp causal mask. [MASK] = vector 0 (quy ước của lời giải bài GPT trên lớp). Loss = −log₁₀.</div>
+<p><b>Yêu cầu:</b> (1) Tính loss của từ đầu tiên ("It's"). (3) Tính lại khi thay hard prompt bằng soft prompt [0.29, 0.33, 0.88].</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>Câu 1: loss (−log₁₀) <input type="text" data-expect="0.823919"></label><label>Câu 3: loss (−log₁₀) <input type="text" data-expect="0.905476"></label></div>
+<div class="sol" hidden>
+<h4>Câu 1</h4>
+<p>e_Hello = [0.95, 0.93, 0.87, 0.26], nên q = [1.8193, 1.5235, 1.3365], k = [1.7420, 1.8728, 0.8262], v_Hello = [1.0247, 1.4432, 1.2343]. Năm vị trí MASK có e = q = k = v = 0.</p>
+<p>Token cuối (vị trí 6) có q₆ = 0. Causal mask cho phép nhìn mọi j ≤ 6, tức cả 6 vị trí. Mọi điểm q₆·kⱼ = 0, nên softmax chia đều: αⱼ = 1/6.</p>
+<p>z₆ = (1/6)·v_Hello + 5·(1/6)·0 = <b>[0.170783, 0.240533, 0.205717]</b>.</p>
+<div class="table-wrap"><table>
+<tr><th>Token</th><th>Logit = W_Oᵀ z</th><th>EXP</th><th>Softmax</th></tr>
+<tr><td>Hello</td><td class="num">0.436242</td><td class="num">1.546883</td><td class="num">0.187039</td></tr>
+<tr class="hl"><td>It's</td><td class="num">0.215537</td><td class="num">1.240527</td><td class="num">0.149997</td></tr>
+<tr><td>me</td><td class="num">0.326306</td><td class="num">1.385839</td><td class="num">0.167567</td></tr>
+<tr><td>you're</td><td class="num">0.269895</td><td class="num">1.309826</td><td class="num">0.158376</td></tr>
+<tr><td>looking</td><td class="num">0.286922</td><td class="num">1.332320</td><td class="num">0.161096</td></tr>
+<tr><td>for</td><td class="num">0.374990</td><td class="num">1.454976</td><td class="num">0.175926</td></tr>
+<tr><td colspan="2">Tổng</td><td class="num">8.270372</td><td class="num">1</td></tr>
+</table></div>
+<p class="final">Loss = −log₁₀(0.149997) = 0.823919 (−ln = 1.897143).</p>
+<p>So với bài 7 (chỉ "Hello MASK", z = v_Hello/2, loss 0.9223): ở đây z nhỏ hơn 3 lần nên logit gần nhau hơn, phân bố phẳng hơn. Mô hình vẫn đoán "Hello", chưa đúng.</p>
+<h4>Câu 3 · Soft prompt</h4>
+<p>Theo lời giải trên lớp, vector soft prompt được dùng trực tiếp làm vector đưa vào lớp đầu ra: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; tổng EXP = 14.727770; p(It's) = 1.830886 / 14.727770 = 0.124315.</p>
+<p class="final">Loss = −log₁₀(0.124315) = 0.905476 (khớp đáp số 0.9055 của lời giải trên lớp).</p>
+<div class="note">Hai điểm cần ghi rõ trong bài làm: (1) quy ước [MASK] (vector 0 theo lời giải GPT, hay toàn 1 theo Buổi 5); (2) cơ số log. Lời giải trên lớp ghi "−ln" nhưng số 0.9223 là −log₁₀.</div>
+</div></div>
+
+<!-- ============ TL8 ============ -->
+<div class="essay" id="tl8">
+<h3>Bài 8 · LoRA: số tham số và lan truyền tiến <span class="qtag">LAB 7 · slide PEFT</span></h3>
+<div class="given">(a) Một lớp Linear có \(W_0\in\mathbb R^{4096\times4096}\), LoRA rank r = 8.<br>(b) Ví dụ nhỏ: \(W_0=\begin{bmatrix}1&amp;0&amp;2\\0&amp;1&amp;1\end{bmatrix}\), \(B=\begin{bmatrix}0.5\\-1\end{bmatrix}\), \(A=\begin{bmatrix}2&amp;0&amp;1\end{bmatrix}\), α = 2, r = 1, đầu vào x = [1, 2, −1]ᵀ.</div>
+<p><b>Yêu cầu:</b> (a) So sánh số tham số cần học khi fine-tune toàn bộ và khi dùng LoRA. (b) Tính ΔW = BA, đầu ra gốc \(h_0=W_0x\), và đầu ra sau khi gắn LoRA \(h=(W_0+\frac{\alpha}{r}BA)x\).</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>Tham số LoRA (a) <input type="text" data-expect="65536"></label><label>h₁ <input type="text" data-expect="0"></label><label>h₂ <input type="text" data-expect="-1"></label></div>
+<div class="sol" hidden>
+<p>(a) Full: 4096 × 4096 = 16 777 216. LoRA: r(d + k) = 8 × 8192 = <b>65 536</b>, chỉ khoảng 0.39%.</p>
+<p>(b) \(\Delta W=BA=\begin{bmatrix}1&amp;0&amp;0.5\\-2&amp;0&amp;-1\end{bmatrix}\). \(h_0=W_0x=[1\cdot1+0+2\cdot(-1),\ 0+2+(-1)]=[-1,\ 1]\).</p>
+<p>\(W_0+\tfrac{\alpha}{r}\Delta W=W_0+2\Delta W=\begin{bmatrix}3&amp;0&amp;3\\-4&amp;1&amp;-1\end{bmatrix}\), nên \(h=[3-3,\ -4+2+1]=[0,\ -1]\).</p>
+<p class="final">h = [0, −1] (so với h₀ = [−1, 1]).</p>
+<p>Tính tương đương mà không cần gộp: \(h=W_0x+\frac{\alpha}{r}B(Ax)\), với \(Ax=2-1=1\), \(B(Ax)=[0.5,-1]\), nhân 2 rồi cộng h₀ cũng được [0, −1]. Gộp sẵn thì suy luận không tốn thêm phép tính nào.</p>
+</div></div>
+
+<!-- ============ TL9 ============ -->
+<div class="essay" id="tl9">
+<h3>Bài 9 · Causal mask + padding mask <span class="qtag">slide Attention_Masks</span></h3>
+<div class="given">Chuỗi đã đệm phải: <code>We love NLP [PAD]</code>. Query tại "love" (vị trí 1): q = [0.6, −0.2]. Key: We = [0.3, 0.8], love = [0.5, −0.4], NLP = [0.9, 0.1], [PAD] = [0.2, 0.2]. Value: We = [1, 0], love = [0, 1], NLP = [0.5, 0.5], [PAD] = [0.3, 0.3]. d_k = 2, mask cộng −10000.</div>
+<p><b>Yêu cầu:</b> lập mask kết hợp cho query "love", tính trọng số attention và đầu ra z.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>α(We) <input type="text" data-expect="0.436702"></label><label>α(NLP) <input type="text" data-expect="0"></label></div>
+<div class="sol" hidden>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>q·k</th><th>/√2</th><th>Causal keep</th><th>Padding keep</th><th>Combined</th><th>Điểm cuối</th></tr>
+<tr><td>We</td><td class="num">0.02</td><td class="num">0.014142</td><td>1</td><td>1</td><td>1</td><td class="num">0.014142</td></tr>
+<tr><td>love</td><td class="num">0.38</td><td class="num">0.268701</td><td>1</td><td>1</td><td>1</td><td class="num">0.268701</td></tr>
+<tr><td>NLP</td><td class="num">0.52</td><td class="num">0.367696</td><td>0 (tương lai)</td><td>1</td><td>0</td><td class="num">−9999.632304</td></tr>
+<tr><td>[PAD]</td><td class="num">0.08</td><td class="num">0.056569</td><td>0</td><td>0</td><td>0</td><td class="num">−9999.943431</td></tr>
+</table></div>
+<p>EXP(We) = 1.014243, EXP(love) = 1.308263, hai vị trí bị chặn có EXP ≈ 0. Tổng = 2.322506.</p>
+<p class="final">α = [0.436702, 0.563298, 0, 0]; z = 0.436702·[1, 0] + 0.563298·[0, 1] = [0.436702, 0.563298].</p>
+<p>Lưu ý: "NLP" có điểm thô cao nhất (0.3677) nhưng vẫn bị chặn vì là token tương lai, đúng ý của causal mask.</p>
+</div></div>
+
+<!-- ============ TL10 ============ -->
+<div class="essay" id="tl10">
+<h3>Bài 10 · Cross-entropy, cơ số log và perplexity <span class="qtag">Buổi 2–5 · LAB 5</span></h3>
+<div class="given">Một mô hình ngôn ngữ dự đoán 4 token liên tiếp với xác suất gán cho token đúng lần lượt là 0.5, 0.25, 0.125, 0.8.</div>
+<p><b>Yêu cầu:</b> tính tổng loss theo ln, log₂, log₁₀; loss trung bình (ln); và perplexity.</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="checks"><label>Tổng loss (ln) <input type="text" data-expect="4.382027"></label><label>Perplexity <input type="text" data-expect="2.990698"></label></div>
+<div class="sol" hidden>
+<div class="table-wrap"><table>
+<tr><th>p</th><th>−ln p</th><th>−log₂ p</th><th>−log₁₀ p</th></tr>
+<tr><td>0.5</td><td class="num">0.693147</td><td class="num">1</td><td class="num">0.301030</td></tr>
+<tr><td>0.25</td><td class="num">1.386294</td><td class="num">2</td><td class="num">0.602060</td></tr>
+<tr><td>0.125</td><td class="num">2.079442</td><td class="num">3</td><td class="num">0.903090</td></tr>
+<tr><td>0.8</td><td class="num">0.223144</td><td class="num">0.321928</td><td class="num">0.096910</td></tr>
+<tr><th>Tổng</th><th class="num">4.382027</th><th class="num">6.321928</th><th class="num">1.903090</th></tr>
+</table></div>
+<p>Loss trung bình (ln) = 4.382027 / 4 = 1.095507.</p>
+<p class="final">PPL = e^1.095507 = 2.990698 = 2^(6.321928/4): tính theo cơ số nào cũng ra cùng một perplexity.</p>
+<p>Ba cột tỉ lệ với nhau: −log₂ = −ln / ln 2; −log₁₀ = −ln / ln 10. Đây là lý do phải ghi rõ cơ số khi so sánh loss giữa các bài.</p>
+</div></div>
+
+<!-- ============ TL11 ============ -->
+<div class="essay" id="tl11">
+<h3>Bài 11 · Đọc hiểu code LAB 2 (Seq2seq) <span class="qtag">LAB 2</span></h3>
+<pre><code>def train(input_tensor, target_tensor, encoder, decoder, enc_opt, dec_opt, criterion):
+    encoder_hidden = encoder.initHidden()
+    enc_opt.zero_grad(); dec_opt.zero_grad()
+    encoder_outputs, encoder_hidden = encoder(input_tensor, encoder_hidden)
+    decoder_hidden = encoder_hidden
+    decoder_input = torch.cat([torch.tensor([[SOS_token]]), target_tensor[:, :-1]], dim=1)
+    decoder_output, decoder_hidden, decoder_attention = decoder(decoder_input, decoder_hidden, encoder_outputs)
+    loss = criterion(decoder_output.view(-1, decoder_output.size(-1)), target_tensor.view(-1))
+    loss.backward(); enc_opt.step(); dec_opt.step()
+    return loss.item() / target_tensor.numel()</code></pre>
+<p><b>Yêu cầu:</b> (a) Giải thích vai trò của <code>encoder_outputs</code> và <code>encoder_hidden</code>. (b) Với câu đích "el gat dorm EOS" (4 token), viết ra <code>decoder_input</code> và nhãn. (c) Kỹ thuật gì được dùng, và khác gì với hàm <code>evaluate</code>? (d) <code>criterion</code> là gì và vì sao phù hợp với đầu ra của decoder? (e) Nếu bỏ attention thì <code>encoder_outputs</code> còn được dùng không?</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="sol" hidden>
+<p>(a) <code>encoder_outputs</code> (1 × S × H) là trạng thái GRU tại <b>mọi</b> vị trí nguồn; nó làm key và value cho attention. <code>encoder_hidden</code> (1 × 1 × H) là trạng thái <b>cuối</b>; nó khởi tạo trạng thái ẩn của decoder (context vector).</p>
+<p>(b) <code>decoder_input</code> = [SOS, el, gat, dorm]; nhãn = [el, gat, dorm, EOS]. Vị trí t nhận từ thật t−1 và học dự đoán từ t.</p>
+<p>(c) <b>Teacher forcing</b>: cả câu đích dịch phải được đưa vào một lần. <code>evaluate</code> không có câu đích, nên bắt đầu bằng SOS rồi đưa từ vừa dự đoán (<code>topk(1)</code>, greedy) vào bước sau cho tới khi gặp EOS hoặc đủ MAX_LENGTH.</p>
+<p>(d) <code>nn.NLLLoss()</code>. Decoder trả <code>log_softmax</code>, nên NLLLoss cho đúng cross-entropy. Phải <code>view(-1, V)</code> và <code>view(-1)</code> vì loss cần (N, V) và (N).</p>
+<p>(e) Bản không attention vẫn nhận <code>encoder_outputs</code> làm tham số (để giữ cùng chữ ký hàm) nhưng <b>không dùng</b>; thông tin nguồn chỉ đi qua <code>encoder_hidden</code>, nên gặp nút thắt với câu dài.</p>
+<p>Ghi chú: <code>loss.item() / numel()</code> chỉ ảnh hưởng con số in ra, vì <code>backward()</code> đã chạy trên loss chưa chia.</p>
+</div></div>
+
+<!-- ============ TL12 ============ -->
+<div class="essay" id="tl12">
+<h3>Bài 12 · Đọc hiểu code LAB 4.1 và LAB 5 <span class="qtag">LAB 4 · LAB 5</span></h3>
+<pre><code># LAB 4.1
+masked_sentence = masked_sentence.replace("[MASK]", tokenizer.mask_token)
+inputs = tokenizer(masked_sentence, return_tensors="pt")
+mask_pos = (inputs["input_ids"][0] == tokenizer.mask_token_id).nonzero(as_tuple=True)[0]
+probs = torch.softmax(model(**inputs).logits[0, mask_pos[0]], dim=-1)
+word_ids = tokenizer.encode(original_word, add_special_tokens=False)
+prob = sum(probs[t].item() for t in word_ids) / len(word_ids)
+is_error = prob &lt; threshold
+# LAB 5
+samples.append(f"&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;")
+collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
+out = model.generate(**inputs, do_sample=True, temperature=0.9, top_p=0.95,
+                     eos_token_id=tokenizer.convert_tokens_to_ids("&lt;/LB&gt;"))</code></pre>
+<p><b>Yêu cầu:</b> (a) Vì sao phải thay "[MASK]" bằng <code>tokenizer.mask_token</code>? (b) <code>probs</code> có kích thước bao nhiêu, và đó là phân bố trên cái gì? (c) Vì sao lấy trung bình trên <code>word_ids</code>, và cách này có nhược điểm gì? (d) LAB 4.1 dùng mục tiêu huấn luyện nào của BERT, có train thêm không? (e) LAB 5: vai trò của <code>&lt;KIEU&gt;&lt;LB&gt;</code>, <code>&lt;/LB&gt;</code>; <code>mlm=False</code> nghĩa là gì; vì sao <code>eos_token_id</code> lại là <code>&lt;/LB&gt;</code>?</p>
+<textarea placeholder="Bài làm của bạn…"></textarea>
+<div class="sol" hidden>
+<p>(a) Mỗi tokenizer có chuỗi mask riêng: BERT dùng <code>[MASK]</code>, PhoBERT/RoBERTa dùng <code>&lt;mask&gt;</code>. Không thay thì "[MASK]" bị tách thành các ký tự thường và không có vị trí mask nào (code trả 0).</p>
+<p>(b) Vector độ dài |V| (kích thước từ vựng của PhoBERT): phân bố xác suất trên mọi token cho <b>vị trí bị che</b>.</p>
+<p>(c) Một từ có thể bị BPE tách thành nhiều token con. Code lấy trung bình xác suất các token con làm điểm của từ. Nhược điểm: chỉ có một vị trí mask nên các token con sau thực ra không được dự đoán đúng chỗ; đây chỉ là xấp xỉ, và từ nhiều mảnh thường bị điểm thấp, dễ bị báo lỗi nhầm.</p>
+<p>(d) Masked Language Model, dùng mô hình <code>AutoModelForMaskedLM</code> đã tiền huấn luyện, <b>không fine-tune</b> (zero-shot). Ngưỡng <code>threshold</code> được chỉnh thủ công hoặc dựa trên tập VSEC.</p>
+<p>(e) <code>&lt;KIEU&gt;&lt;LB&gt;</code> mở đầu mỗi cặp lục bát (đánh dấu phong cách và cấu trúc), <code>&lt;/LB&gt;</code> đóng cặp. Lúc sinh chỉ cần mồi <code>&lt;KIEU&gt;&lt;LB&gt;\n</code>. <code>mlm=False</code> nghĩa là causal LM: labels = input_ids và mô hình tự dịch nhãn để đoán token kế. <code>eos_token_id</code> = id của <code>&lt;/LB&gt;</code> để dừng sinh ngay khi đủ một cặp thơ, rồi kiểm tra 6–8 âm tiết.</p>
+</div></div>

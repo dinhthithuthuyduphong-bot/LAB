@@ -1,0 +1,471 @@
+
+<h2 class="part" id="partB">Phần B · Giảng giải 7 LAB</h2>
+<p class="part-intro">Mỗi LAB gồm: tóm tắt, luồng chạy, các đoạn code chính (trích từ notebook trong nhánh tương ứng) với giải thích từng dòng, lý thuyết áp dụng, và câu hỏi đọc hiểu kèm đáp án (bấm để mở). Thầy nói đề cuối kỳ là phần đọc hiểu code nên hãy để ý <b>kích thước tensor</b> và <b>ý nghĩa từng dòng</b>.</p>
+
+<!-- ============================ LAB 1 ============================ -->
+<section class="topic" id="lab1">
+<h3>LAB 1 · Mô hình ngôn ngữ với RNN</h3>
+<div class="tags"><span class="tag lab">Nhánh Lab1-Language-Models-with-RNN</span><span class="tag">Lý thuyết: mục 1, 2, 10</span></div>
+<div class="summary-grid">
+  <div><b>Lab 1.1</b>RNN mức ký tự viết bằng numpy, sinh tên khủng long (<code>dinos.txt</code>); phần thêm: LSTM Keras sinh thơ Shakespeare</div>
+  <div><b>Lab 1.2</b>LSTM 2 tầng bằng PyTorch, học họ người Đức (<code>last_name.txt</code>) mức ký tự</div>
+  <div><b>Dữ liệu 1.1</b>19 910 ký tự, 27 ký tự khác nhau: a–z và <code>"\n"</code> (đóng vai EOS)</div>
+  <div><b>Loss</b>Cross-entropy (ln), cộng dồn theo thời gian</div>
+</div>
+
+<h4>Lab 1.1, luồng chạy</h4>
+<ol class="flow">
+  <li>Đọc <code>dinos.txt</code>, đổi chữ thường, lập <code>char_to_ix</code>/<code>ix_to_char</code> (sắp xếp: <code>'\n'</code>=0, a=1, …, z=26).</li>
+  <li>Khởi tạo tham số nhỏ ngẫu nhiên: <code>Wax</code> (n_a×n_x), <code>Waa</code> (n_a×n_a), <code>Wya</code> (n_y×n_a), <code>b</code>, <code>by</code> = 0; n_a = 50.</li>
+  <li>Lặp 35 000 lần, mỗi lần một tên khủng long: tạo (X, Y), rồi <code>optimize</code>: forward → backward (BPTT) → clip → cập nhật SGD (lr 0,01).</li>
+  <li>Mỗi 2 000 vòng thì gọi <code>sample()</code> sinh 7 tên để xem mô hình học tới đâu (từ chuỗi vô nghĩa thành "…saurus").</li>
+</ol>
+
+<div class="walk">
+<pre><code><span class="k">def</span> clip(gradients, maxValue):
+    dWaa, dWax, dWya, db, dby = ...
+    <span class="k">for</span> gradient <span class="k">in</span> [dWax, dWaa, dWya, db, dby]:
+        np.clip(gradient, -maxValue, maxValue,
+                out=gradient)
+    <span class="k">return</span> gradients</code></pre>
+<div class="explain"><ul>
+<li>Kẹp <b>từng phần tử</b> gradient vào [−maxValue, maxValue] để chống <b>bùng nổ gradient</b> (exploding).</li>
+<li><code>out=gradient</code>: sửa tại chỗ, không tạo mảng mới.</li>
+<li>Khi train gọi với <code>maxValue=5</code>. Kiểm tra mẫu: giá trị 10 bị kẹp, 0.297 giữ nguyên.</li>
+<li>Khác <code>clip_grad_norm_</code> (LAB 3, 4): cách đó co cả vector theo chuẩn L2, giữ nguyên hướng.</li>
+</ul></div>
+</div>
+
+<div class="walk">
+<pre><code><span class="k">def</span> sample(parameters, char_to_ix, seed):
+    x = np.zeros((vocab_size, 1))   <span class="c"># x&lt;1&gt; = vector 0</span>
+    a_prev = np.zeros((n_a, 1))     <span class="c"># a&lt;0&gt; = 0</span>
+    indices, idx, counter = [], -1, 0
+    newline = char_to_ix['\n']
+    <span class="k">while</span> idx != newline <span class="k">and</span> counter != 50:
+        a = np.tanh(Wax@x + Waa@a_prev + b)
+        z = Wya@a + by
+        y = softmax(z)
+        idx = np.random.choice(range(vocab_size),
+                               p=y.ravel())
+        indices.append(idx)
+        x = np.zeros((vocab_size, 1)); x[idx] = 1
+        a_prev = a
+        counter += 1
+    <span class="k">if</span> counter == 50: indices.append(newline)</code></pre>
+<div class="explain"><ol>
+<li>Bước đầu đưa <b>vector 0</b> (chưa có ký tự nào).</li>
+<li>Một bước RNN: \(a=\tanh(W_{ax}x+W_{aa}a_{prev}+b)\), \(\hat y=\text{softmax}(W_{ya}a+b_y)\).</li>
+<li><b>Lấy mẫu</b> theo phân bố \(\hat y\) (không lấy argmax) nên mỗi lần sinh ra tên khác nhau.</li>
+<li>Ký tự vừa sinh thành one-hot làm <b>đầu vào bước sau</b>: đây là sinh tự hồi quy (non-teacher forcing).</li>
+<li>Dừng khi gặp <code>"\n"</code> (EOS) hoặc đủ 50 ký tự, khi đó tự thêm <code>"\n"</code>.</li>
+</ol></div>
+</div>
+
+<div class="walk">
+<pre><code><span class="c"># trong rnn_forward</span>
+loss -= np.log(y_hat[t][Y[t], 0])
+<span class="c"># trong rnn_backward (lặp t từ cuối về đầu)</span>
+dy = np.copy(y_hat[t]); dy[Y[t]] -= 1
+<span class="c"># rnn_step_backward</span>
+gradients['dWya'] += dy @ a.T
+da    = Wya.T @ dy + gradients['da_next']
+daraw = (1 - a * a) * da
+gradients['dWax'] += daraw @ x.T
+gradients['dWaa'] += daraw @ a_prev.T
+gradients['da_next'] = Waa.T @ daraw</code></pre>
+<div class="explain"><ul>
+<li>Loss = tổng \(-\ln \hat y_t[Y_t]\) qua các bước (cross-entropy).</li>
+<li><code>dy = ŷ − onehot(y)</code>: gradient của softmax + CE theo logit.</li>
+<li><code>(1 − a²)</code> là đạo hàm của tanh.</li>
+<li><code>da_next</code> mang gradient về bước trước: chính là <b>BPTT</b>. Nhân <code>Waa.T</code> nhiều lần là nguyên nhân gây vanishing/exploding.</li>
+</ul></div>
+</div>
+
+<div class="walk">
+<pre><code>index = j % len(examples)
+X = [None] + [char_to_ix[ch] <span class="k">for</span> ch <span class="k">in</span> examples[index]]
+Y = X[1:] + [char_to_ix["\n"]]
+curr_loss, gradients, a_prev = optimize(
+        X, Y, a_prev, parameters, learning_rate=0.01)
+loss = smooth(loss, curr_loss)   <span class="c"># 0.999*loss + 0.001*cur</span></code></pre>
+<div class="explain"><ul>
+<li><code>None</code> ở đầu X nghĩa là \(x^{\langle 1\rangle}=\vec 0\).</li>
+<li><b>Y là X dịch trái một vị trí</b>, thêm <code>"\n"</code> ở cuối: tại bước t mô hình học đoán ký tự t+1. Ví dụ tên "abc": X = [None, a, b, c], Y = [a, b, c, \n].</li>
+<li><code>j % len(examples)</code> quay vòng danh sách tên (đã xáo trộn với seed 0).</li>
+<li>Loss được làm mượt chỉ để in ra cho dễ theo dõi; loss khởi tạo = \(-\ln(1/27)\times 7\).</li>
+</ul></div>
+</div>
+<p><b>Phần Shakespeare (không chấm điểm):</b> mô hình Keras LSTM đã train sẵn khoảng 1000 epoch. <code>build_data</code> trượt cửa sổ <code>Tx=40</code> ký tự với <code>stride=3</code>: X là 40 ký tự, Y là ký tự thứ 41 (many-to-one). Hàm <code>sample(preds, temperature)</code> tính <code>log(p)/T</code> rồi chuẩn hoá lại, đúng công thức temperature ở mục 1.</p>
+
+<h4>Lab 1.2, LSTM PyTorch cho họ người Đức</h4>
+<ol class="flow">
+  <li><code>Tokenizer(char_level=True, oov_token='*')</code> của Keras: mỗi ký tự thành một số; chỉ số 0 dành cho PAD.</li>
+  <li><code>pad_sequences(seq, maxlen=max_len)</code> mặc định đệm <b>bên trái</b> (padding='pre').</li>
+  <li><code>X = seq[:, :-1]</code>, <code>y = seq[:, 1:]</code>: lại là dịch một vị trí để đoán ký tự kế. Chia train/val 80/20.</li>
+  <li>Huấn luyện 300 epoch, Adam lr 1e-4 (betas 0.9, 0.98), batch 256; lưu checkpoint mỗi 10 epoch.</li>
+</ol>
+<div class="walk">
+<pre><code><span class="k">class</span> Model(nn.Module):
+    <span class="k">def</span> __init__(self, vocab_size, emb, hidden):
+        self.embeding = nn.Embedding(vocab_size, emb)
+        self.lstm = nn.LSTM(input_size=emb, hidden_size=hidden,
+                            num_layers=2, batch_first=True,
+                            dropout=0.1)
+        self.linear = nn.Linear(hidden, vocab_size)
+    <span class="k">def</span> forward(self, x, hidden_state=None):
+        x = self.embeding(x)           <span class="c"># B×S → B×S×E</span>
+        x, hidden_state = self.lstm(x) <span class="c"># B×S×H</span>
+        x = F.relu(x)
+        x = self.linear(x)             <span class="c"># B×S×V (logits)</span>
+        <span class="k">return</span> x, hidden_state
+    <span class="k">def</span> predict(self, x, h=None):
+        x, h = self.forward(x, h)
+        <span class="k">return</span> F.softmax(x, dim=-1), h</code></pre>
+<div class="explain"><ul>
+<li><code>nn.Embedding</code> thay one-hot: tra hàng theo chỉ số (emb = 200).</li>
+<li>LSTM 2 tầng xếp chồng (hidden 256), <code>dropout=0.1</code> giữa hai tầng; <code>batch_first=True</code> nên tensor có dạng (B, S, ·).</li>
+<li>Đầu ra cho <b>mọi bước thời gian</b> (many-to-many): mỗi vị trí đoán ký tự kế.</li>
+<li><code>forward</code> trả <b>logits</b> (để dùng với cross-entropy); <code>predict</code> mới áp softmax.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code><span class="k">def</span> forward_and_loss(model, x, y, loss_fn, pad_token):
+    out, _ = model(x)                         <span class="c"># B×S×V</span>
+    loss = loss_fn(out.view(-1, out.shape[-1]),  <span class="c"># (B·S)×V</span>
+                   y.view(-1),                 <span class="c"># (B·S)</span>
+                   ignore_index=pad_token)
+    <span class="k">return</span> out, loss
+<span class="c"># vòng train</span>
+model.train(); optim.zero_grad()
+_, loss = forward_and_loss(...)
+loss.backward(); optim.step()</code></pre>
+<div class="explain"><ul>
+<li><code>F.cross_entropy</code> cần (N, V) và (N), nên phải <b>làm phẳng</b> batch × chuỗi.</li>
+<li><code>ignore_index=pad_token</code> (= 0): vị trí PAD <b>không tính vào loss</b>, nếu không mô hình sẽ học "đoán PAD".</li>
+<li>Thứ tự chuẩn: <code>zero_grad</code> → forward → <code>backward</code> → <code>step</code>. <code>model.train()</code> bật dropout; khi đánh giá dùng <code>model.eval()</code> + <code>torch.no_grad()</code>.</li>
+</ul></div>
+</div>
+<details class="qa"><summary>Vì sao Y = X[1:] + ["\n"] mà không phải Y = X?</summary><div class="ans">Mô hình ngôn ngữ học \(P(x_{t+1}\mid x_{\le t})\). Nhãn tại bước t phải là ký tự <b>kế tiếp</b>, nên Y là X dịch trái một vị trí. Ký tự <code>"\n"</code> cuối dạy mô hình biết khi nào kết thúc tên (EOS).</div></details>
+<details class="qa"><summary>Nếu bỏ hàm clip thì chuyện gì có thể xảy ra?</summary><div class="ans">Gradient qua nhiều bước nhân với <code>Waa</code> có thể bùng nổ, tham số nhảy rất xa và loss thành NaN. Clip giới hạn độ lớn mỗi bước cập nhật. Clip <b>không</b> chữa được vanishing gradient; việc đó cần LSTM/GRU.</div></details>
+<details class="qa"><summary>Trong sample(), vì sao dùng np.random.choice thay vì argmax?</summary><div class="ans">Argmax (greedy) luôn sinh cùng một chuỗi với cùng trạng thái đầu, dễ lặp. Lấy mẫu theo phân bố giúp sinh ra nhiều tên khác nhau mà vẫn hợp với thống kê đã học. <code>np.random.seed(counter+seed)</code> chỉ để kết quả chấm điểm lặp lại được.</div></details>
+<details class="qa"><summary>Lab 1.2: vì sao forward trả logits còn predict trả softmax?</summary><div class="ans"><code>F.cross_entropy</code> đã gồm log_softmax bên trong. Nếu đưa xác suất (đã softmax) vào thì bị softmax hai lần, sai loss. <code>predict</code> chỉ dùng lúc suy luận, khi cần phân bố xác suất để chọn ký tự.</div></details>
+<details class="qa"><summary>a_prev được truyền từ tên này sang tên khác trong model() của Lab 1.1. Có vấn đề gì không?</summary><div class="ans">Code trả về <code>a[len(X)-1]</code> và dùng làm <code>a_prev</code> cho ví dụ sau, nên trạng thái ẩn "trôi" giữa các tên độc lập. Với các tên tách rời thì đặt lại về 0 sẽ hợp lý hơn, nhưng vì bước đầu luôn nhận x = 0 và mô hình nhỏ nên ảnh hưởng không lớn. Đây là chi tiết hay bị hỏi khi đọc hiểu code.</div></details>
+</section>
+
+<!-- ============================ LAB 2 ============================ -->
+<section class="topic" id="lab2">
+<h3>LAB 2 · Seq2seq có và không có attention</h3>
+<div class="tags"><span class="tag lab">Nhánh Lab2-Seq2seq</span><span class="tag">Lý thuyết: mục 2, 3, 10</span></div>
+<div class="summary-grid">
+  <div><b>Bài toán</b>Dịch Anh → Catalan (Anki, khoảng 1 700 cặp); bài TODO: Đức ↔ Anh</div>
+  <div><b>Mô hình</b>Encoder GRU + Decoder GRU, có/không có <code>AdditiveAttention</code>; hidden 256</div>
+  <div><b>Train</b>SGD lr 0,01, 50 000 cặp ngẫu nhiên, <code>NLLLoss</code>, teacher forcing</div>
+  <div><b>Đánh giá</b>Greedy decoding; token accuracy và BLEU (smoothing method4); heatmap attention</div>
+</div>
+<h4>Luồng chạy</h4>
+<ol class="flow">
+  <li>Tải <code>cat-eng.zip</code>, bỏ phần ghi chú CC-BY, chuẩn hoá: Unicode → ASCII, chữ thường, tách dấu câu, bỏ ký tự lạ.</li>
+  <li>Lọc câu có ít hơn <code>MAX_LENGTH=20</code> từ. Lớp <code>Lang</code> đếm từ: <code>word2index</code>, với SOS = 0, EOS = 1.</li>
+  <li>Mỗi câu thành tensor chỉ số và thêm <code>EOS</code> cuối câu.</li>
+  <li>Train: encoder chạy cả câu nguồn; decoder nhận <code>[SOS] + target[:-1]</code> và dự đoán <code>target</code>.</li>
+  <li>Đánh giá: sinh từng từ bằng argmax cho tới EOS; tính accuracy, BLEU; vẽ ma trận attention.</li>
+</ol>
+<div class="walk">
+<pre><code><span class="k">class</span> AdditiveAttention(nn.Module):
+    <span class="k">def</span> __init__(self, q_dim, k_dim, attn_dim):
+        self.proj_q = nn.Linear(q_dim, attn_dim, bias=False)
+        self.proj_k = nn.Linear(k_dim, attn_dim, bias=False)
+        self.bias = nn.Parameter(torch.rand(attn_dim)
+                                 .uniform_(-0.1, 0.1))
+        self.w = nn.Linear(attn_dim, 1)
+    <span class="k">def</span> forward(self, query, key, value):
+        q_ = self.proj_q(query).unsqueeze(-2) <span class="c"># Tq×1×A</span>
+        k_ = self.proj_k(key).unsqueeze(-3)   <span class="c"># 1×Tk×A</span>
+        attn_hid = torch.tanh(q_ + k_ + self.bias) <span class="c"># Tq×Tk×A</span>
+        logits = self.w(attn_hid).squeeze(-1)      <span class="c"># Tq×Tk</span>
+        w = F.softmax(logits, dim=-1)
+        output = torch.matmul(w, value)            <span class="c"># Tq×dv</span>
+        <span class="k">return</span> output, w</code></pre>
+<div class="explain"><ul>
+<li>Đây là score <b>Bahdanau</b>: \(e=w^\top\tanh(W_q q+W_k k+b)\).</li>
+<li><code>unsqueeze</code> rồi cộng: <b>broadcasting</b> tạo đủ cặp (query, key) cùng lúc, cho ra tensor Tq×Tk×A.</li>
+<li><code>softmax(dim=-1)</code> chuẩn hoá theo các key (các từ nguồn): mỗi hàng là phân bố attention của một từ đích.</li>
+<li><code>matmul(w, value)</code>: vector context = tổng có trọng số các trạng thái encoder.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code><span class="k">class</span> AttnDecoderRNN(nn.Module):
+    ...
+    <span class="k">def</span> forward(self, input, hidden, encoder_outputs):
+        embedded = self.dropout(self.embedding(input))
+        x, hidden = self.gru(embedded, hidden)
+        context, attn_weights = self.attn(
+            query=x, key=encoder_outputs,
+            value=encoder_outputs)
+        x_w_context = torch.cat((x, context), dim=-1) <span class="c"># 2H</span>
+        x_w_context = self.attn_combine(x_w_context)  <span class="c"># 2H→H</span>
+        output = F.log_softmax(self.out(x_w_context), dim=-1)
+        <span class="k">return</span> output, hidden, attn_weights</code></pre>
+<div class="explain"><ul>
+<li>Query = <b>đầu ra GRU của decoder</b>; key = value = <b>mọi trạng thái encoder</b> (đúng như slide 28).</li>
+<li>Ghép [trạng thái decoder; context] rồi nén về H bằng Linear. Buổi 3 làm y hệt nhưng bằng tay (vector 6 chiều).</li>
+<li>Trả <code>log_softmax</code> nên đi cùng <code>NLLLoss</code>, tương đương cross-entropy.</li>
+<li>Bản <b>không attention</b> (<code>DecoderRNN</code>) bỏ <code>attn</code> và <code>attn_combine</code>: <code>out(gru_output)</code>, nên thông tin nguồn chỉ đi qua <code>hidden</code> khởi tạo = trạng thái cuối encoder (nút thắt).</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code><span class="k">def</span> train(input_tensor, target_tensor, encoder, decoder, ...):
+    encoder_outputs, encoder_hidden = encoder(
+        input_tensor, encoder.initHidden())
+    decoder_hidden = encoder_hidden
+    decoder_input = torch.cat([
+        torch.tensor([[SOS_token]]),
+        target_tensor[:, :-1]], dim=1)     <span class="c"># teacher forcing</span>
+    decoder_output, _, _ = decoder(decoder_input,
+                    decoder_hidden, encoder_outputs)
+    loss = criterion(decoder_output.view(-1, V),
+                     target_tensor.view(-1))
+    loss.backward(); enc_opt.step(); dec_opt.step()
+    <span class="k">return</span> loss.item() / target_tensor.numel()</code></pre>
+<div class="explain"><ul>
+<li>Decoder khởi tạo bằng <b>trạng thái cuối của encoder</b>.</li>
+<li>Đưa <b>cả câu đích dịch phải</b> (<code>[SOS], y1, …, y(n-1)</code>) vào một lần: teacher forcing, nên GRU chạy song song trên toàn chuỗi đã biết.</li>
+<li>Nhãn là <code>y1 … yn</code> (đã có EOS ở cuối).</li>
+<li><code>NLLLoss</code> mặc định lấy trung bình, nên chia thêm <code>numel()</code> chỉ làm số in ra nhỏ đi; không ảnh hưởng gradient vì <code>backward</code> gọi trước khi chia.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code><span class="k">def</span> evaluate(encoder, decoder, sentence):
+    <span class="k">with</span> torch.no_grad():
+        ...
+        decoder_input = torch.tensor([[SOS_token]])
+        decoder_hidden = encoder_hidden
+        <span class="k">for</span> di <span class="k">in</span> range(max_length):
+            out, decoder_hidden, att = decoder(
+                decoder_input, decoder_hidden, encoder_outputs)
+            topv, topi = out.data.topk(1)
+            <span class="k">if</span> topi.item() == EOS_token: <span class="k">break</span>
+            decoded_words.append(index2word[topi.item()])
+            decoder_input = topi.detach().squeeze(1)</code></pre>
+<div class="explain"><ul>
+<li>Lúc suy luận <b>không có câu đích</b>, nên đưa <b>từ vừa dự đoán</b> vào bước sau (non-teacher forcing, greedy).</li>
+<li>Từng bước một token, giữ <code>decoder_hidden</code> qua các bước.</li>
+<li>Gom <code>att</code> mỗi bước thành ma trận (từ đích × từ nguồn) để vẽ heatmap: các ô đậm cho thấy mô hình "căn chỉnh" từ nào với từ nào.</li>
+</ul></div>
+</div>
+<details class="qa"><summary>Khi train và khi evaluate, đầu vào decoder khác nhau thế nào? Hệ quả?</summary><div class="ans">Train dùng teacher forcing (từ thật), còn evaluate dùng từ mô hình tự sinh. Lệch này gọi là <b>exposure bias</b>: lúc thật, một lỗi ở bước đầu có thể kéo theo lỗi các bước sau, vì mô hình chưa từng được tập luyện với đầu vào sai.</div></details>
+<details class="qa"><summary>Attention giúp gì so với bản không attention? Câu nào lợi nhất?</summary><div class="ans">Bản không attention phải nhét cả câu nguồn vào một vector <code>hidden</code>. Attention cho mỗi bước giải mã nhìn lại mọi từ nguồn với trọng số riêng. Lợi rõ nhất ở <b>câu dài và câu có trật tự từ khác nhau</b> giữa hai ngôn ngữ. Với câu rất ngắn, hai bản gần nhau. Buổi 3 cho thấy cùng ý bằng số: xác suất đúng của từ thứ hai tăng từ 0.076 lên 0.373.</div></details>
+<details class="qa"><summary>Additive attention khác dot-product attention ở điểm nào?</summary><div class="ans">Additive dùng một mạng nhỏ (Linear + tanh + Linear) để chấm điểm, nên query và key có thể khác số chiều. Dot-product chỉ là \(q^\top k\) (cần cùng số chiều), rẻ hơn và tính được bằng một phép nhân ma trận; Transformer dùng dạng này có chia \(\sqrt{d_k}\).</div></details>
+<details class="qa"><summary>sentence_accuracy tính thế nào? Có nhược điểm gì?</summary><div class="ans">Đếm số vị trí trùng khớp giữa dự đoán và tham chiếu (theo độ dài ngắn hơn) rồi chia cho độ dài tham chiếu. Nhược điểm: lệch một vị trí (thêm hoặc thiếu một từ) thì các từ sau đều bị tính sai. BLEU dựa trên n-gram nên ít nhạy với chuyện lệch vị trí hơn.</div></details>
+</section>
+
+<!-- ============================ LAB 3 ============================ -->
+<section class="topic" id="lab3">
+<h3>LAB 3 · Transformer</h3>
+<div class="tags"><span class="tag lab">Nhánh Lab3-Transformer</span><span class="tag">Lý thuyết: mục 4, 5, 6, 8, 10</span></div>
+<div class="summary-grid">
+  <div><b>3a · Transformer4NMT</b><code>nn.Transformer</code> tự train từ đầu dịch Anh → Đức, tokenizer MarianMT</div>
+  <div><b>3b · Transformer4QA</b>Encoder Transformer tự xây cho QA trích đoạn tiếng Việt (UIT-ViQuAD 2.0)</div>
+  <div><b>3c · Exercise Eng–Vi</b>Fine-tune <code>Helsinki-NLP/opus-mt-en-vi</code> (MarianMT) trên <code>ncduy/mt-en-vi</code></div>
+</div>
+
+<h4>3a · Transformer cho dịch máy</h4>
+<ol class="flow">
+  <li>Đọc <code>dataset.txt</code> (mỗi dòng <code>src \t tgt</code>), tokenizer <code>opus-mt-en-de</code>, pad/truncate 64 token, chia 70/20/10.</li>
+  <li>Mô hình: embedding nguồn + embedding đích + positional encoding sin/cos → <code>nn.Transformer</code> (3 encoder + 3 decoder, d_model 256, 8 head, FFN 512) → Linear ra từ vựng.</li>
+  <li>Train 10 epoch, Adam lr 3e-4, <code>CrossEntropyLoss(ignore_index=pad)</code>; đánh giá loss, BLEU, ROUGE-L trên val, cuối cùng trên test.</li>
+</ol>
+<div class="walk">
+<pre><code><span class="k">def</span> generate_square_subsequent_mask(sz):
+    mask = (torch.triu(torch.ones(sz, sz)) == 1).transpose(0, 1)
+    mask = mask.float().masked_fill(mask == 0, float('-inf'))\
+                       .masked_fill(mask == 1, 0.0)
+    <span class="k">return</span> mask
+<span class="k">def</span> create_mask(src, tgt, pad_idx):
+    tgt_mask = generate_square_subsequent_mask(tgt.size(0))
+    src_mask = torch.zeros((S, S)).type(torch.bool)
+    src_padding_mask = (src == pad_idx).transpose(0, 1)
+    tgt_padding_mask = (tgt == pad_idx).transpose(0, 1)
+    <span class="k">return</span> src_mask, tgt_mask, src_padding_mask, tgt_padding_mask</code></pre>
+<div class="explain"><ul>
+<li><code>triu</code> rồi <code>transpose</code> cho ma trận tam giác dưới: hàng i được nhìn cột j ≤ i (giá trị 0), còn phía trên là <code>-inf</code>. Đây là <b>causal mask</b> cho self-attention của decoder.</li>
+<li><code>src_mask</code> toàn False: encoder được nhìn mọi vị trí (hai chiều).</li>
+<li>Padding mask có dạng (B, S) (nên transpose từ (S, B)); <code>True</code> = vị trí PAD bị bỏ qua.</li>
+<li>Trong <code>forward</code>: <code>memory_key_padding_mask = src_padding_mask</code> để cross-attention không nhìn PAD của câu nguồn.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code>src = batch["input_ids"].transpose(0, 1)  <span class="c"># (S, B)</span>
+tgt = batch["labels"].transpose(0, 1)
+tgt_input = tgt[:-1, :]   <span class="c"># bỏ token cuối</span>
+tgt_out   = tgt[1:, :]    <span class="c"># bỏ token đầu</span>
+logits = model(src, tgt_input, src_mask, tgt_mask,
+               src_pad_mask, tgt_pad_mask, src_pad_mask)
+loss = criterion(logits.reshape(-1, V), tgt_out.reshape(-1))</code></pre>
+<div class="explain"><ul>
+<li><code>nn.Transformer</code> mặc định <code>batch_first=False</code> nên tensor phải là (độ dài, batch).</li>
+<li><b>Dịch một vị trí</b>: đầu vào decoder là y[0..n−2], nhãn là y[1..n−1]. Vị trí t dự đoán token t+1 (teacher forcing, song song nhờ causal mask).</li>
+<li>Lưu ý: bước đánh giá lấy <code>argmax(logits)</code> <b>với teacher forcing</b>, chưa phải sinh tự hồi quy thật, nên BLEU in ra lạc quan hơn so với khi dịch thật.</li>
+</ul></div>
+</div>
+
+<h4>3b · Transformer cho QA trích đoạn (UIT-ViQuAD 2.0)</h4>
+<ol class="flow">
+  <li>Tải dataset, <b>loại câu không trả lời được</b> (<code>is_impossible=True</code>), chỉ giữ đáp án đầu tiên; test = 5% train (lấy theo chỉ số gốc để tránh rò rỉ). Kích thước 18 276 / 2 653 / 962.</li>
+  <li>Tokenizer mức từ bằng regex (có dải dấu tiếng Việt À–ỹ) và lưu <b>offset ký tự</b> của từng token; từ điển 19 285 từ + <code>[PAD]=0, [CLS]=1, [SEP]=2, [UNK]=3</code>.</li>
+  <li>Mỗi mẫu thành một hoặc nhiều <b>cửa sổ</b> <code>[CLS] câu hỏi [SEP] đoạn ngữ cảnh [SEP]</code>, pad tới 512; ngữ cảnh dài thì trượt.</li>
+  <li>Đổi vị trí đáp án từ ký tự sang token trong từng cửa sổ; không nằm trong cửa sổ thì nhãn (0, 0).</li>
+  <li>Mô hình: Embedding + PE sin/cos + <code>TransformerEncoder</code> (6 lớp, d 512, 8 head, FFN 2048) + Linear(512, 2). AdamW lr 3e-4, wd 0,01, clip 1.0, 3 epoch; lưu mô hình có F1 val tốt nhất.</li>
+</ol>
+<div class="walk">
+<pre><code>head_len = 1 + len(q_ids) + 1
+max_c_len = max_len - head_len - 1
+start = 0
+<span class="k">while</span> True:
+    c_slice = c_ids[start:start+max_c_len]
+    input_ids = [CLS] + q_ids + [SEP] + c_slice + [SEP]
+    token_type_ids = [0]*(1+len(q_ids)+1) + [1]*(len(c_slice)+1)
+    attention_mask = [1]*len(input_ids)
+    offsets = [(-1,-1)] + q_offs + [(-1,-1)] + c_offs_slice + [(-1,-1)]
+    ... pad tới max_len ...
+    <span class="k">if</span> start + max_c_len >= len(c_ids): <span class="k">break</span>
+    start += doc_stride</code></pre>
+<div class="explain"><ul>
+<li>Chỗ còn lại cho ngữ cảnh = 512 − (CLS + câu hỏi + SEP) − SEP cuối.</li>
+<li><code>token_type_ids</code>: 0 cho phần câu hỏi, 1 cho ngữ cảnh. <code>sequence_ids</code> dùng để biết đâu là ngữ cảnh khi gán nhãn.</li>
+<li>Token đặc biệt và PAD có offset (−1, −1) nên không bao giờ được chọn làm đáp án.</li>
+<li><b>Chú ý</b>: ở đây <code>start += doc_stride</code> nghĩa là cửa sổ <b>dời 96 token</b> (phần chồng lấn = max_c_len − 96). Trong HuggingFace, <code>stride</code> lại là <b>số token chồng lấn</b>.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code>x = self.emb(input_ids)            <span class="c"># B×T×512</span>
+x = self.pos(x)                    <span class="c"># + PE</span>
+pad_mask = (attention_mask == 0)   <span class="c"># True = PAD</span>
+x = self.encoder(x, src_key_padding_mask=pad_mask)
+logits = self.qa_head(self.dropout(x))   <span class="c"># B×T×2</span>
+start_logits, end_logits = logits.split(1, dim=-1)
+start_logits = start_logits.squeeze(-1)  <span class="c"># B×T</span>
+loss = CE(start_logits, start_pos) + CE(end_logits, end_pos)</code></pre>
+<div class="explain"><ul>
+<li>Mỗi token có 2 logit: "là điểm bắt đầu" và "là điểm kết thúc". Softmax chạy <b>dọc theo T vị trí</b>, nên CE có số lớp = T.</li>
+<li>Loss = CE(start) + CE(end).</li>
+<li><code>token_type_ids</code> được truyền vào nhưng mô hình <b>không dùng</b> (không có segment embedding); mô hình phân biệt câu hỏi và ngữ cảnh nhờ [SEP] và vị trí.</li>
+<li>Giải mã: argmax start, argmax end; nếu end &lt; start thì đặt end = start; giới hạn dài 30 token; mỗi mẫu gốc chọn cửa sổ có \(\log p_{start}+\log p_{end}\) lớn nhất. Đánh giá bằng EM và F1 token.</li>
+</ul></div>
+</div>
+
+<h4>3c · Fine-tune MarianMT Anh → Việt (bài tập)</h4>
+<ul>
+  <li>Dataset <code>ncduy/mt-en-vi</code>, lấy 10% train. <code>TranslationDataset.__getitem__</code> gọi tokenizer với <code>max_length=128, padding="max_length", truncation=True, return_tensors="pt"</code> cho cả nguồn và đích; trả <code>input_ids, attention_mask, labels, decoder_attention_mask</code>.</li>
+  <li>Phần TODO cần điền: <code>model = AutoModelForSeq2SeqLM.from_pretrained(model_name)</code>, <code>tokenizer = AutoTokenizer.from_pretrained(model_name)</code>, các <code>DataLoader(dataset, batch_size, shuffle=True, collate_fn=collate_fn, …)</code> (chỉ train mới shuffle).</li>
+  <li>AdamW lr 5e-5, <code>get_linear_schedule_with_warmup</code> 500 bước warmup, 2 epoch, clip gradient; lưu mô hình có val loss tốt nhất; dịch thử bằng <code>model.generate(num_beams=5, early_stopping=True)</code>.</li>
+  <li>Nên đổi PAD trong <code>labels</code> thành −100 (như LAB 6), nếu không mô hình sẽ bị tính loss trên cả PAD.</li>
+</ul>
+<details class="qa"><summary>Vì sao phải transpose(0,1) trước khi đưa vào nn.Transformer trong 3a, còn 3b thì không?</summary><div class="ans">3a dùng <code>nn.Transformer</code> mặc định <code>batch_first=False</code>, nên cần (S, B, E). 3b tạo <code>TransformerEncoderLayer(batch_first=True)</code>, nên giữ (B, T, E). Positional encoding của 3a cũng viết theo (S, 1, E).</div></details>
+<details class="qa"><summary>Nếu bỏ tgt_mask (causal) khi train 3a thì sao?</summary><div class="ans">Vị trí t của decoder sẽ nhìn thấy token t+1, cũng chính là nhãn của nó. Loss train giảm rất nhanh (mô hình chỉ việc chép), nhưng khi dịch thật không có tương lai để nhìn, nên kết quả rất tệ.</div></details>
+<details class="qa"><summary>Trong 3b, vì sao nhãn (0,0) khi đáp án không nằm trong cửa sổ?</summary><div class="ans">Vị trí 0 là <code>[CLS]</code>. Quy ước "trỏ vào [CLS]" nghĩa là "cửa sổ này không chứa đáp án". Lúc giải mã, mỗi mẫu chỉ lấy cửa sổ có điểm cao nhất, nên các cửa sổ trỏ về [CLS] thường bị loại.</div></details>
+<details class="qa"><summary>EM và F1 khác nhau thế nào? Vì sao cần cả hai?</summary><div class="ans">EM chỉ được điểm khi khớp hoàn toàn (sau khi chuẩn hoá chữ thường, bỏ dấu câu). F1 cho điểm một phần theo số token chung. Ví dụ đáp án "Thủ tướng", dự đoán "chức Thủ tướng": EM = 0, nhưng F1 = 2·(2/3)·1/(2/3+1) = 0.8.</div></details>
+</section>
+
+<!-- ============================ LAB 4 ============================ -->
+<section class="topic" id="lab4">
+<h3>LAB 4 · BERT / PhoBERT</h3>
+<div class="tags"><span class="tag lab">Nhánh Lab-4-BERT</span><span class="tag">Lý thuyết: mục 6, 10</span></div>
+<div class="summary-grid">
+  <div><b>4.1 · Kiểm tra chính tả</b>PhoBERT MLM: che từng từ, xác suất từ gốc thấp hơn ngưỡng thì báo lỗi; gợi ý sửa bằng difflib</div>
+  <div><b>4.2 · Hỏi đáp</b>Fine-tune PhoBERT (<code>AutoModelForQuestionAnswering</code>) trên ViWikiQA</div>
+  <div><b>Kết quả 4.2 trong notebook</b>300 câu test: EM 68,67; F1 76,22</div>
+</div>
+<h4>4.1 · Ý tưởng: dùng MLM để phát hiện lỗi chính tả</h4>
+<ol class="flow">
+  <li>Với câu "Bánh mì là một loại đồ án của Việt Nam", lần lượt che từng từ: "[MASK] mì là …", "Bánh [MASK] là …", …</li>
+  <li>Đưa câu đã che vào PhoBERT, lấy phân bố xác suất tại vị trí mask, đọc xác suất của <b>chính từ gốc</b>.</li>
+  <li>Xác suất nhỏ hơn ngưỡng thì gắn cờ lỗi. Ví dụ "ăn" có p ≈ 0.43, còn "án" có p ≈ 1e-6.</li>
+  <li>Gợi ý sửa: lấy top-10 dự đoán của BERT tại vị trí đó, giữ những từ <b>giống chữ</b> với từ gốc (so sánh sau khi bỏ dấu, dùng difflib), xếp theo (độ giống + xác suất)/2.</li>
+  <li>Đánh giá trên <code>testdata/VSEC.jsonl</code>: precision/recall của việc phát hiện lỗi ở mức âm tiết, theo ngưỡng.</li>
+</ol>
+<div class="walk">
+<pre><code><span class="k">def</span> calculate_word_probability(masked_sentence, original_word):
+    masked_sentence = masked_sentence.replace(
+        "[MASK]", tokenizer.mask_token)       <span class="c"># PhoBERT: &lt;mask&gt;</span>
+    inputs = tokenizer(masked_sentence, return_tensors="pt",
+                       truncation=True, max_length=256)
+    mask_pos = (inputs["input_ids"][0] ==
+                tokenizer.mask_token_id).nonzero(as_tuple=True)[0]
+    <span class="k">with</span> torch.no_grad():
+        logits = model(**inputs).logits       <span class="c"># 1×T×|V|</span>
+    probs = torch.softmax(logits[0, mask_pos[0]], dim=-1)
+    word_ids = tokenizer.encode(original_word,
+                                add_special_tokens=False)
+    <span class="k">return</span> sum(probs[t].item() <span class="k">for</span> t <span class="k">in</span> word_ids) / len(word_ids)</code></pre>
+<div class="explain"><ul>
+<li>Mỗi tokenizer có chuỗi mask riêng (BERT: <code>[MASK]</code>, PhoBERT/RoBERTa: <code>&lt;mask&gt;</code>), nên phải thay bằng <code>tokenizer.mask_token</code>.</li>
+<li>Tìm vị trí mask trong chuỗi token, rồi softmax trên <b>toàn bộ từ vựng</b> tại vị trí đó.</li>
+<li>Một từ có thể bị BPE tách thành nhiều token con; code lấy <b>trung bình</b> xác suất của các token con. Đây chỉ là xấp xỉ, vì mask chỉ chiếm một vị trí.</li>
+<li><code>torch.no_grad()</code>: chỉ suy luận, không cần tính gradient.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code><span class="k">def</span> check_spelling_errors(sentence, threshold=0.00001):
+    words = sentence.split()
+    <span class="k">for</span> i, word <span class="k">in</span> enumerate(words):
+        masked = " ".join(words[:i] + ["[MASK]"] + words[i+1:])
+        prob = calculate_word_probability(masked, word)
+        is_error = prob &lt; threshold
+<span class="c"># gợi ý</span>
+predictions = get_top_predictions(masked, top_k=10)  <span class="c"># torch.topk</span>
+similar = find_similar_words(word, pred_words, threshold=0.4)
+confidence = (similarity + pred_prob) / 2</code></pre>
+<div class="explain"><ul>
+<li>Ngưỡng là tham số quan trọng nhất. <b>Ngưỡng cao</b>: gắn cờ nhiều, nên recall tăng và precision giảm (từ đúng nhưng hiếm cũng bị báo lỗi). <b>Ngưỡng thấp</b>: ngược lại.</li>
+<li><code>remove_accents</code> dùng NFD rồi bỏ dấu kết hợp (category <code>Mn</code>): "án" và "ăn" đều thành "an", nên lỗi sai dấu vẫn tìm được ứng viên sửa.</li>
+<li><code>get_top_predictions</code> bỏ đuôi <code>@@</code> của token con BPE khi in.</li>
+</ul></div>
+</div>
+<div class="note">PhoBERT được huấn luyện trên văn bản đã <b>tách từ</b> (ví dụ <code>tráng_miệng</code>, <code>ẩm_thực</code>). Lab 4.1 đưa câu chưa tách từ nên xác suất có thể nhiễu, và từ ghép bị tính như các âm tiết rời. Dữ liệu ViWikiQA của 4.2 thì đã tách từ sẵn (<code>xuất_bản</code>, <code>nhật_báo</code>).</div>
+
+<h4>4.2 · Fine-tune PhoBERT cho QA</h4>
+<div class="walk">
+<pre><code>tokenized = tokenizer(questions, contexts, max_length=256,
+                      truncation="only_second",
+                      return_token_type_ids=True,
+                      padding="max_length")
+<span class="c"># tìm đầu ngữ cảnh: &lt;s&gt; q &lt;/s&gt;&lt;/s&gt; c &lt;/s&gt; &lt;pad&gt;...</span>
+idx = 0
+<span class="k">while</span> input_ids[idx] != 2: idx += 1     <span class="c"># 2 = &lt;/s&gt;</span>
+idx += 2                                <span class="c"># bỏ "&lt;/s&gt;&lt;/s&gt;"</span>
+context_start = idx
+<span class="k">while</span> input_ids[idx] != 1: idx += 1     <span class="c"># 1 = &lt;pad&gt;</span>
+context_end = idx - 1  (lùi qua &lt;/s&gt; cuối)
+pre_ans = tokenizer.encode(context[:start_char], add_special_tokens=False)
+ans_ids = tokenizer.encode(answer, add_special_tokens=False)
+start_position = context_start + len(pre_ans)
+end_position   = start_position + len(ans_ids) - 1</code></pre>
+<div class="explain"><ul>
+<li><code>truncation="only_second"</code>: chỉ cắt <b>ngữ cảnh</b>, không cắt câu hỏi.</li>
+<li>Định dạng cặp câu của RoBERTa/PhoBERT: <code>&lt;s&gt; A &lt;/s&gt;&lt;/s&gt; B &lt;/s&gt;</code>; id 0 = &lt;s&gt;, 1 = &lt;pad&gt;, 2 = &lt;/s&gt;.</li>
+<li>Vị trí đáp án tính bằng cách <b>đếm số token của phần ngữ cảnh đứng trước đáp án</b>; đáp án bị cắt mất thì nhãn (0, 0).</li>
+<li>Train: AdamW 3e-5, warmup tuyến tính 10% số bước, clip 1.0, lưu theo val loss tốt nhất. Mô hình tự tính loss khi có <code>start_positions/end_positions</code>.</li>
+</ul></div>
+</div>
+<div class="walk">
+<pre><code>outputs = model(**inputs)
+starts = np.argmax(start_logits, axis=1)
+ends   = np.argmax(end_logits, axis=1)
+scores = start_logits.max(1) + end_logits.max(1)
+<span class="c"># bỏ (0,0) và end &lt; start, rồi decode</span>
+answer = tokenizer.decode(input_ids[s:e+1], skip_special_tokens=True)
+<span class="c"># đánh giá</span>
+common = Counter(pred_tokens) &amp; Counter(gold_tokens)
+f1 = 2*prec*rec/(prec+rec)</code></pre>
+<div class="explain"><ul>
+<li>Lấy argmax riêng cho start và end, rồi cộng logit làm điểm tin cậy.</li>
+<li><code>normalize_answer</code> đổi "_" thành khoảng trắng, chữ thường, bỏ dấu câu, trước khi so EM/F1.</li>
+<li>Hàm <code>predict</code> có truyền <code>stride</code>, nhưng không bật <code>return_overflowing_tokens</code>, nên thực tế <b>chỉ có một cửa sổ</b>; phần ngữ cảnh vượt 256 token bị cắt bỏ.</li>
+</ul></div>
+</div>
+<details class="qa"><summary>Vì sao MLM của BERT phát hiện được lỗi chính tả mà không cần từ điển?</summary><div class="ans">BERT nhìn ngữ cảnh hai chiều nên biết từ nào "hợp" với vị trí đó. Từ sai chính tả hoặc sai nghĩa ("đồ án" trong câu về bánh mì) có xác suất rất thấp. Cách này bắt được cả <b>lỗi đúng chính tả nhưng sai ngữ cảnh</b>, thứ mà tra từ điển không bắt được.</div></details>
+<details class="qa"><summary>Điểm yếu của việc dùng một ngưỡng xác suất cố định?</summary><div class="ans">Xác suất phụ thuộc độ hiếm của từ: tên riêng, từ hiếm luôn có xác suất thấp dù đúng (bị báo lỗi nhầm). Ở vị trí có nhiều lựa chọn hợp lý, xác suất mỗi từ đều nhỏ. Cách cải thiện: so với xác suất của từ tốt nhất (tỉ lệ), dùng hạng (rank) thay cho xác suất, hoặc chỉnh ngưỡng trên tập VSEC.</div></details>
+<details class="qa"><summary>4.1 và 4.2 dùng PhoBERT khác nhau thế nào?</summary><div class="ans">4.1 dùng đầu <b>MLM có sẵn</b> (<code>AutoModelForMaskedLM</code>), không train thêm (zero-shot). 4.2 thay đầu bằng lớp <b>QA (start/end)</b> mới khởi tạo, và <b>fine-tune</b> toàn bộ trên ViWikiQA.</div></details>
+</section>

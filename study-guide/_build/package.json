@@ -1,0 +1,7 @@
+{
+  "name": "llm-study-guide-build",
+  "private": true,
+  "description": "Build index.html and quiz.html: concatenates src/ parts and pre-renders LaTeX to MathML with KaTeX (no CDN needed).",
+  "scripts": { "build": "node build.mjs .." },
+  "dependencies": { "katex": "0.16.9" }
+}

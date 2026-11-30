@@ -1,0 +1,263 @@
+
+<h2 class="part" id="mcq">Phần I · Trắc nghiệm lý thuyết (49 câu)</h2>
+
+<h3 class="group">A. Mô hình ngôn ngữ và sinh chuỗi</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 1</span></div>
+<p class="stem">Corpus Buổi 1 gồm 42 từ: hello 21, ello 6, heloo 6, helllo 3, helo 3, helloo 2, elo 1. Theo mô hình đếm tiền tố, \(p(l\mid hel)\) bằng</p>
+<ol class="opts"><li>21/35</li><li>26/35</li><li>23/26</li><li>9/35</li></ol>
+<div class="sol" hidden>Các từ bắt đầu bằng "hel" là mọi từ bắt đầu bằng h: 21 + 3 + 3 + 2 + 6 = 35. Trong đó ký tự kế là <b>l</b> ở hello (21), helllo (3), helloo (2), tổng 26. Vậy \(p(l\mid hel)=26/35=74.29\%\); phần còn lại 9/35 là chữ o (helo, heloo).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 1</span></div>
+<p class="stem">Đang ở tiền tố "helo" với \(p(o\mid helo)=6/9\), \(p(eos\mid helo)=3/9\). Số ngẫu nhiên tiếp theo là x = 68. Kết quả là</p>
+<ol class="opts"><li>Thêm chữ o, được "heloo"</li><li>Kết thúc từ (eos), được từ "helo"</li><li>Thêm chữ l</li><li>Bỏ qua số 68 và dùng số tiếp theo</li></ol>
+<div class="sol" hidden>Xếp theo xác suất giảm dần: o chiếm [0, 66.67], eos chiếm (66.67, 100]. Vì 68 &gt; 66.67 nên chọn <b>eos</b>, từ thứ hai là "helo" (đúng như bảng lời giải, dòng 10).</div></div>
+
+<div class="q" data-answer="2"><div class="qh"><span class="qtag">Buổi 1</span></div>
+<p class="stem">Ở một bước chỉ có một ký tự khả dĩ (xác suất 100%), quy ước của bài là</p>
+<ol class="opts"><li>Không dùng số ngẫu nhiên nào cho bước đó</li><li>Dùng số 100 cho bước đó</li><li>Vẫn "tiêu" một số ngẫu nhiên, dù giá trị của nó không ảnh hưởng</li><li>Kết thúc từ ngay</li></ol>
+<div class="sol" hidden>Lời giải ghi rõ: "Mỗi số x chỉ dùng một lần, kể cả khi xác suất là 100% (vẫn tiêu một số)". Đó là lý do ba từ đầu dùng đúng 16 số (5 + 5 + 6).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Decoding</span></div>
+<p class="stem">So với temperature T = 1, khi đặt T = 0.5 thì phân bố \(\operatorname{softmax}(z/T)\)</p>
+<ol class="opts"><li>Phẳng hơn, token hiếm được chọn nhiều hơn</li><li>Nhọn hơn, token có logit cao càng được ưu tiên</li><li>Giữ nguyên mọi xác suất</li><li>Đảo ngược thứ hạng các token</li></ol>
+<div class="sol" hidden>Chia logit cho T &lt; 1 làm khoảng cách giữa các logit lớn ra, nên phân bố nhọn hơn và gần greedy hơn. T &gt; 1 thì ngược lại. Thứ hạng các token không đổi. Thử với bộ tính ở mục 1 của trang lý thuyết.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 5</span></div>
+<p class="stem"><code>top_p=0.95</code> trong <code>model.generate</code> nghĩa là</p>
+<ol class="opts"><li>Chỉ lấy 95% số token trong từ vựng</li><li>Giữ tập nhỏ nhất các token có tổng xác suất ≥ 0.95, chuẩn hoá lại rồi lấy mẫu</li><li>Bỏ các token có xác suất nhỏ hơn 0.95</li><li>Nhân mọi xác suất với 0.95</li></ol>
+<div class="sol" hidden>Nucleus sampling: sắp xếp token theo xác suất giảm dần, cộng dồn tới khi đạt p, chỉ lấy mẫu trong "hạt nhân" đó. Kích thước tập thay đổi theo từng bước: nếu mô hình chắc chắn thì chỉ còn vài token.</div></div>
+
+<div class="q" data-answer="2"><div class="qh"><span class="qtag">Slide chương 1</span></div>
+<p class="stem">Hai hạn chế chính của mô hình n-gram được nêu trong slide là</p>
+<ol class="opts"><li>Cần GPU và không song song hoá được</li><li>Không tính được xác suất câu và không sinh được văn bản</li><li>Xác suất 0 cho n-gram chưa gặp, và không nắm được phụ thuộc xa</li><li>Chỉ dùng được cho tiếng Anh</li></ol>
+<div class="sol" hidden>Zero probability (khắc phục bằng smoothing: Laplace, back-off) và phụ thuộc khoảng cách: muốn nhìn xa thì n lớn, bộ nhớ tăng theo hàm mũ (ví dụ cần khoảng 30-gram cho câu về URA-LLaMa).</div></div>
+
+<h3 class="group">B. RNN</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 2</span></div>
+<p class="stem">Công thức cập nhật trạng thái ẩn dùng trong Buổi 2 là</p>
+<ol class="opts"><li>\(h_t=\operatorname{softmax}(W_{xh}x_t+W_{hh}h_{t-1})\)</li><li>\(h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b)\)</li><li>\(h_t=W_{hy}\tanh(x_t)\)</li><li>\(h_t=\sigma(W_{xh}x_t)\odot h_{t-1}\)</li></ol>
+<div class="sol" hidden>\(h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b)\), còn đầu ra \(y_t=\operatorname{softmax}(W_{hy}h_t)\) (không có bias đầu ra).</div></div>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">Buổi 2 · LAB 2</span></div>
+<p class="stem">Teacher forcing nghĩa là</p>
+<ol class="opts"><li>Đầu vào ở bước t+1 là ký tự/từ <b>thật</b> của chuỗi đích</li><li>Đầu vào ở bước t+1 là ký tự mô hình vừa dự đoán</li><li>Nhãn để tính loss là ký tự mô hình dự đoán</li><li>Không tính loss ở các bước sau bước 1</li></ol>
+<div class="sol" hidden>Teacher forcing đưa đáp án thật vào bước sau (Buổi 2: \(x_2=e\); LAB 2: <code>[SOS] + target[:-1]</code>). Cách đưa dự đoán vào là non-teacher forcing (free-running), giống lúc suy luận.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 2</span></div>
+<p class="stem">Trong chế độ non-teacher forcing của Buổi 2, bước 1 dự đoán "h". Ở bước 2, nhãn dùng để tính loss là</p>
+<ol class="opts"><li>h (ký tự vừa dự đoán)</li><li>l (ký tự thật kế tiếp trong "hello")</li><li>e</li><li>Không có nhãn ở bước 2</li></ol>
+<div class="sol" hidden>Chế độ chỉ đổi <b>đầu vào</b> (\(x_2=h\)), còn nhãn luôn là ký tự thật: \(y_1=e,\ y_2=l\). Loss bước 2 = \(-\log_2 p(l)=-\log_2(0.151381)=2.723743\).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 2</span></div>
+<p class="stem">Với \(W_{xh}\) kích thước 3×4 và \(x\) là one-hot của 'l' = [0,0,1,0]ᵀ, tích \(W_{xh}x\) bằng</p>
+<ol class="opts"><li>Tổng các cột của \(W_{xh}\)</li><li>Cột thứ 3 của \(W_{xh}\)</li><li>Hàng thứ 3 của \(W_{xh}\)</li><li>Vector 0</li></ol>
+<div class="sol" hidden>Nhân với one-hot là chọn đúng cột tương ứng: [0.572392, 0.691079, 0.558159]. Đây cũng là lý do <code>nn.Embedding</code> chỉ cần "tra hàng" thay vì nhân ma trận.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 1.1</span></div>
+<p class="stem">Trong <code>rnn_backward</code>: <code>dy = np.copy(y_hat[t]); dy[Y[t]] -= 1</code>. Dòng này tính</p>
+<ol class="opts"><li>Đạo hàm của hàm tanh</li><li>Gradient của loss cross-entropy theo logit: \(\hat y - y\)</li><li>Phép clip gradient</li><li>Xác suất của ký tự đúng</li></ol>
+<div class="sol" hidden>Với softmax + cross-entropy, \(\partial \mathcal L/\partial z=\hat y-\text{onehot}(y)\): lấy \(\hat y\) rồi trừ 1 ở vị trí nhãn. Đạo hàm tanh là dòng khác: <code>daraw = (1 - a*a) * da</code>.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 1.1</span></div>
+<p class="stem">Hàm <code>clip(gradients, maxValue=5)</code> được dùng để</p>
+<ol class="opts"><li>Chống vanishing gradient</li><li>Chống exploding gradient bằng cách kẹp từng phần tử vào [−5, 5]</li><li>Regularization giống weight decay</li><li>Làm softmax ổn định số học</li></ol>
+<div class="sol" hidden><code>np.clip(gradient, -maxValue, maxValue, out=gradient)</code> kẹp từng phần tử. Clip không chữa vanishing; việc đó cần LSTM/GRU hoặc kiến trúc khác.</div></div>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">LAB 1.1</span></div>
+<p class="stem">Với <code>X = [None] + [char_to_ix[ch] for ch in name]</code> và <code>Y = X[1:] + [char_to_ix["\n"]]</code>, tên "ab" cho ra</p>
+<ol class="opts"><li>X = [None, a, b], Y = [a, b, \n]</li><li>X = [a, b], Y = [b, \n]</li><li>X = [None, a, b], Y = [None, a, b]</li><li>X = [a, b, \n], Y = [None, a, b]</li></ol>
+<div class="sol" hidden>Y là X dịch trái một vị trí và thêm "\n" (EOS): bước 1 (đầu vào vector 0) học đoán a, bước 2 (đầu vào a) học đoán b, bước 3 (đầu vào b) học đoán kết thúc.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 1.2</span></div>
+<p class="stem">Trong <code>loss_fn(out.view(-1, V), y.view(-1), ignore_index=pad_token)</code>, tham số <code>ignore_index</code> có tác dụng</p>
+<ol class="opts"><li>Bỏ qua token đầu tiên của mỗi chuỗi</li><li>Không tính loss ở các vị trí có nhãn là PAD</li><li>Bỏ các ký tự hiếm khỏi từ vựng</li><li>Tăng trọng số của token PAD</li></ol>
+<div class="sol" hidden>Các chuỗi được đệm (pad_sequences, PAD = 0) cho dài bằng nhau. Nếu tính loss ở PAD thì mô hình bị thưởng vì "đoán PAD", làm lệch việc học. HuggingFace làm điều tương tự bằng nhãn −100.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide RNN</span></div>
+<p class="stem">Trong GRU, \(c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1}\). Khi \(\Gamma_u\approx 0\) thì</p>
+<ol class="opts"><li>Bộ nhớ bị xoá hết</li><li>\(c_t\approx c_{t-1}\): giữ nguyên thông tin cũ qua bước này</li><li>\(c_t\approx\tilde c_t\)</li><li>Gradient bùng nổ</li></ol>
+<div class="sol" hidden>Cổng cập nhật gần 0 thì ô nhớ "chép" giá trị cũ, nhờ đó thông tin (và gradient) đi được qua nhiều bước mà không bị nhân nhỏ dần. Đây là cách GRU/LSTM giảm vanishing gradient (ví dụ "The cat, which …, was full").</div></div>
+
+<h3 class="group">C. Seq2seq và attention</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide · LAB 2</span></div>
+<p class="stem">"Bottleneck problem" của Seq2seq không có attention là</p>
+<ol class="opts"><li>Decoder có quá nhiều tham số</li><li>Toàn bộ câu nguồn phải nén vào một vector (trạng thái cuối của encoder)</li><li>Không dùng được teacher forcing</li><li>Softmax quá chậm</li></ol>
+<div class="sol" hidden>Decoder chỉ nhận \(h_S\). Câu càng dài thì càng mất thông tin. Attention cho decoder nhìn lại mọi \(h_i\).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 3</span></div>
+<p class="stem">Trong Buổi 3, điểm attention (Attention score) được tính bằng</p>
+<ol class="opts"><li>Mạng additive \(w^\top\tanh(\cdot)\)</li><li>Tích vô hướng giữa trạng thái decoder hiện tại và từng trạng thái encoder \(h_1..h_5\)</li><li>Cosine similarity</li><li>\(q\cdot k/\sqrt{d_k}\) với \(d_k=3\)</li></ol>
+<div class="sol" hidden>Ví dụ \(h_6\cdot h_1=2.153086\). Sau đó lấy EXP, chia tổng (softmax) để ra α, tính \(c=\sum\alpha_i h_i\), ghép \([h_6;c]\).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 3</span></div>
+<p class="stem">Ở bước giải mã đầu tiên của Buổi 3, decoder nhận</p>
+<ol class="opts"><li>One-hot của 'b' và \(h_{t-1}=h_5\)</li><li>Vector 0 (ký hiệu START) và \(h_{t-1}=h_5\)</li><li>Vector 0 và \(h_{t-1}=0\)</li><li>One-hot của 'h' và \(h_{t-1}=h_1\)</li></ol>
+<div class="sol" hidden>START là vector 0, trạng thái khởi tạo là context vector \(h_5\). Trạng thái thu được \(h_6\) dùng để sinh từ thứ nhất "b". Bước sau mới nhận 'b' (teacher forcing).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 2</span></div>
+<p class="stem">Lớp <code>AdditiveAttention</code> trong LAB 2 tính logit attention theo công thức</p>
+<ol class="opts"><li>\(\operatorname{softmax}(q\cdot k)\)</li><li>\(w^\top\tanh(W_q q+W_k k+b)\)</li><li>\(q\cdot k/\sqrt{d}\)</li><li>\(\lVert q-k\rVert_2\)</li></ol>
+<div class="sol" hidden><code>attn_hid = tanh(proj_q(q) + proj_k(k) + bias)</code>, <code>logits = self.w(attn_hid)</code>. Đây là attention kiểu Bahdanau; softmax được áp sau đó theo chiều key.</div></div>
+
+<div class="q" data-answer="2"><div class="qh"><span class="qtag">LAB 2</span></div>
+<p class="stem">Trong hàm <code>train()</code> của LAB 2, <code>decoder_input = cat([SOS], target[:, :-1])</code> thể hiện kỹ thuật</p>
+<ol class="opts"><li>Greedy decoding</li><li>Beam search</li><li>Teacher forcing</li><li>Data augmentation</li></ol>
+<div class="sol" hidden>Đưa cả câu đích thật (dịch phải một vị trí) vào decoder: vị trí t nhận từ thật t−1 và dự đoán từ t. Trong <code>evaluate()</code> thì ngược lại, đưa từ dự đoán (<code>topk(1)</code>) vào.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 2</span></div>
+<p class="stem">Decoder trả <code>F.log_softmax(...)</code> và dùng <code>nn.NLLLoss()</code>. Tổ hợp này tương đương</p>
+<ol class="opts"><li>Mean squared error</li><li>Cross-entropy</li><li>Hinge loss</li><li>Binary cross-entropy</li></ol>
+<div class="sol" hidden>NLLLoss lấy −log p ở vị trí nhãn từ đầu vào đã là log-xác suất, nên log_softmax + NLLLoss = CrossEntropyLoss (CrossEntropyLoss nhận logit thô).</div></div>
+
+<h3 class="group">D. Transformer và mask</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 4</span></div>
+<p class="stem">Lý do chia điểm attention cho \(\sqrt{d_k}\) là</p>
+<ol class="opts"><li>Giảm số tham số</li><li>Tránh tích vô hướng quá lớn khiến softmax bão hoà và gradient rất nhỏ</li><li>Chuẩn hoá ma trận V</li><li>Để tổng trọng số bằng 1</li></ol>
+<div class="sol" hidden>Phương sai của \(q\cdot k\) tăng theo \(d_k\). Chia \(\sqrt{d_k}\) giữ thang đo ổn định. Tổng trọng số bằng 1 là nhờ softmax, không phải nhờ phép chia.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 4</span></div>
+<p class="stem">Vì sao vector \(z_{\text{Tôi}}\) khác nhau trong "Tôi thích bạn" và "Tôi ghét bạn", dù \(e_{\text{Tôi}}\) giống nhau?</p>
+<ol class="opts"><li>WE thay đổi theo câu</li><li>Softmax chỉ tính trên các từ có mặt trong câu, nên trọng số và các vector v được cộng là khác nhau</li><li>Do positional encoding</li><li>Do WQ khác nhau</li></ol>
+<div class="sol" hidden>q, k, v của mỗi từ giống nhau trong mọi câu ("until step này vẫn no diff"). Khác biệt chỉ đến ở bước softmax và tổng có trọng số, vì tập từ trong câu khác nhau. Bài tính tay không có positional encoding.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3</span></div>
+<p class="stem"><code>nn.Transformer(d_model=256, nhead=8)</code>: số chiều \(d_k\) của mỗi head là</p>
+<ol class="opts"><li>8</li><li>32</li><li>256</li><li>2048</li></ol>
+<div class="sol" hidden>\(d_k=d_{model}/n_{head}=256/8=32\). Các head chạy song song rồi nối lại thành 256 chiều.</div></div>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">LAB 3</span></div>
+<p class="stem"><code>generate_square_subsequent_mask(4)</code>. Hàng có chỉ số 2 (đếm từ 0) của ma trận là</p>
+<ol class="opts"><li>[0, 0, 0, −∞]</li><li>[−∞, −∞, 0, 0]</li><li>[0, 0, 0, 0]</li><li>[−∞, 0, 0, 0]</li></ol>
+<div class="sol" hidden>Hàng i được nhìn các cột j ≤ i (giá trị 0); cột j &gt; i là −∞. Với i = 2: ba cột đầu là 0, cột cuối là −∞.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3</span></div>
+<p class="stem"><code>tgt_input = tgt[:-1, :]</code> và <code>tgt_out = tgt[1:, :]</code> được dùng để</p>
+<ol class="opts"><li>Tăng cường dữ liệu</li><li>Dịch một vị trí: vị trí t của decoder dự đoán token t+1 (teacher forcing)</li><li>Bỏ token PAD</li><li>Đảo ngược câu đích</li></ol>
+<div class="sol" hidden>Đầu vào decoder bỏ token cuối, nhãn bỏ token đầu. Kết hợp với causal mask, mọi vị trí được huấn luyện song song trong một lượt forward.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide Attention Masks</span></div>
+<p class="stem">Khi kết hợp causal mask và padding mask, một vị trí bị chặn khi</p>
+<ol class="opts"><li>Vi phạm cả hai điều kiện cùng lúc</li><li>Vi phạm causal <b>hoặc</b> padding</li><li>Chỉ khi là [PAD]</li><li>Chỉ khi ở tương lai</li></ol>
+<div class="sol" hidden>Chặn kết hợp bằng OR, giữ kết hợp bằng AND: combined keep = causal keep AND padding keep.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide Attention Masks</span></div>
+<p class="stem">Một bạn "chặn" vị trí tương lai bằng cách đặt điểm của nó bằng 0 thay vì −∞. Nhận xét đúng là</p>
+<ol class="opts"><li>Cách đó tương đương −∞</li><li>Không chặn được, vì \(e^0=1\) vẫn đóng góp vào mẫu số và token đó vẫn có trọng số</li><li>Nhanh hơn và chính xác hơn</li><li>Làm loss bằng NaN</li></ol>
+<div class="sol" hidden>Slide nhấn mạnh: "A zero logit still contributes exp(0) = 1 to softmax". Phải dùng −∞ (ra 0 tuyệt đối) hoặc số âm rất lớn như −10000, −1e9.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3 QA</span></div>
+<p class="stem">Trong <code>encode_pair</code> của Transformer4QA, <code>doc_stride = 96</code> có nghĩa là</p>
+<ol class="opts"><li>Hai cửa sổ liên tiếp chồng lấn 96 token</li><li>Cửa sổ sau bắt đầu cách cửa sổ trước 96 token (<code>start += doc_stride</code>)</li><li>Câu hỏi bị cắt còn 96 token</li><li>Độ dài tối đa của chuỗi là 96</li></ol>
+<div class="sol" hidden>Code dời điểm bắt đầu 96 token, nên phần chồng lấn là max_c_len − 96. Cần phân biệt với tham số <code>stride</code> của tokenizer HuggingFace (LAB 4.2), vốn là <b>số token chồng lấn</b>.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3 QA · LAB 4.2</span></div>
+<p class="stem">Nhãn (start, end) = (0, 0) trong bài QA có nghĩa là</p>
+<ol class="opts"><li>Đáp án là token đầu tiên của ngữ cảnh</li><li>Đáp án không nằm trong cửa sổ này (trỏ vào [CLS])</li><li>Dữ liệu bị lỗi và sẽ bị xoá</li><li>Đáp án là token PAD</li></ol>
+<div class="sol" hidden>Vị trí 0 là [CLS] (hoặc &lt;s&gt; với PhoBERT). Quy ước này dùng khi đáp án bị cắt ra ngoài cửa sổ; lúc dự đoán, LAB 4.2 bỏ qua các cặp (0, 0).</div></div>
+
+<h3 class="group">E. BERT</h3>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">Slide BERT_MASK</span></div>
+<p class="stem">Quy tắc tạo dữ liệu MLM của BERT gốc là</p>
+<ol class="opts"><li>Chọn 15% vị trí; trong đó 80% thay [MASK], 10% thay token ngẫu nhiên, 10% giữ nguyên</li><li>Chọn 50% vị trí và thay hết bằng [MASK]</li><li>Chọn 15% vị trí và thay hết bằng [MASK]</li><li>Chọn 80% vị trí; 15% thay [MASK]</li></ol>
+<div class="sol" hidden>Nhãn luôn là token gốc, và loss chỉ tính ở các vị trí được chọn. Trộn 10/10 giảm lệch giữa pretrain (có [MASK]) và fine-tune (không có [MASK]).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide BERT_MASK</span></div>
+<p class="stem">Phát biểu đúng về token [MASK] và attention mask là</p>
+<ol class="opts"><li>Token [MASK] đưa trọng số attention của vị trí đó về 0</li><li>[MASK] chỉ che nội dung, vị trí đó vẫn tham gia self-attention; attention mask mới là thứ chặn vị trí</li><li>Hai khái niệm là một</li><li>[MASK] chính là [PAD]</li></ol>
+<div class="sol" hidden>"Hiding a token's content is different from blocking attention." [MASK] có embedding riêng được học; attention mask (padding hoặc causal) thì cộng −10000 vào điểm.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Buổi 5</span></div>
+<p class="stem">Trong Buổi 5, Thầy dặn biểu diễn [MASK] bằng one-hot toàn 1 thay vì vector 0, vì</p>
+<ol class="opts"><li>Tính nhanh hơn</li><li>Vector 0 cho \(q_{MASK}=0\), mọi điểm attention bằng nhau, chia đều trọng số, "phi lý"</li><li>BERT gốc dùng vector toàn 1</li><li>Để loss nhỏ hơn</li></ol>
+<div class="sol" hidden>Với vector 0 thì \(q=k=v=0\) ở vị trí mask. Toàn 1 cho embedding bằng tổng các hàng WE = [2.36, 2.46, 3.18, 2.1]. (BERT thật thì học một embedding riêng cho [MASK].)</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 4.1</span></div>
+<p class="stem">Trong bộ kiểm tra chính tả, một từ bị gắn cờ lỗi khi <code>prob &lt; threshold</code>. Nếu <b>tăng</b> threshold thì</p>
+<ol class="opts"><li>Ít từ bị gắn cờ hơn</li><li>Nhiều từ bị gắn cờ hơn: recall tăng, precision có thể giảm</li><li>Không thay đổi gì</li><li>Mô hình chạy nhanh hơn</li></ol>
+<div class="sol" hidden>Ngưỡng cao thì nhiều từ có xác suất "dưới ngưỡng" hơn, nên bắt được nhiều lỗi thật (recall tăng) nhưng cũng báo nhầm từ đúng mà hiếm (precision giảm).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 4.2</span></div>
+<p class="stem"><code>tokenizer(question, context, truncation="only_second")</code> nghĩa là</p>
+<ol class="opts"><li>Chỉ cắt câu hỏi khi quá dài</li><li>Chỉ cắt phần ngữ cảnh (chuỗi thứ hai) khi quá dài</li><li>Cắt cả hai</li><li>Không cắt mà báo lỗi</li></ol>
+<div class="sol" hidden>Câu hỏi ngắn và quan trọng nên giữ nguyên; chỉ cắt ngữ cảnh cho vừa <code>max_length=256</code>. Nếu đáp án rơi vào phần bị cắt thì nhãn thành (0, 0).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3 · LAB 4</span></div>
+<p class="stem">Hàm loss của mô hình QA trích đoạn (start/end) là</p>
+<ol class="opts"><li>MSE giữa vị trí dự đoán và vị trí thật</li><li>CE(start_logits, start) + CE(end_logits, end), softmax theo chiều vị trí token</li><li>BLEU giữa đáp án và dự đoán</li><li>Cross-entropy trên toàn bộ từ vựng</li></ol>
+<div class="sol" hidden>Mỗi token có 2 logit; softmax chạy dọc theo T vị trí, nên "số lớp" của CE là T. LAB 3 cộng hai CE; <code>AutoModelForQuestionAnswering</code> lấy trung bình hai CE.</div></div>
+
+<h3 class="group">F. GPT, BART và fine-tune</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 5</span></div>
+<p class="stem"><code>DataCollatorForLanguageModeling(tokenizer, mlm=False)</code> tạo ra</p>
+<ol class="opts"><li>Dữ liệu che 15% token như BERT</li><li><code>labels = input_ids</code> (PAD thành −100); mô hình GPT-2 tự dịch nhãn sang trái khi tính loss</li><li><code>decoder_input_ids</code> cho mô hình seq2seq</li><li>Dữ liệu đã bỏ token EOS</li></ol>
+<div class="sol" hidden><code>mlm=False</code> nghĩa là causal LM. Nhãn trùng đầu vào; bên trong <code>GPT2LMHeadModel</code>, logit vị trí t được so với nhãn vị trí t+1.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 5</span></div>
+<p class="stem">Sau <code>tokenizer.add_special_tokens(...)</code> phải gọi <code>model.resize_token_embeddings(len(tokenizer))</code> vì</p>
+<ol class="opts"><li>Để mô hình chạy nhanh hơn</li><li>Token mới có id vượt kích thước bảng embedding, cần thêm hàng embedding (và hàng đầu ra) cho chúng</li><li>Để giảm kích thước từ vựng</li><li>Chỉ bắt buộc với BERT</li></ol>
+<div class="sol" hidden>Thêm <code>&lt;KIEU&gt;, &lt;LB&gt;, &lt;/LB&gt;</code> làm từ vựng lớn hơn. Không resize thì tra embedding sẽ vượt chỉ số (lỗi index out of range). Hàng mới được học khi fine-tune.</div></div>
+
+<div class="q" data-answer="2"><div class="qh"><span class="qtag">LAB 5</span></div>
+<p class="stem"><code>eval_loss = 2.0</code> (tính bằng ln). Perplexity xấp xỉ</p>
+<ol class="opts"><li>2.0</li><li>4.0</li><li>7.39</li><li>0.135</li></ol>
+<div class="sol" hidden>\(\mathrm{PPL}=e^{2.0}\approx 7.39\). Nếu loss tính bằng bit thì mới là \(2^{2}=4\).</div></div>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">LAB 6</span></div>
+<p class="stem">Trong <code>preprocess_function</code> của LAB 6, các token PAD trong <code>labels</code> được đổi thành −100 để</p>
+<ol class="opts"><li><code>CrossEntropyLoss</code> bỏ qua chúng (ignore_index mặc định = −100)</li><li>Tăng trọng số câu ngắn</li><li>Đánh dấu token bắt đầu câu</li><li>Giúp decode nhanh hơn</li></ol>
+<div class="sol" hidden>−100 là <code>ignore_index</code> mặc định của PyTorch. Khi tính BLEU thì phải đổi ngược −100 về <code>pad_token_id</code> trước <code>batch_decode</code>.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 6</span></div>
+<p class="stem"><code>predict_with_generate=True</code> trong <code>Seq2SeqTrainingArguments</code> dùng để</p>
+<ol class="opts"><li>Tăng tốc độ huấn luyện</li><li>Khi đánh giá, gọi <code>generate()</code> để sinh câu thật, nhờ đó tính được BLEU/chrF</li><li>Bật beam search trong lúc train</li><li>Tự động lưu mô hình tốt nhất</li></ol>
+<div class="sol" hidden>Không có tuỳ chọn này thì <code>compute_metrics</code> chỉ nhận logit theo teacher forcing, không phản ánh chất lượng dịch thật.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide · LAB 6</span></div>
+<p class="stem">BART được tiền huấn luyện theo cách</p>
+<ol class="opts"><li>Chỉ MLM trên encoder như BERT</li><li>Denoising autoencoder: làm hỏng văn bản rồi học khôi phục, với encoder hai chiều và decoder tự hồi quy</li><li>Chỉ causal LM như GPT</li><li>Next Sentence Prediction</li></ol>
+<div class="sol" hidden>BART kết hợp encoder kiểu BERT và decoder kiểu GPT, nên vừa hiểu vừa sinh được; hợp cho dịch và tóm tắt. BARTpho là BART cho tiếng Việt.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Bài 7–8 · PEFT</span></div>
+<p class="stem">"Soft prompt" trong bài BK-GPT (vector [0.29, 0.33, 0.88]) là</p>
+<ol class="opts"><li>Một chuỗi token tiếng Anh viết khéo hơn</li><li>Một vector liên tục, học được, đưa vào mô hình thay cho chuỗi token prompt</li><li>System prompt của ChatGPT</li><li>Ví dụ few-shot</li></ol>
+<div class="sol" hidden>Hard prompt là token rời rạc ("Hello"). Soft prompt (prompt tuning, prefix tuning) là vector "token ảo" được tối ưu bằng gradient trong khi mô hình gốc giữ nguyên.</div></div>
+
+<h3 class="group">G. LoRA và độ đo</h3>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide PEFT/LoRA</span></div>
+<p class="stem">Một ma trận \(W_0\in\mathbb R^{4096\times4096}\), LoRA rank r = 8. Số tham số cần huấn luyện là</p>
+<ol class="opts"><li>32 768</li><li>65 536</li><li>16 777 216</li><li>8 192</li></ol>
+<div class="sol" hidden>\(r(d+k)=8\times(4096+4096)=65\,536\), chỉ khoảng 0.39% so với \(4096^2=16\,777\,216\).</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">Slide PEFT/LoRA</span></div>
+<p class="stem">Trong LoRA \(W=W_0+BA\), phát biểu đúng là</p>
+<ol class="opts"><li>Cập nhật \(W_0\), giữ A, B cố định</li><li>Chỉ học A, B; \(W_0\) đóng băng; sau khi train gộp \(W_0+BA\) nên không tăng độ trễ suy luận</li><li>Cập nhật cả \(W_0\) lẫn A, B</li><li>Chỉ học bias</li></ol>
+<div class="sol" hidden>Đó là cơ chế "sticky note": lõi đóng băng, plugin nhỏ, gộp trọng số, độ trễ bằng 0. Chỉ học bias là BitFit.</div></div>
+
+<div class="q" data-answer="0"><div class="qh"><span class="qtag">LAB 7</span></div>
+<p class="stem">LAB 7 phân rã W (400×10) thành A (400×3) · B (3×10). Số tham số đổi từ … sang …</p>
+<ol class="opts"><li>4000 sang 1230</li><li>4000 sang 1200</li><li>4000 sang 3000</li><li>4000 sang 430</li></ol>
+<div class="sol" hidden>400·3 + 3·10 = 1200 + 30 = 1230.</div></div>
+
+<div class="q" data-answer="2"><div class="qh"><span class="qtag">Buổi 2 · cơ số log</span></div>
+<p class="stem">\(-\log_2(0.25)\) bằng</p>
+<ol class="opts"><li>0.602</li><li>1.386</li><li>2</li><li>4</li></ol>
+<div class="sol" hidden>\(0.25=2^{-2}\) nên \(-\log_2 0.25=2\). Đáp án 1.386 là ln, 0.602 là log₁₀. Đọc kỹ đề xem cơ số nào: Buổi 2 dùng log₂, Buổi 3 dùng log₁₀, Buổi 5 dùng ln.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 2 · 3 · 6</span></div>
+<p class="stem">Brevity penalty (BP) trong BLEU</p>
+<ol class="opts"><li>Phạt câu dịch quá dài</li><li>Phạt câu dịch ngắn hơn câu tham chiếu</li><li>Phạt từ lặp lại</li><li>Chuẩn hoá chữ hoa và chữ thường</li></ol>
+<div class="sol" hidden>\(\mathrm{BP}=\min(1,e^{1-r/c})\). Không có BP thì câu rất ngắn (chỉ vài từ chắc chắn đúng) sẽ có precision n-gram cao một cách gian lận.</div></div>
+
+<div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 3 · LAB 4.2</span></div>
+<p class="stem">Đáp án đúng "Thủ tướng", mô hình dự đoán "chức Thủ tướng". EM và F1 (theo token) lần lượt là</p>
+<ol class="opts"><li>EM = 1, F1 = 1</li><li>EM = 0, F1 = 0.8</li><li>EM = 0, F1 = 0.5</li><li>EM = 1, F1 = 0.8</li></ol>
+<div class="sol" hidden>Không trùng hoàn toàn nên EM = 0. Có 2 token chung: P = 2/3, R = 2/2 = 1, F1 = 2·(2/3)·1/(2/3 + 1) = 0.8.</div></div>
+
+<div class="summary" id="mcqSummary" hidden></div>
