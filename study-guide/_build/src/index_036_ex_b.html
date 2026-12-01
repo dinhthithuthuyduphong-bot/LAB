@@ -115,7 +115,7 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
   <li>Logit = W·e_CLS: positive = 0.4·1.584192 + 0.35·2.074149 + 0.17·1.314828 = 1.583150; negative = 0.13·1.584192 + 0.21·2.074149 + 0.9·1.314828 = 1.824862.</li>
   <li>Softmax: e^1.583150 = 4.870272, e^1.824862 = 6.201938, nên p(positive) = 4.870272/11.072210 = <b>0.439864</b>.</li>
 </ol>
-<div class="key"><b>Đáp án:</b> e_CLS = [1.584192, 2.074149, 1.314828]; <b>loss = −ln(0.439864) = 0.821289</b> (−log₁₀ = 0.356681). Mô hình đang nghiêng về negative (0.56), nên quá trình huấn luyện sẽ điều chỉnh. Nếu chọn hàng 2 là positive thì loss = −ln(0.560136) = 0.579575.</div>
+<div class="key"><b>Đáp án:</b> e_CLS = [1.584192, 2.074149, 1.314828]; <b>loss = −ln(0.439864) = 0.821289</b> (−log₁₀ = 0.356681). Mô hình đang nghiêng về negative (0.56), nên quá trình huấn luyện sẽ điều chỉnh. Nếu chọn hàng 2 là positive thì loss = −ln(0.560136) = 0.579577.</div>
 </section>
 
 <!-- ============================ EX7 ============================ -->
@@ -124,9 +124,10 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
 <div class="tags"><span class="tag ex">Exercises/7-Prompt</span><span class="tag ex">Slide 7_Exercises_GPT_Explaination</span><span class="tag">Lý thuyết: mục 7</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Huấn luyện BK-GPT để khi nhận "Hello" thì trả lời "It's me you're looking for?". Từ điển 6 token: Hello, It's, me, you're, looking, for; WE (6×4); WQ, WK, WV như Buổi 4; ma trận đầu ra W_O (3×6). (1) Loss của từ đầu tiên sau khi nhận input. (2) Loss của từ thứ hai. (3) Tính lại câu 1 khi dùng soft prompt [0.29, 0.33, 0.88].</p>
-<h4>Cách nghĩ (theo lời giải trên lớp)</h4>
+<h4>Cách nghĩ (theo bài giải mẫu)</h4>
+<p><b>Nguồn:</b> bài này có một bài giải mẫu trong <code>Siles/7_Exercises_GPT_Explaination(Lan2).pdf</code>. Đó là bài làm của một học viên, không phải đáp án chính thức của Thầy. Các số dưới đây đã được tính lại độc lập và khớp với bài giải mẫu (trừ những chỗ ghi chú).</p>
 <ul>
-  <li>Thêm một vị trí <code>MASK</code> sau input để làm "chỗ sinh từ"; lời giải cho MASK = <b>vector 0</b>.</li>
+  <li>Thêm một vị trí <code>MASK</code> sau input để làm "chỗ sinh từ"; bài giải mẫu cho MASK = <b>vector 0</b>.</li>
   <li>Tính self-attention tại vị trí MASK (query của MASK nhìn các token trước và chính nó), được vector attention z.</li>
   <li>Logit = W_Oᵀ·z (6 số, một cho mỗi token); softmax; loss = −log₁₀ p(token đúng).</li>
 </ul>
@@ -138,13 +139,13 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
   <li>Logit = W_Oᵀ z = [1.308725, 0.646610, 0.978918, 0.809684, 0.860766, 1.124969]; tổng exp 15.964373.</li>
 </ol>
 <div class="key">p(It's) = 1.909057 / 15.964373 = 0.119582; <b>loss = −log₁₀(0.119582) = 0.922333</b>. Mô hình đoán "Hello" (0.2319), sai.</div>
-<div class="note">Lời giải trên lớp ghi công thức "−ln", nhưng con số 0.9223 là −log₁₀. Nếu dùng ln thì loss = 2.123750. Trong lời giải đó, q₃ của Hello được chép nhầm thành 1.5235; đúng phải là 1.3365. Lỗi này không ảnh hưởng kết quả, vì q của Hello không được dùng.</div>
+<div class="note">Bài giải mẫu ghi công thức "−ln", nhưng con số 0.9223 là −log₁₀. Nếu dùng ln thì loss = 2.123750. Trong bài giải mẫu, q₃ của Hello được chép nhầm thành 1.5235; đúng phải là 1.3365. Lỗi này không ảnh hưởng kết quả, vì q của Hello không được dùng.</div>
 <h4>Câu 2 · Input "Hello It's", đáp án "me"</h4>
 <p>Ba token: Hello, It's, MASK. v(It's) = [0.7780, 0.9722, 0.5516]. q_MASK = 0 nên α = [1/3, 1/3, 1/3]; z = (v_Hello + v_It's)/3 = [0.600900, 0.805133, 0.595300].<br>
 Logit = [1.372419, 0.700533, 1.028688, 0.862532, 0.960868, 1.170955]; p(me) = 0.164889.</p>
-<div class="key"><b>loss = −log₁₀(0.164889) = 0.782808</b> (khớp đáp số 0.7828 trên lớp).</div>
+<div class="key"><b>loss = −log₁₀(0.164889) = 0.782808</b> (khớp đáp số 0.7828 của bài giải mẫu).</div>
 <h4>Câu 3 · Soft prompt</h4>
-<p>Soft prompt thay cho cả chuỗi prompt; lời giải dùng thẳng [0.29, 0.33, 0.88] làm vector đưa vào W_O: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; p(It's) = 0.124315.</p>
+<p>Soft prompt thay cho cả chuỗi prompt; bài giải mẫu dùng thẳng [0.29, 0.33, 0.88] làm vector đưa vào W_O: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; p(It's) = 0.124315.</p>
 <div class="key"><b>loss = −log₁₀(0.124315) = 0.905476</b>, thấp hơn 0.922 của hard prompt. Soft prompt được tối ưu bằng gradient nên có thể tốt hơn chuỗi từ do người viết.</div>
 </section>
 
@@ -154,7 +155,7 @@ Logit = [1.372419, 0.700533, 1.028688, 0.862532, 0.960868, 1.170955]; p(me) = 0.
 <div class="tags"><span class="tag ex">Exercises/8-CausalMask</span><span class="tag">Lý thuyết: mục 5, 7</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Cùng dữ liệu bài 7. Vòng đầu, input là "Hello – MASK MASK MASK MASK MASK" (5 MASK cho 5 từ đáp án). (1) Tính attention của <b>token cuối</b>, dùng nó sinh từ đầu tiên và tính loss. (2) Loss của từ thứ hai và thứ ba, vẫn dùng token cuối, có causal mask. (3) Câu 1 với soft prompt. (4) Làm lại câu 1 và câu 3 khi cặp input–output là &lt;Hello. It's&gt; – &lt;me you're looking for&gt;.</p>
-<div class="note"><b>Bài này chưa có lời giải trên lớp.</b> Các số dưới đây tính bằng chương trình, với giả thiết: MASK = vector 0 (như lời giải bài 7); mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó (độ dài luôn là 6); loss dùng −log₁₀ (kèm giá trị ln).</div>
+<div class="note"><b>Bài này chưa có lời giải trên lớp.</b> Các số dưới đây tính bằng chương trình, với giả thiết: MASK = vector 0 (như bài giải mẫu của bài 7); mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó (độ dài luôn là 6); loss dùng −log₁₀ (kèm giá trị ln).</div>
 <h4>Cách nghĩ</h4>
 <p>Causal mask cho token cuối (vị trí 6) nhìn mọi vị trí j ≤ 6, tức <b>cả 6 vị trí</b>. Vì token cuối là MASK (q = 0), mọi điểm đều bằng 0, nên trọng số chia đều 1/6 cho cả 6 vị trí. Vị trí MASK có v = 0, nên chỉ các token thật đóng góp: <b>z = (tổng v của các token thật)/6</b>. Causal mask "làm việc" thật sự ở chỗ: <b>các token phía trước chỉ nhìn được bên trái</b>. Ở đây ta chỉ cần hàng của token cuối, nên mask không loại bỏ cột nào.</p>
 <div class="table-wrap"><table>

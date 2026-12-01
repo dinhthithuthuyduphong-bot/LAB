@@ -61,7 +61,7 @@
 <h4>7.2 Từ mô hình đoán chữ đến trợ lý trả lời câu hỏi</h4>
 <ul>
   <li><b>Pre-training</b> học từ hàng trăm tỉ từ, nên mô hình biết viết tiếp văn bản.</li>
-  <li><b>Fine-tuning</b> học từ vài nghìn đến vài chục nghìn mẫu để đổi hành vi (slide: chuyển sang câu cảm xúc "What a wonderful chocolate cake").</li>
+  <li><b>Fine-tuning</b> học từ "1000s to 10,000s of words" (vài nghìn đến vài chục nghìn từ, theo slide) để đổi hành vi; ví dụ trên slide là "What a wonderful chocolate cake".</li>
   <li><b>Instruction tuning</b> fine-tune trên cặp (lời nhắc → câu trả lời mong muốn). Bài BK-GPT: khi nhận "Hello" phải trả lời "It's me you're looking for?".</li>
 </ul>
 
@@ -69,8 +69,8 @@
 <p><b>Hard prompt</b> là chuỗi token thật ("Hello"), mỗi token tra một hàng embedding cố định. <b>Soft prompt</b> (prompt tuning) là <b>một vector số thực</b>, không ứng với từ nào, được học bằng gradient và đưa thẳng vào mô hình thay cho các token prompt. Mô hình gốc giữ nguyên, chỉ học vector này, nên đây là một dạng PEFT (mục 9). Bài 7–8 câu 3 cho soft prompt [0.29, 0.33, 0.88].</p>
 
 <h4>7.4 Mô hình hoá bước sinh trong bài tính tay</h4>
-<p>Trong bài BK-GPT, ta cần "một vị trí chờ sinh" sau prompt. Lời giải trên lớp thêm một token <code>MASK</code> vào cuối, cho [MASK] = <b>vector 0</b>, tính attention tại vị trí đó (query của nó nhìn mọi token trước nó), rồi nhân ma trận đầu ra \(W_O\) để ra phân bố từ tiếp theo. Bài 8 có 5 vị trí MASK và yêu cầu áp causal mask, lấy token cuối. Cách giải chi tiết ở <a href="#ex7">Phần B, bài 7–8</a>.</p>
-<div class="note">Hai quy ước [MASK] trong tài liệu khác nhau: Buổi 5 (lời Thầy) dùng <b>toàn 1</b>, còn lời giải bài GPT dùng <b>vector 0</b>. Khi làm bài, ghi rõ mình dùng quy ước nào và cơ số log nào.</div>
+<p>Trong bài BK-GPT, ta cần "một vị trí chờ sinh" sau prompt. Bài giải mẫu (file <code>7_Exercises_GPT_Explaination(Lan2).pdf</code> trong <code>Siles/</code>, bài làm của một học viên, không phải đáp án chính thức) thêm một token <code>MASK</code> vào cuối, cho [MASK] = <b>vector 0</b>, tính attention tại vị trí đó (query của nó nhìn mọi token trước nó), rồi nhân ma trận đầu ra \(W_O\) để ra phân bố từ tiếp theo. Bài 8 có 5 vị trí MASK và yêu cầu áp causal mask, lấy token cuối. Cách giải chi tiết ở <a href="#ex7">Phần B, bài 7–8</a>.</p>
+<div class="note">Hai quy ước [MASK] trong tài liệu khác nhau: Buổi 5 (lời Thầy) dùng <b>toàn 1</b>, còn bài giải mẫu bài GPT dùng <b>vector 0</b>. Khi làm bài, ghi rõ mình dùng quy ước nào và cơ số log nào.</div>
 </section>
 
 <!-- ============================ T8 ============================ -->
@@ -81,7 +81,7 @@
 <p>BERT hiểu tốt nhưng <b>không sinh được</b> văn bản. GPT sinh tốt nhưng chỉ nhìn một chiều. <b>BART</b> ghép cả hai: <b>encoder hai chiều</b> (như BERT) đọc câu nguồn, <b>decoder tự hồi quy</b> (như GPT) viết câu đích, nối với nhau bằng cross-attention.</p>
 <h4>8.2 Tiền huấn luyện kiểu "khử nhiễu"</h4>
 <p>Làm hỏng văn bản rồi bắt mô hình khôi phục bản gốc (denoising autoencoder). Một số cách làm hỏng: che token ("A [MASK] C"), xoá token ("A C"), che cả một đoạn bằng một [MASK] (text infilling), đảo thứ tự câu. Vì phải sinh lại đầy đủ, BART học được cả hiểu lẫn viết.</p>
-<p><b>BARTpho</b> là BART tiền huấn luyện cho tiếng Việt. Theo slide, nó đặc biệt có lợi khi dịch sang các ngôn ngữ gần tiếng Việt (Ba Na, Tày…). LAB 6 fine-tune checkpoint <code>FiveC/BartTay</code> để dịch Tày → Việt.</p>
+<p><b>BARTpho</b> là BART tiền huấn luyện cho tiếng Việt. Slide ghi nó "more powerful if the target language has similar language to Vietnamese (Chinese, Bahnaric, etc.)", tức tiếng Trung, tiếng Ba Na. LAB 6 fine-tune checkpoint <code>FiveC/BartTay</code> để dịch Tày → Việt (nhánh tên LAB6-BARTpho; code không ghi rõ kiến trúc của checkpoint này, chỉ nạp bằng <code>AutoModelForSeq2SeqLM</code>).</p>
 <h4>8.3 Fine-tune seq2seq trong HuggingFace: ba chi tiết hay bị hỏi</h4>
 <ol>
   <li><code>tokenizer(nguồn, text_target=đích)</code> tạo <code>labels</code> cho decoder.</li>
@@ -94,7 +94,7 @@
 <tr><th>Optimizer</th><th>Ý tưởng</th><th>Ghi chú</th></tr>
 <tr><td>AdamW</td><td>Nhớ trung bình gradient (\(m\), giống quán tính) và trung bình bình phương gradient (\(v\), để chia bước theo từng tham số); weight decay tách riêng: \(\theta\leftarrow\theta-\eta\big(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta\big)\)</td><td>Mặc định của Trainer, ổn định</td></tr>
 <tr><td>Adafactor</td><td>Giống Adam nhưng không lưu cả ma trận \(v\), chỉ lưu tổng theo hàng và theo cột</td><td>Tiết kiệm bộ nhớ; hay dùng cho T5/BART</td></tr>
-<tr><td>RMSprop</td><td>Chỉ chia bước theo \(\sqrt v\): \(\theta\leftarrow\theta-\eta\,g/(\sqrt v+\epsilon)\), không có quán tính \(m\)</td><td>Thường kém ổn định hơn với Transformer</td></tr>
+<tr><td>RMSprop</td><td>Chỉ chia bước theo \(\sqrt v\): \(\theta\leftarrow\theta-\eta\,g/(\sqrt v+\epsilon)\), không có quán tính \(m\)</td><td>LAB 6 so sánh bằng thực nghiệm (BLEU, chrF, độ dao động loss); tài liệu không đưa kết luận sẵn</td></tr>
 </table></div>
 </section>
 

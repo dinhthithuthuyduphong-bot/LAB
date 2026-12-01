@@ -1,6 +1,6 @@
 
 <h2 class="part" id="partC">Phần C · Giảng giải 7 LAB</h2>
-<p class="part-intro">Mỗi LAB gồm: tóm tắt, luồng chạy, các đoạn code chính (trích từ notebook trong nhánh tương ứng) với giải thích từng dòng, lý thuyết áp dụng, và câu hỏi đọc hiểu kèm đáp án (bấm để mở). Thầy nói đề cuối kỳ là phần đọc hiểu code nên hãy để ý <b>kích thước tensor</b> và <b>ý nghĩa từng dòng</b>.</p>
+<p class="part-intro">Mỗi LAB gồm: tóm tắt, luồng chạy, các đoạn code chính với giải thích từng dòng. Code được trích từ notebook của nhánh tương ứng nhưng <b>đã rút gọn</b> (bỏ dòng in và kiểm tra lỗi, gộp vài dòng, đôi chỗ đổi tên biến cho ngắn, thêm chú thích kích thước). Muốn xem nguyên văn thì mở notebook trong nhánh đó, lý thuyết áp dụng, và câu hỏi đọc hiểu kèm đáp án (bấm để mở). Thầy nói đề cuối kỳ là phần đọc hiểu code nên hãy để ý <b>kích thước tensor</b> và <b>ý nghĩa từng dòng</b>.</p>
 
 <!-- ============================ LAB 1 ============================ -->
 <section class="topic" id="lab1">
@@ -208,7 +208,7 @@ loss.backward(); optim.step()</code></pre>
         output = F.log_softmax(self.out(x_w_context), dim=-1)
         <span class="k">return</span> output, hidden, attn_weights</code></pre>
 <div class="explain"><ul>
-<li>Query = <b>đầu ra GRU của decoder</b>; key = value = <b>mọi trạng thái encoder</b> (đúng như slide 28).</li>
+<li>Query = <b>đầu ra GRU của decoder</b>; key = value = <b>mọi trạng thái encoder</b> (cách tính giống Buổi 3).</li>
 <li>Ghép [trạng thái decoder; context] rồi nén về H bằng Linear. Buổi 3 làm y hệt nhưng bằng tay (vector 6 chiều).</li>
 <li>Trả <code>log_softmax</code> nên đi cùng <code>NLLLoss</code>, tương đương cross-entropy.</li>
 <li>Bản <b>không attention</b> (<code>DecoderRNN</code>) bỏ <code>attn</code> và <code>attn_combine</code>: <code>out(gru_output)</code>, nên thông tin nguồn chỉ đi qua <code>hidden</code> khởi tạo = trạng thái cuối encoder (nút thắt).</li>
@@ -265,14 +265,14 @@ loss.backward(); optim.step()</code></pre>
 <h3>LAB 3 · Transformer</h3>
 <div class="tags"><span class="tag lab">Nhánh Lab3-Transformer</span><span class="tag">Lý thuyết: mục 4, 5, 6, 8, 10</span></div>
 <div class="summary-grid">
-  <div><b>3a · Transformer4NMT</b><code>nn.Transformer</code> tự train từ đầu dịch Anh → Đức, tokenizer MarianMT</div>
+  <div><b>3a · Transformer4NMT</b><code>nn.Transformer</code> tự train từ đầu cho dịch máy (nhiều khả năng Anh → Đức), dùng tokenizer MarianMT</div>
   <div><b>3b · Transformer4QA</b>Encoder Transformer tự xây cho QA trích đoạn tiếng Việt (UIT-ViQuAD 2.0)</div>
   <div><b>3c · Exercise Eng–Vi</b>Fine-tune <code>Helsinki-NLP/opus-mt-en-vi</code> (MarianMT) trên <code>ncduy/mt-en-vi</code></div>
 </div>
 
 <h4>3a · Transformer cho dịch máy</h4>
 <ol class="flow">
-  <li>Đọc <code>dataset.txt</code> (mỗi dòng <code>src \t tgt</code>), tokenizer <code>opus-mt-en-de</code>, pad/truncate 64 token, chia 70/20/10.</li>
+  <li>Đọc <code>dataset.txt</code> (mỗi dòng <code>src \t tgt</code>; file tải từ Google Drive nên không có trong repo, nhưng tokenizer là <code>opus-mt-en-de</code> và file <code>data/german-english.txt</code> của nhánh có dạng <code>hi \t hallo</code>, nên nhiều khả năng là Anh → Đức), pad/truncate 64 token, chia 70/20/10.</li>
   <li>Mô hình: embedding nguồn + embedding đích + positional encoding sin/cos → <code>nn.Transformer</code> (3 encoder + 3 decoder, d_model 256, 8 head, FFN 512) → Linear ra từ vựng.</li>
   <li>Train 10 epoch, Adam lr 3e-4, <code>CrossEntropyLoss(ignore_index=pad)</code>; đánh giá loss, BLEU, ROUGE-L trên val, cuối cùng trên test.</li>
 </ol>
@@ -375,7 +375,7 @@ loss = CE(start_logits, start_pos) + CE(end_logits, end_pos)</code></pre>
 <div class="summary-grid">
   <div><b>4.1 · Kiểm tra chính tả</b>PhoBERT MLM: che từng từ, xác suất từ gốc thấp hơn ngưỡng thì báo lỗi; gợi ý sửa bằng difflib</div>
   <div><b>4.2 · Hỏi đáp</b>Fine-tune PhoBERT (<code>AutoModelForQuestionAnswering</code>) trên ViWikiQA</div>
-  <div><b>Kết quả 4.2 trong notebook</b>300 câu test: EM 68,67; F1 76,22</div>
+  <div><b>Kết quả 4.2 trong notebook</b>300 câu test: EM 68,67; F1 76,22. Lần chạy được lưu là chạy thử trên CPU (phobert-base, 2 000 mẫu train, 1 epoch, theo cấu hình in trong notebook), chưa phải train đầy đủ</div>
 </div>
 <h4>4.1 · Ý tưởng: dùng MLM để phát hiện lỗi chính tả</h4>
 <ol class="flow">

@@ -165,7 +165,7 @@
 <!-- ============ TL7 ============ -->
 <div class="essay" id="tl7">
 <h3>Bài 7 · BK-GPT với causal mask <span class="qtag">Bài tập 8 (GPT-v2), câu 1 và 3</span></h3>
-<div class="given">Từ điển: Hello, It's, me, you're, looking, for. WE (6×4): Hello = [0.95, 0.93, 0.87, 0.26], … (như đề). WQ, WK, WV như Buổi 4. Ma trận đầu ra W_O (3×6). Vòng đầu, đầu vào là "Hello MASK MASK MASK MASK MASK"; dùng token cuối để sinh từ đầu tiên, có áp causal mask. [MASK] = vector 0 (quy ước của lời giải bài GPT trên lớp). Loss = −log₁₀.</div>
+<div class="given">Từ điển: Hello, It's, me, you're, looking, for. WE (6×4): Hello = [0.95, 0.93, 0.87, 0.26], … (như đề). WQ, WK, WV như Buổi 4. Ma trận đầu ra W_O (3×6). Vòng đầu, đầu vào là "Hello MASK MASK MASK MASK MASK"; dùng token cuối để sinh từ đầu tiên, có áp causal mask. [MASK] = vector 0 (quy ước của bài giải mẫu bài GPT trong Siles/, do một học viên làm). Loss = −log₁₀.</div>
 <p><b>Yêu cầu:</b> (1) Tính loss của từ đầu tiên ("It's"). (3) Tính lại khi thay hard prompt bằng soft prompt [0.29, 0.33, 0.88].</p>
 <textarea placeholder="Bài làm của bạn…"></textarea>
 <div class="checks"><label>Câu 1: loss (−log₁₀) <input type="text" data-expect="0.823919"></label><label>Câu 3: loss (−log₁₀) <input type="text" data-expect="0.905476"></label></div>
@@ -188,9 +188,9 @@
 <p class="final">Loss = −log₁₀(0.149997) = 0.823919 (−ln = 1.897143).</p>
 <p>So với bài 7 (chỉ "Hello MASK", z = v_Hello/2, loss 0.9223): ở đây z nhỏ hơn 3 lần nên logit gần nhau hơn, phân bố phẳng hơn. Mô hình vẫn đoán "Hello", chưa đúng.</p>
 <h4>Câu 3 · Soft prompt</h4>
-<p>Theo lời giải trên lớp, vector soft prompt được dùng trực tiếp làm vector đưa vào lớp đầu ra: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; tổng EXP = 14.727770; p(It's) = 1.830886 / 14.727770 = 0.124315.</p>
-<p class="final">Loss = −log₁₀(0.124315) = 0.905476 (khớp đáp số 0.9055 của lời giải trên lớp).</p>
-<div class="note">Hai điểm cần ghi rõ trong bài làm: (1) quy ước [MASK] (vector 0 theo lời giải GPT, hay toàn 1 theo Buổi 5); (2) cơ số log. Lời giải trên lớp ghi "−ln" nhưng số 0.9223 là −log₁₀.</div>
+<p>Theo bài giải mẫu, vector soft prompt được dùng trực tiếp làm vector đưa vào lớp đầu ra: logit = W_Oᵀ[0.29, 0.33, 0.88] = [1.1757, 0.6048, 1.0323, 0.7732, 0.5341, 1.0907]; tổng EXP = 14.727770; p(It's) = 1.830886 / 14.727770 = 0.124315.</p>
+<p class="final">Loss = −log₁₀(0.124315) = 0.905476 (khớp đáp số 0.9055 của bài giải mẫu).</p>
+<div class="note">Hai điểm cần ghi rõ trong bài làm: (1) quy ước [MASK] (vector 0 theo lời giải GPT, hay toàn 1 theo Buổi 5); (2) cơ số log. Bài giải mẫu ghi "−ln" nhưng số 0.9223 là −log₁₀.</div>
 </div></div>
 
 <!-- ============ TL8 ============ -->

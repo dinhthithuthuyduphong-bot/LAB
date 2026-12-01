@@ -31,7 +31,7 @@
 <div class="explain"><ul>
 <li>Mỗi mẫu là <b>một cặp</b> lục bát, để mô hình học cấu trúc 6–8 và cách gieo vần (chữ 6 câu lục vần với chữ 6 câu bát).</li>
 <li>Token <code>&lt;KIEU&gt;</code>, <code>&lt;LB&gt;</code>, <code>&lt;/LB&gt;</code> đánh dấu phong cách và ranh giới. Lúc sinh, chỉ cần mồi <code>&lt;KIEU&gt;&lt;LB&gt;</code> và dừng ở <code>&lt;/LB&gt;</code>.</li>
-<li>Notebook lý thuyết minh hoạ: đưa văn bản thô vào GPT-2 chưa fine-tune thì đầu ra vô nghĩa ("garbage in, garbage out"). Cũng có thể dùng thẻ <code>&lt;poem&gt;&lt;luc&gt;&lt;bat&gt;</code>.</li>
+<li>Notebook lý thuyết nhấn mạnh "garbage in, garbage out": nếu đem dữ liệu Truyện Kiều thô chưa xử lý đi fine-tune thì đầu ra rất tệ; vì vậy cần chuẩn hoá, ghép cặp và đánh dấu cấu trúc. Notebook đó gợi ý thẻ <code>&lt;poem&gt;&lt;luc&gt;&lt;bat&gt;</code>; bài TODO dùng <code>&lt;KIEU&gt;&lt;LB&gt;</code>.</li>
 </ul></div>
 </div>
 <div class="walk">
@@ -81,7 +81,7 @@ ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</spa
 <h3>LAB 6 · BARTpho: dịch tiếng Tày sang tiếng Việt</h3>
 <div class="tags"><span class="tag lab">Nhánh LAB6-BARTpho</span><span class="tag">Lý thuyết: mục 8, 10</span></div>
 <div class="summary-grid">
-  <div><b>Mô hình</b><code>FiveC/BartTay</code> (seq2seq họ BART), <code>AutoModelForSeq2SeqLM</code></div>
+  <div><b>Mô hình</b>Checkpoint <code>FiveC/BartTay</code>, nạp bằng <code>AutoModelForSeq2SeqLM</code> (tên checkpoint và nhánh gợi ý họ BART/BARTpho; notebook không ghi rõ)</div>
   <div><b>Dữ liệu</b><code>train.xlsx</code>, <code>test.xlsx</code>: cột <code>tay</code> và <code>viet</code> (ví dụ "Noọng Lan đó" → "Em Lan đấy")</div>
   <div><b>Train</b>Seq2SeqTrainer, lr 2e-5, batch 16, 5 epoch, wd 0,01, early stopping (patience 3)</div>
   <div><b>Đánh giá</b>sacreBLEU và chrF; so sánh AdamW, Adafactor, RMSprop</div>

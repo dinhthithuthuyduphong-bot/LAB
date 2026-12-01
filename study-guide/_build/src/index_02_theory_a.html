@@ -171,7 +171,7 @@ Bước 3: \(c=0.731\cdot[1,0]+0.269\cdot[0,1]=[0.731,\ 0.269]\). Ghép \([s;c]=
 <tr><td>Additive (Bahdanau)</td><td>\(w^\top\tanh(W_q s_t + W_k h_i + b)\): một mạng nhỏ chấm điểm</td><td>LAB 2, lớp <code>AdditiveAttention</code></td></tr>
 <tr><td>Scaled dot-product</td><td>\(q^\top k/\sqrt{d_k}\)</td><td>Transformer (Buổi 4, LAB 3)</td></tr>
 </table></div>
-<p>Theo ngôn ngữ của Transformer: trong Seq2seq, <b>query</b> là trạng thái decoder, còn <b>key = value</b> là các trạng thái encoder (slide 28). Ma trận các α vẽ thành <b>heatmap</b> (LAB 2) cho thấy từ đích nào "căn chỉnh" với từ nguồn nào.</p>
+<p>Theo ngôn ngữ của Transformer: trong cách làm của Buổi 3 và LAB 2, <b>query</b> là trạng thái decoder, còn <b>key = value</b> là các trạng thái encoder. (Slide 28 của Transformer-RADL ghi "Keys and Values are the same", nhưng câu "Queries are provided from encoder" trên slide không khớp với cách hai bài này tính; khi làm bài hãy theo cách tính của Buổi 3.) Ma trận các α vẽ thành <b>heatmap</b> (LAB 2) cho thấy từ đích nào "căn chỉnh" với từ nguồn nào.</p>
 <p>Cách tính đầy đủ bài Buổi 3 (hello → bonjour) có ở <a href="#ex3">Phần B, Buổi 3</a>.</p>
 </section>
 
