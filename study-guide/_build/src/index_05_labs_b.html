@@ -2,7 +2,7 @@
 <!-- ============================ LAB 5 ============================ -->
 <section class="topic" id="lab5">
 <h3>LAB 5 · GPT-2 sinh thơ lục bát theo Truyện Kiều</h3>
-<div class="tags"><span class="tag lab">Nhánh LAB5-GPT</span><span class="tag">Lý thuyết: mục 1, 7, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh LAB5-GPT</span><span class="tag">Bài giảng 1, 7, 10</span></div>
 <div class="summary-grid">
   <div><b>Mô hình</b><code>NlpHUST/gpt2-vietnamese</code> (decoder-only, causal LM)</div>
   <div><b>Dữ liệu</b><code>truyenkieu.txt</code>: 3 257 dòng, ghép được 1 626 cặp lục bát (6–8)</div>
@@ -65,7 +65,7 @@ print(math.exp(metrics["eval_loss"]))   <span class="c"># perplexity</span></cod
 l1, l2 = extract_couplet(tokenizer.decode(out[0]))
 ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</span></code></pre>
 <div class="explain"><ul>
-<li><code>do_sample=True</code> + temperature + top-p: sinh đa dạng nhưng vẫn bám phân bố đã học (xem bộ tính ở mục 1).</li>
+<li><code>do_sample=True</code> + temperature + top-p: sinh đa dạng nhưng vẫn bám phân bố đã học (xem bộ tính ở Bài 1).</li>
 <li><code>eos_token_id</code> = id của <code>&lt;/LB&gt;</code>: dừng ngay khi đóng cặp thơ.</li>
 <li>Đánh giá cấu trúc bằng tỉ lệ cặp sinh ra đúng 6–8 trên 10 prompt. Trong notebook, cặp 1 ra 6–9 (✘), cặp 2 ra 6–8 (✔).</li>
 </ul></div>
@@ -79,7 +79,7 @@ ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</spa
 <!-- ============================ LAB 6 ============================ -->
 <section class="topic" id="lab6">
 <h3>LAB 6 · BARTpho: dịch tiếng Tày sang tiếng Việt</h3>
-<div class="tags"><span class="tag lab">Nhánh LAB6-BARTpho</span><span class="tag">Lý thuyết: mục 8, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh LAB6-BARTpho</span><span class="tag">Bài giảng 8, 10</span></div>
 <div class="summary-grid">
   <div><b>Mô hình</b>Checkpoint <code>FiveC/BartTay</code>, nạp bằng <code>AutoModelForSeq2SeqLM</code> (tên checkpoint và nhánh gợi ý họ BART/BARTpho; notebook không ghi rõ)</div>
   <div><b>Dữ liệu</b><code>train.xlsx</code>, <code>test.xlsx</code>: cột <code>tay</code> và <code>viet</code> (ví dụ "Noọng Lan đó" → "Em Lan đấy")</div>
@@ -154,7 +154,7 @@ sched = get_linear_schedule_with_warmup(opt, 0, total_steps)
 <!-- ============================ LAB 7 ============================ -->
 <section class="topic" id="lab7">
 <h3>LAB 7 · Matrix Factorization và ý tưởng LoRA</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab7-MF</span><span class="tag">Lý thuyết: mục 9, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh Lab7-MF</span><span class="tag">Bài giảng 9, 10</span></div>
 <div class="summary-grid">
   <div><b>Đề</b>Mạng 1 lớp nhận dạng chữ số: ảnh 20×20 = 400 chiều, đầu ra 10 lớp (softmax), nên W có 400×10 = 4000 tham số</div>
   <div><b>Ý tưởng</b>Thay W bằng A (400×3) · B (3×10): còn 1 230 tham số</div>

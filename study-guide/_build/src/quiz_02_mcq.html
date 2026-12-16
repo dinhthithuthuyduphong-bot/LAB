@@ -21,7 +21,7 @@
 <div class="q" data-answer="1"><div class="qh"><span class="qtag">Decoding</span></div>
 <p class="stem">So với temperature T = 1, khi đặt T = 0.5 thì phân bố \(\operatorname{softmax}(z/T)\)</p>
 <ol class="opts"><li>Phẳng hơn, token hiếm được chọn nhiều hơn</li><li>Nhọn hơn, token có logit cao càng được ưu tiên</li><li>Giữ nguyên mọi xác suất</li><li>Đảo ngược thứ hạng các token</li></ol>
-<div class="sol" hidden>Chia logit cho T &lt; 1 làm khoảng cách giữa các logit lớn ra, nên phân bố nhọn hơn và gần greedy hơn. T &gt; 1 thì ngược lại. Thứ hạng các token không đổi. Thử với bộ tính ở mục 1 của trang lý thuyết.</div></div>
+<div class="sol" hidden>Chia logit cho T &lt; 1 làm khoảng cách giữa các logit lớn ra, nên phân bố nhọn hơn và gần greedy hơn. T &gt; 1 thì ngược lại. Thứ hạng các token không đổi. Thử với bộ tính ở Bài 1 của trang lý thuyết.</div></div>
 
 <div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 5</span></div>
 <p class="stem"><code>top_p=0.95</code> trong <code>model.generate</code> nghĩa là</p>

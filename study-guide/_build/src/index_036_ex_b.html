@@ -2,7 +2,7 @@
 <!-- ============================ EX4 ============================ -->
 <section class="topic" id="ex4">
 <h3>Buổi 4 · Self-attention: embedding ngữ cảnh của chữ "Tôi"</h3>
-<div class="tags"><span class="tag ex">Exercises/4-SelfAttention</span><span class="tag">Lý thuyết: mục 4</span></div>
+<div class="tags"><span class="tag ex">Exercises/4-SelfAttention</span><span class="tag">Bài giảng 4</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Ba câu: (1) "Tôi thích bạn", (2) "Tôi ghét bạn", (3) "Tôi vừa thích vừa ghét". Từ điển: Tôi, thích, ghét, bạn, vừa (one-hot 5 chiều). Cho WE (5×4, mỗi hàng là embedding một từ), WQ, WK, WV (4×3). Hỏi: <b>vector embedding của chữ "Tôi" trong 3 câu</b>, tức đầu ra self-attention \(z_{\text{Tôi}}\) ở từng câu.</p>
 <h4>Cách nghĩ</h4>
@@ -48,7 +48,7 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
 <!-- ============================ EX5 ============================ -->
 <section class="topic" id="ex5">
 <h3>Buổi 5 · Masked Language Model: tính loss khi che một từ</h3>
-<div class="tags"><span class="tag ex">Exercises/5-MLM</span><span class="tag">Lý thuyết: mục 6</span></div>
+<div class="tags"><span class="tag ex">Exercises/5-MLM</span><span class="tag">Bài giảng 6</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Ba câu: (1) "I like you", (2) "I hate you", (3) "I like and hate you". WE, WQ, WK, WV giống Buổi 4; thêm Output matrix Wy (5×3). Hỏi: <b>khi xử lý câu (1) và che chữ "like", loss bằng bao nhiêu?</b></p>
 <h4>Cách nghĩ</h4>
@@ -92,7 +92,7 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
 <!-- ============================ EX6 ============================ -->
 <section class="topic" id="ex6">
 <h3>Bài 6 · BERT phân loại cảm xúc bằng vector [CLS]</h3>
-<div class="tags"><span class="tag ex">Exercises/6-BERT-Sentiment</span><span class="tag">Lý thuyết: mục 6.4</span></div>
+<div class="tags"><span class="tag ex">Exercises/6-BERT-Sentiment</span><span class="tag">Bài giảng 6</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Câu "Tôi thích bạn" (WE, WQ, WK, WV như Buổi 4). Đệm thêm một vector CLS = [1, 1, 1, 1] vào câu. (1) Tính vector embedding \(e_{CLS}\) của CLS. (2) Đưa \(e_{CLS}\) qua ma trận đầu ra 2×3 [[0.4, 0.35, 0.17], [0.13, 0.21, 0.9]] để ra cảm xúc. Câu có nhãn positive; tính loss.</p>
 <h4>Cách nghĩ</h4>
@@ -121,7 +121,7 @@ z = <b>[0.838882, 1.163355, 0.584211]</b>.</p>
 <!-- ============================ EX7 ============================ -->
 <section class="topic" id="ex7">
 <h3>Bài 7 · BK-GPT: instruction tuning, hard prompt và soft prompt</h3>
-<div class="tags"><span class="tag ex">Exercises/7-Prompt</span><span class="tag ex">Slide 7_Exercises_GPT_Explaination</span><span class="tag">Lý thuyết: mục 7</span></div>
+<div class="tags"><span class="tag ex">Exercises/7-Prompt</span><span class="tag ex">Slide 7_Exercises_GPT_Explaination</span><span class="tag">Bài giảng 7</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Huấn luyện BK-GPT để khi nhận "Hello" thì trả lời "It's me you're looking for?". Từ điển 6 token: Hello, It's, me, you're, looking, for; WE (6×4); WQ, WK, WV như Buổi 4; ma trận đầu ra W_O (3×6). (1) Loss của từ đầu tiên sau khi nhận input. (2) Loss của từ thứ hai. (3) Tính lại câu 1 khi dùng soft prompt [0.29, 0.33, 0.88].</p>
 <h4>Cách nghĩ (theo bài giải mẫu)</h4>
@@ -152,7 +152,7 @@ Logit = [1.372419, 0.700533, 1.028688, 0.862532, 0.960868, 1.170955]; p(me) = 0.
 <!-- ============================ EX8 ============================ -->
 <section class="topic" id="ex8">
 <h3>Bài 8 · BK-GPT v2: causal mask và "last token"</h3>
-<div class="tags"><span class="tag ex">Exercises/8-CausalMask</span><span class="tag">Lý thuyết: mục 5, 7</span></div>
+<div class="tags"><span class="tag ex">Exercises/8-CausalMask</span><span class="tag">Bài giảng 5, 7</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Cùng dữ liệu bài 7. Vòng đầu, input là "Hello – MASK MASK MASK MASK MASK" (5 MASK cho 5 từ đáp án). (1) Tính attention của <b>token cuối</b>, dùng nó sinh từ đầu tiên và tính loss. (2) Loss của từ thứ hai và thứ ba, vẫn dùng token cuối, có causal mask. (3) Câu 1 với soft prompt. (4) Làm lại câu 1 và câu 3 khi cặp input–output là &lt;Hello. It's&gt; – &lt;me you're looking for&gt;.</p>
 <div class="note"><b>Bài này chưa có lời giải trên lớp.</b> Các số dưới đây tính bằng chương trình, với giả thiết: MASK = vector 0 (như bài giải mẫu của bài 7); mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó (độ dài luôn là 6); loss dùng −log₁₀ (kèm giá trị ln).</div>

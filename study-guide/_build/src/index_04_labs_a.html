@@ -5,7 +5,7 @@
 <!-- ============================ LAB 1 ============================ -->
 <section class="topic" id="lab1">
 <h3>LAB 1 · Mô hình ngôn ngữ với RNN</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab1-Language-Models-with-RNN</span><span class="tag">Lý thuyết: mục 1, 2, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh Lab1-Language-Models-with-RNN</span><span class="tag">Bài giảng 1, 2, 10</span></div>
 <div class="summary-grid">
   <div><b>Lab 1.1</b>RNN mức ký tự viết bằng numpy, sinh tên khủng long (<code>dinos.txt</code>); phần thêm: LSTM Keras sinh thơ Shakespeare</div>
   <div><b>Lab 1.2</b>LSTM 2 tầng bằng PyTorch, học họ người Đức (<code>last_name.txt</code>) mức ký tự</div>
@@ -96,7 +96,7 @@ loss = smooth(loss, curr_loss)   <span class="c"># 0.999*loss + 0.001*cur</span>
 <li>Loss được làm mượt chỉ để in ra cho dễ theo dõi; loss khởi tạo = \(-\ln(1/27)\times 7\).</li>
 </ul></div>
 </div>
-<p><b>Phần Shakespeare (không chấm điểm):</b> mô hình Keras LSTM đã train sẵn khoảng 1000 epoch. <code>build_data</code> trượt cửa sổ <code>Tx=40</code> ký tự với <code>stride=3</code>: X là 40 ký tự, Y là ký tự thứ 41 (many-to-one). Hàm <code>sample(preds, temperature)</code> tính <code>log(p)/T</code> rồi chuẩn hoá lại, đúng công thức temperature ở mục 1.</p>
+<p><b>Phần Shakespeare (không chấm điểm):</b> mô hình Keras LSTM đã train sẵn khoảng 1000 epoch. <code>build_data</code> trượt cửa sổ <code>Tx=40</code> ký tự với <code>stride=3</code>: X là 40 ký tự, Y là ký tự thứ 41 (many-to-one). Hàm <code>sample(preds, temperature)</code> tính <code>log(p)/T</code> rồi chuẩn hoá lại, đúng công thức temperature ở Bài 1.</p>
 
 <h4>Lab 1.2, LSTM PyTorch cho họ người Đức</h4>
 <ol class="flow">
@@ -156,7 +156,7 @@ loss.backward(); optim.step()</code></pre>
 <!-- ============================ LAB 2 ============================ -->
 <section class="topic" id="lab2">
 <h3>LAB 2 · Seq2seq có và không có attention</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab2-Seq2seq</span><span class="tag">Lý thuyết: mục 2, 3, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh Lab2-Seq2seq</span><span class="tag">Bài giảng 2, 3, 10</span></div>
 <div class="summary-grid">
   <div><b>Bài toán</b>Dịch Anh → Catalan (Anki, khoảng 1 700 cặp); bài TODO: Đức ↔ Anh</div>
   <div><b>Mô hình</b>Encoder GRU + Decoder GRU, có/không có <code>AdditiveAttention</code>; hidden 256</div>
@@ -263,7 +263,7 @@ loss.backward(); optim.step()</code></pre>
 <!-- ============================ LAB 3 ============================ -->
 <section class="topic" id="lab3">
 <h3>LAB 3 · Transformer</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab3-Transformer</span><span class="tag">Lý thuyết: mục 4, 5, 6, 8, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh Lab3-Transformer</span><span class="tag">Bài giảng 4, 5, 6, 8, 10</span></div>
 <div class="summary-grid">
   <div><b>3a · Transformer4NMT</b><code>nn.Transformer</code> tự train từ đầu cho dịch máy (nhiều khả năng Anh → Đức), dùng tokenizer MarianMT</div>
   <div><b>3b · Transformer4QA</b>Encoder Transformer tự xây cho QA trích đoạn tiếng Việt (UIT-ViQuAD 2.0)</div>
@@ -371,7 +371,7 @@ loss = CE(start_logits, start_pos) + CE(end_logits, end_pos)</code></pre>
 <!-- ============================ LAB 4 ============================ -->
 <section class="topic" id="lab4">
 <h3>LAB 4 · BERT / PhoBERT</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab-4-BERT</span><span class="tag">Lý thuyết: mục 6, 10</span></div>
+<div class="tags"><span class="tag lab">Nhánh Lab-4-BERT</span><span class="tag">Bài giảng 6, 10</span></div>
 <div class="summary-grid">
   <div><b>4.1 · Kiểm tra chính tả</b>PhoBERT MLM: che từng từ, xác suất từ gốc thấp hơn ngưỡng thì báo lỗi; gợi ý sửa bằng difflib</div>
   <div><b>4.2 · Hỏi đáp</b>Fine-tune PhoBERT (<code>AutoModelForQuestionAnswering</code>) trên ViWikiQA</div>

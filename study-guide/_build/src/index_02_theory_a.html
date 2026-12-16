@@ -1,271 +1,244 @@
 
 <h2 class="part" id="partA">Phần A · Bài giảng lý thuyết</h2>
-<p class="part-intro">Mỗi chủ đề đi theo cùng một trình tự: <b>vấn đề cần giải quyết</b> → <b>ý tưởng bằng lời</b> → <b>công thức</b> (giải thích từng ký hiệu) → <b>ví dụ số nhỏ</b> tính được bằng tay → <b>những chỗ hay hiểu sai</b>. Chỉ giữ phần lý thuyết mà bài tập trên lớp và code LAB thật sự dùng. Cách giải từng bài tập trên lớp nằm ở <a href="#partB">Phần B</a>.</p>
+<p class="part-intro">Mỗi bài được viết như một buổi giảng. Bài bắt đầu bằng một <b>tình huống đời thường</b> để thấy vấn đề, sau đó <b>dựng ý tưởng từng bước</b>, rồi mới đến <b>công thức</b> (có câu "đọc thành lời" cho từng công thức). Tiếp theo là <b>ví dụ tính tay</b>, phần <b>liên hệ với bài tập và LAB</b>, và cuối bài có vài câu <b>tự kiểm tra</b> (bấm để xem đáp án). Nếu chưa vững toán, hãy đọc <a href="#t0">Bài 0</a> trước vì mọi bài sau đều dùng lại. Cách giải chi tiết từng bài tập trên lớp nằm ở <a href="#partB">Phần B</a>.</p>
+
+<!-- ============================ T0 ============================ -->
+<section class="topic" id="t0">
+<h3>Bài 0 · Kiến thức nền: vector, nhân ma trận, embedding, softmax, loss, gradient</h3>
+<div class="tags"><span class="tag ex">Dùng trong mọi bài tập</span><span class="tag lab">Mọi LAB</span></div>
+
+<div class="story"><b>Tình huống.</b> Bạn muốn máy tính hiểu câu "Tôi thích phở". Nhưng máy chỉ biết cộng và nhân các con số. Vì vậy mọi mô hình ngôn ngữ phải trả lời ba câu hỏi: (1) biến chữ thành số thế nào? (2) tính toán trên các con số đó ra sao để "đoán" được điều gì? (3) đoán sai thì sửa thế nào? Bài này trả lời đúng ba câu đó bằng 6 công cụ: vector, nhân ma trận, embedding, softmax, cross-entropy và gradient descent.</div>
+
+<h4>0.1 Vector: một danh sách số mô tả một thứ</h4>
+<p>Một quán phở có thể được mô tả bằng 3 con số: [giá (nghìn đồng), độ đậm vị (0–10), khoảng cách đến nhà (km)], ví dụ quán A = [50, 8, 1.2]. Danh sách số theo thứ tự cố định như vậy gọi là <b>vector</b>; số phần tử là <b>số chiều</b>. Trong bài tập, trạng thái ẩn \(h\) của RNN là vector 3 chiều, embedding của "Tôi" là vector 4 chiều.</p>
+<p><b>Tích vô hướng</b> (dot product) của hai vector cùng số chiều: nhân từng cặp rồi cộng lại, \(a\cdot b=\sum_i a_ib_i\). Ý nghĩa: đo mức độ <b>"cùng hướng"</b> của hai thứ. Ví dụ bạn chấm điểm sở thích [thích rẻ, thích đậm, thích gần] = [0.2, 0.7, 0.1]; độ hợp với một quán (đã quy về thang 0–1) [0.3, 0.9, 0.5] là 0.2·0.3 + 0.7·0.9 + 0.1·0.5 = 0.74. Quán nào có tích vô hướng cao hơn thì hợp với bạn hơn. <b>Attention ở các bài sau chính là phép đo này</b>: "từ này hợp với từ kia đến mức nào".</p>
+<p><b>Cosine</b> chuẩn hoá tích vô hướng theo độ dài, nên chỉ còn đo <b>hướng</b>, không bị ảnh hưởng bởi độ lớn:</p>
+<div class="formula">\[ \cos(a,b)=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}\in[-1,1] \]</div>
+<p class="read">Đọc thành lời: lấy tích vô hướng, chia cho tích hai độ dài. Bằng 1 là cùng hướng hoàn toàn, bằng 0 là không liên quan.</p>
+<div class="example"><b>Ví dụ.</b> Giả sử ba từ được biểu diễn bằng 2 con số [mức "động vật", mức "phương tiện"]: mèo = [0.9, 0.1], chó = [0.8, 0.2], ô tô = [0.1, 0.9].<br>
+cos(mèo, chó) = (0.72 + 0.02) / (0.906 × 0.825) = <b>0.991</b>, rất giống nhau.<br>
+cos(mèo, ô tô) = (0.09 + 0.09) / (0.906 × 0.906) = <b>0.220</b>, ít liên quan.<br>
+Độ đo Cosine trong bài tập lớn RAG chính là phép tính này, chỉ khác là áp lên vector của cả câu trả lời.</div>
+
+<h4>0.2 Nhân ma trận với vector: tính nhiều tích vô hướng cùng lúc</h4>
+<p>Ma trận là một bảng số. Nhân ma trận \(W\) với vector \(x\) nghĩa là <b>lấy từng hàng của W nhân vô hướng với x</b>, mỗi hàng cho một số của kết quả.</p>
+<div class="example"><b>Ví dụ đi chợ.</b> Bạn mua x = [2 kg thịt, 3 bó rau]. Hai sạp có giá (nghìn đồng/đơn vị):
+<div class="table-wrap"><table><tr><th></th><th>thịt</th><th>rau</th></tr><tr><td>Sạp 1</td><td>120</td><td>10</td></tr><tr><td>Sạp 2</td><td>110</td><td>15</td></tr></table></div>
+Tổng tiền ở mỗi sạp = W·x = [120·2 + 10·3, 110·2 + 15·3] = [270, 265]. Một phép nhân ma trận vừa tính xong cả hai hoá đơn.</div>
+<p>Trong RNN Buổi 2, \(W_{xh}\) (3×4) nhân \(x\) (4 chiều) ra 3 số. Quy tắc kích thước: <b>(m×n)·(n chiều) = m chiều</b>; số cột của ma trận phải bằng số chiều của vector. Đây là cách kiểm tra nhanh xem mình nhân đúng chưa.</p>
+
+<h4>0.3 One-hot và embedding: biến chữ thành số</h4>
+<p><b>One-hot</b>: đánh số các từ trong từ điển. Từ thứ i được biểu diễn bằng vector toàn 0, chỉ có số 1 ở vị trí i. Giống <b>số báo danh</b>: biết người đó là ai, nhưng không nói gì về người đó. Nhược điểm: mọi cặp từ đều "cách đều nhau" (tích vô hướng bằng 0), nên "mèo" không gần "chó" hơn "ô tô".</p>
+<p><b>Embedding</b>: mỗi từ là một vector số thực ngắn (4 chiều trong bài tập, 768 chiều trong BERT). Các vector này được <b>học</b> sao cho từ dùng giống nhau thì vector gần nhau, như ví dụ mèo/chó ở trên. Ma trận WE trong Buổi 4 chính là bảng embedding: <b>mỗi hàng là vector của một từ</b>.</p>
+<div class="key"><b>Mẹo cực kỳ hữu ích khi làm bài:</b> nhân vector one-hot với một ma trận chính là <b>lấy ra một hàng (hoặc một cột)</b>. Không cần nhân đủ, chỉ cần tra bảng. Vì vậy <code>nn.Embedding</code> trong PyTorch là "bảng tra cứu theo số thứ tự".</div>
+
+<h4>0.4 Softmax: biến điểm thô thành xác suất</h4>
+<div class="story"><b>Tình huống.</b> Bạn bè chấm điểm 3 quán ăn: phở 3 điểm, bún 1 điểm, cơm 0.2 điểm. Bạn muốn đổi thành "khả năng chọn quán": điểm cao hơn thì khả năng cao hơn, và tổng phải bằng 100%. Cộng lại rồi chia thẳng thì không được, vì điểm có thể âm. Softmax giải quyết chuyện này.</div>
+<div class="formula">\[ \operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}} \]</div>
+<p class="read">Đọc thành lời: lấy e mũ từng điểm (để mọi số đều dương, và điểm cao được "phóng to" hơn), rồi chia cho tổng để tổng bằng 1.</p>
+<div class="example"><b>Ví dụ.</b> Điểm z = [3, 1, 0.2], nên e^z = [20.086, 2.718, 1.221], tổng 24.025. Chia ra được xác suất <b>[0.836, 0.113, 0.051]</b>. Phở chênh bún 2 điểm nhưng xác suất gấp hơn 7 lần: hàm mũ khuếch đại chênh lệch.</div>
+<p>Các điểm thô trước softmax gọi là <b>logit</b>. Trong mọi bài tập, bước cuối luôn là: logit → softmax → xác suất của từng từ trong từ điển.</p>
+
+<h4>0.5 Cross-entropy: đo "độ ngạc nhiên" khi đoán sai</h4>
+<div class="story"><b>Tình huống.</b> Hai trang dự báo thời tiết. Trang A nói "90% mưa", trang B nói "10% mưa". Hôm đó trời mưa thật. Trang nào dự báo tốt hơn, và tốt hơn bao nhiêu? Cross-entropy chấm điểm chính xác điều này: phạt nặng khi tự tin vào điều sai.</div>
+<div class="formula">\[ \mathcal L=-\log p(\text{đáp án đúng}) \]</div>
+<div class="table-wrap"><table>
+<tr><th>Xác suất mô hình gán cho đáp án đúng</th><th>Loss = −ln p</th><th>Cảm nhận</th></tr>
+<tr><td>0.99</td><td class="num">0.010</td><td>Gần như không ngạc nhiên</td></tr>
+<tr><td>0.9 (trang A)</td><td class="num">0.105</td><td>Ổn</td></tr>
+<tr><td>0.5</td><td class="num">0.693</td><td>Đoán hú hoạ giữa 2 khả năng</td></tr>
+<tr><td>0.1 (trang B)</td><td class="num">2.303</td><td>Ngạc nhiên lớn</td></tr>
+<tr><td>0.01</td><td class="num">4.605</td><td>Rất tệ</td></tr>
+</table></div>
+<p>Chỉ quan tâm xác suất của <b>đáp án đúng</b>; xác suất các đáp án sai ảnh hưởng gián tiếp vì tổng phải bằng 1. Với một chuỗi nhiều bước (nhiều chữ), loss là <b>tổng</b> (hoặc trung bình) loss từng bước. Cơ số log tuỳ đề: ln, log₂ hoặc log₁₀ (xem <a href="#t10">Bài 10</a>).</p>
+
+<h4>0.6 Gradient descent: mô hình học bằng cách "xuống dốc"</h4>
+<div class="story"><b>Tình huống.</b> Bạn đứng trên sườn núi trong sương mù dày, muốn xuống thung lũng (nơi loss thấp nhất). Không thấy đường, bạn dò dưới chân xem hướng nào dốc xuống, bước một bước nhỏ theo hướng đó, rồi lặp lại. Đó là gradient descent: <b>gradient</b> cho biết hướng dốc lên, nên đi <b>ngược</b> gradient.</div>
+<div class="formula">\[ w \leftarrow w-\eta\,\frac{\partial\mathcal L}{\partial w} \]</div>
+<p class="read">Đọc thành lời: trọng số mới = trọng số cũ trừ (tốc độ học η × độ dốc của loss theo trọng số đó).</p>
+<div class="example"><b>Ví dụ.</b> Loss \(\mathcal L(w)=(w-3)^2\), tốt nhất là w = 3. Bắt đầu w = 0, η = 0.1. Đạo hàm là 2(w − 3).<br>
+Bước 1: đạo hàm = −6, nên w = 0 − 0.1·(−6) = 0.6. Bước 2: đạo hàm = −4.8, nên w = 1.08. Bước 3: w = 1.464, rồi 1.771, rồi 2.017… Mỗi bước tiến gần 3 hơn.<br>
+η quá lớn thì "bước quá dài", nhảy qua lại quanh đáy. η quá nhỏ thì đi rất chậm. Đó là lý do LAB nào cũng phải chọn learning rate (5e-5, 3e-4…).</div>
+<p>Trong code PyTorch, ba dòng lặp lại ở mọi LAB làm đúng việc này: <code>optimizer.zero_grad()</code> (xoá gradient cũ), <code>loss.backward()</code> (tính gradient), <code>optimizer.step()</code> (bước xuống dốc).</p>
+
+<details class="qa"><summary>Tự kiểm tra 1: Ma trận 3×4 nhân vector one-hot e = [0,1,0,0] cho ra gì?</summary><div class="ans">Cột thứ 2 của ma trận (3 số). Không cần nhân, chỉ cần chép cột. Đây là bước đầu của Buổi 2.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: Softmax của [5, 5, 5] là gì? Của [0, 0, 0] là gì?</summary><div class="ans">Cả hai đều là [1/3, 1/3, 1/3]. Softmax chỉ quan tâm <b>chênh lệch</b> giữa các điểm, cộng cùng một số vào tất cả thì không đổi. Đó cũng là lý do trong bài GPT, khi mọi điểm attention bằng 0 thì trọng số chia đều.</div></details>
+<details class="qa"><summary>Tự kiểm tra 3: Mô hình A cho đáp án đúng xác suất 0.5, mô hình B cho 0.25. Loss (log₂) chênh nhau bao nhiêu?</summary><div class="ans">A: −log₂ 0.5 = 1; B: −log₂ 0.25 = 2. Xác suất giảm một nửa thì loss tăng đúng 1 bit.</div></details>
+</section>
 
 <!-- ============================ T1 ============================ -->
 <section class="topic" id="t1">
-<h3>1. Mô hình ngôn ngữ và cách sinh chuỗi</h3>
+<h3>Bài 1 · Mô hình ngôn ngữ và cách sinh chuỗi</h3>
 <div class="tags"><span class="tag ex">Buổi 1</span><span class="tag lab">LAB 1</span><span class="tag lab">LAB 3</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Chapter 0, llm-chap-1</span></div>
 
-<h4>1.1 Mô hình ngôn ngữ là gì?</h4>
-<p>Hãy hình dung một "cỗ máy đoán chữ tiếp theo". Bạn đưa vào phần đầu của câu, nó trả về <b>một bảng xác suất</b> cho mọi từ có thể đứng tiếp theo. Ví dụ (slide chương 1):</p>
+<div class="story"><b>Tình huống.</b> Khi bạn gõ tin nhắn "Tối nay đi ăn…", bàn phím điện thoại gợi ý "gì", "lẩu", "phở". Khi bạn gõ "Hà Nội mùa thu, cây cơm…", Google gần như chắc chắn gợi ý "nguội". Thứ đứng sau các gợi ý đó là một <b>mô hình ngôn ngữ</b>: một chương trình học từ rất nhiều văn bản để trả lời đúng một câu hỏi, <b>"sau đoạn này, từ nào hay đi tiếp nhất, và với xác suất bao nhiêu?"</b>. ChatGPT cũng làm đúng việc đó, chỉ là ở quy mô cực lớn.</div>
+
+<h4>1.1 Đầu ra của mô hình là một bảng xác suất</h4>
+<p>Mô hình không trả về "một từ" mà trả về <b>xác suất cho mọi từ trong từ điển</b>. Slide chương 1:</p>
 <div class="table-wrap"><table>
-<tr><th>Ngữ cảnh</th><th>Từ tiếp theo và xác suất</th></tr>
-<tr><td>"The weather today"</td><td>is: 0.80 · will: 0.10 · are: 0.05 · was: 0.05</td></tr>
-<tr><td>"cộng"</td><td>hòa, tác, sản… (khá nhiều khả năng, chưa chắc)</td></tr>
-<tr><td>"cộng hòa xã"</td><td>hội: gần như 1 (ngữ cảnh dài thì đoán chắc hơn)</td></tr>
+<tr><th>Ngữ cảnh</th><th>Từ tiếp theo</th><th>Nhận xét</th></tr>
+<tr><td>"The weather today"</td><td>is 0.80 · will 0.10 · are 0.05 · was 0.05</td><td>"is" rất hợp ngữ pháp</td></tr>
+<tr><td>"cộng"</td><td>hòa, tác, sản, đồng…</td><td>Còn nhiều khả năng, chưa chắc</td></tr>
+<tr><td>"cộng hòa xã"</td><td>hội ≈ 1</td><td>Ngữ cảnh dài hơn thì chắc chắn hơn</td></tr>
 </table></div>
-<p>Hai ý quan trọng từ slide: (1) mô hình chỉ đoán tốt những gì nó <b>đã thấy trong dữ liệu</b>; chưa từng gặp "Cộng hòa Pháp" thì xác suất "Pháp" sẽ thấp. (2) Ngữ cảnh càng dài thì phân bố càng "nhọn", tức là đoán càng chắc. <b>LLM (ChatGPT, Gemini…) về bản chất vẫn chỉ làm đúng việc này</b>, nhưng với mô hình rất lớn và dữ liệu rất lớn.</p>
+<p>Hai bài học từ slide: (1) mô hình chỉ biết những gì <b>dữ liệu đã cho nó thấy</b>; nếu chưa từng đọc "Cộng hòa Pháp" thì xác suất "Pháp" sau "Cộng hòa" sẽ thấp. (2) <b>Ngữ cảnh càng dài, dự đoán càng chắc.</b></p>
 
-<h4>1.2 Xác suất của cả câu: quy tắc chuỗi</h4>
-<p>Muốn biết một câu "hợp lý" đến đâu, ta nhân xác suất của từng từ khi biết các từ đứng trước nó:</p>
-<div class="formula">\[ P(w_1,w_2,\dots,w_n)=P(w_1)\cdot P(w_2\mid w_1)\cdot P(w_3\mid w_1,w_2)\cdots=\prod_{t=1}^{n} P(w_t \mid w_1,\dots,w_{t-1}) \]</div>
-<ul>
-  <li>\(w_t\): từ (hoặc ký tự, token) thứ t của câu.</li>
-  <li>\(P(w_t\mid w_1..w_{t-1})\): xác suất từ thứ t <b>khi đã biết</b> các từ trước nó. Dấu "|" đọc là "khi biết".</li>
-  <li>\(\prod\): tích (nhân lần lượt).</li>
-</ul>
-<div class="example"><b>Ví dụ.</b> Giả sử mô hình cho \(P(\text{tôi})=0.2\), \(P(\text{đi}\mid\text{tôi})=0.5\), \(P(\text{học}\mid\text{tôi đi})=0.4\). Khi đó \(P(\text{"tôi đi học"})=0.2\times0.5\times0.4=0.04\). Câu "tôi học đi" sẽ có xác suất thấp hơn nhiều, vì \(P(\text{học}\mid\text{tôi})\) nhỏ hơn.</div>
+<h4>1.2 Xác suất của cả câu: nhân dần từng bước</h4>
+<p>Để biết câu "tôi đi học" có "tự nhiên" không, hãy tưởng tượng mô hình đọc từng từ và tự hỏi "từ này có dễ đoán không":</p>
+<div class="formula">\[ P(\text{tôi đi học})=P(\text{tôi})\times P(\text{đi}\mid\text{tôi})\times P(\text{học}\mid\text{tôi đi}) \]</div>
+<p class="read">Đọc thành lời: xác suất cả câu bằng xác suất từ đầu, nhân xác suất từ thứ hai khi đã biết từ đầu, nhân xác suất từ thứ ba khi đã biết hai từ trước. Ký hiệu "|" đọc là "khi biết". Tổng quát: \(P(w_1..w_n)=\prod_t P(w_t\mid w_1..w_{t-1})\).</p>
+<div class="example"><b>Ví dụ.</b> P(tôi) = 0.2, P(đi | tôi) = 0.5, P(học | tôi đi) = 0.4, nên P(câu) = 0.2 × 0.5 × 0.4 = <b>0.04</b>. Câu "tôi học đi" thì P(học | tôi) chỉ khoảng 0.05 và P(đi | tôi học) khoảng 0.1, nên ra 0.001: kém tự nhiên hơn 40 lần. Hệ thống nhận dạng giọng nói dùng đúng cách này để chọn giữa "The apple and <b>pear</b> salad" và "The apple and <b>pair</b> salad" (slide RNN): câu nào có xác suất cao hơn thì chọn câu đó.</div>
 
-<h4>1.3 Cách đơn giản nhất để có các xác suất: đếm (n-gram)</h4>
-<p>Đếm trong kho văn bản (corpus) xem cụm từ xuất hiện bao nhiêu lần, rồi chia:</p>
-<div class="formula">\[ P(w_t\mid w_{t-1}) \approx \frac{\text{số lần gặp cặp } (w_{t-1},w_t)}{\text{số lần gặp } w_{t-1}} \qquad(\text{bigram, tức } n=2) \]</div>
-<div class="example"><b>Ví dụ.</b> Trong corpus, "tôi" xuất hiện 100 lần, trong đó 30 lần đi liền sau là "đi". Vậy \(P(\text{đi}\mid\text{tôi})\approx 30/100=0.3\).</div>
-<p>n-gram chỉ nhìn <b>n−1 từ</b> ngay trước. Slide nêu hai hạn chế lớn:</p>
+<h4>1.3 Cách đơn giản nhất: đếm (n-gram)</h4>
+<div class="story"><b>Tình huống.</b> Bạn có ba câu nhật ký: "tôi đi học", "tôi đi chơi", "tôi ăn cơm". Muốn đoán từ sau "tôi"? Đếm: "tôi" xuất hiện 3 lần, 2 lần theo sau là "đi", 1 lần là "ăn". Vậy P(đi | tôi) = 2/3, P(ăn | tôi) = 1/3. Đó chính là mô hình <b>bigram</b> (nhìn 1 từ trước).</div>
+<div class="formula">\[ P(w_t\mid w_{t-1}) \approx \frac{\text{số lần gặp cặp } (w_{t-1},w_t)}{\text{số lần gặp } w_{t-1}} \]</div>
+<p><b>Hai hạn chế lớn</b> (slide):</p>
 <ol>
-  <li><b>Xác suất bằng 0</b>: cụm nào chưa từng gặp (ví dụ "spend lunch") sẽ bị cho xác suất 0, dù hoàn toàn hợp lý. Cách vá là <b>smoothing</b>. Đơn giản nhất là Laplace (cộng 1): \(P=\frac{C+1}{N+V}\), với V là kích thước từ vựng.</li>
-  <li><b>Không nhìn được xa</b>: muốn nhìn 30 từ trước thì phải dùng 30-gram; số cụm cần lưu tăng theo hàm mũ, không khả thi.</li>
+  <li><b>Chưa gặp thì cho xác suất 0.</b> Nhật ký trên chưa có "tôi ngủ", nên P(ngủ | tôi) = 0, dù câu hoàn toàn bình thường. Một từ xác suất 0 làm cả câu xác suất 0. Cách vá: <b>smoothing</b>, ví dụ Laplace "cộng 1 vào mọi số đếm": \(P=\frac{C+1}{N+V}\) (V là kích thước từ điển), để không có gì bằng 0 hẳn.</li>
+  <li><b>Không nhớ xa.</b> Câu "Cô gái mà tôi gặp ở thư viện hôm qua, người đang cầm cuốn sách màu đỏ, <b>là</b> sinh viên": muốn biết dùng "là" thì phải nhớ chủ ngữ "Cô gái" ở rất xa. Muốn n-gram nhìn 20 từ thì số tổ hợp cần đếm lớn khủng khiếp (slide: câu về URA-LLaMa cần khoảng 30-gram).</li>
 </ol>
-<p><b>Buổi 1</b> là một biến thể của cách đếm: điều kiện trên <b>toàn bộ phần đầu của từ</b> (tiền tố), không chỉ ký tự liền trước. Mạng nơ-ron (RNN ở mục 2, Transformer ở mục 4) ra đời để khắc phục cả hai hạn chế: chúng <b>học</b> cách tóm tắt ngữ cảnh thay vì tra bảng đếm.</p>
+<p><b>Buổi 1</b> dùng một biến thể: điều kiện trên <b>toàn bộ phần đầu của từ</b> (tiền tố). Ví dụ P(l | hel) = 26/35. Mạng nơ-ron (RNN ở Bài 2, Transformer ở Bài 4) ra đời để <b>học</b> cách tóm tắt ngữ cảnh dài, thay vì tra bảng đếm.</p>
 
-<h4>1.4 Sinh văn bản: vòng lặp "đoán, chọn, nối"</h4>
+<h4>1.4 Sinh văn bản: "đoán, chọn, nối, lặp lại"</h4>
+<p>Muốn mô hình viết, ta cho nó chơi trò nối chữ với chính nó:</p>
 <ol class="flow">
-  <li>Đưa phần mở đầu (prompt) vào mô hình, ví dụ "The weather today".</li>
-  <li>Mô hình trả về phân bố xác suất cho token tiếp theo.</li>
-  <li><b>Chọn</b> một token từ phân bố đó (xem các cách chọn bên dưới).</li>
-  <li>Nối token vừa chọn vào chuỗi rồi quay lại bước 1.</li>
-  <li>Dừng khi gặp token kết thúc <code>&lt;EOS&gt;</code> hoặc đủ độ dài tối đa.</li>
+  <li>Cho câu mở đầu (prompt): "Hôm nay trời".</li>
+  <li>Mô hình trả bảng xác suất: đẹp 0.4, mưa 0.3, nắng 0.2, …</li>
+  <li><b>Chọn</b> một từ, ví dụ "đẹp".</li>
+  <li>Nối vào: "Hôm nay trời đẹp", rồi quay lại bước 2.</li>
+  <li>Dừng khi gặp ký hiệu kết thúc <code>&lt;EOS&gt;</code> hoặc đủ độ dài tối đa.</li>
 </ol>
-<p>Vì mỗi bước dùng lại kết quả của bước trước nên cách sinh này gọi là <b>tự hồi quy</b> (autoregressive). Hạn chế (slide): lỗi ở bước đầu kéo theo lỗi các bước sau, và mô hình có thể lặp lại.</p>
+<p>Kiểu sinh mà từ sau dựa vào từ trước gọi là <b>tự hồi quy</b> (autoregressive). Điểm yếu (slide): lỡ chọn một từ dở ở đầu thì các bước sau phải "chữa cháy" và lỗi tích luỹ dần.</p>
 
-<h4>1.5 Chọn token bằng cách nào?</h4>
-<p><b>(a) Greedy</b>: luôn lấy token có xác suất lớn nhất. Đơn giản, nhưng lần nào cũng ra cùng một câu và dễ lặp.</p>
-<p><b>(b) Lấy mẫu (sampling) bằng số ngẫu nhiên</b>: đây chính là cách Buổi 1 làm bằng tay. Xếp các token thành các <b>khoảng nối nhau</b> trên đoạn [0, 100], mỗi khoảng dài đúng bằng xác suất (tính theo %), rồi xem số ngẫu nhiên rơi vào khoảng nào.</p>
-<div class="example"><b>Ví dụ.</b> p(a) = 0.5, p(b) = 0.3, p(c) = 0.2. Các khoảng: a = [0, 50], b = (50, 80], c = (80, 100]. Số ngẫu nhiên x = 65 rơi vào khoảng của b, nên chọn b. Chạy nhiều lần thì a được chọn khoảng 50% số lần, đúng bằng xác suất của nó. Trong code, LAB 1 làm việc này bằng <code>np.random.choice(range(V), p=y)</code>.</div>
-<p><b>(c) Temperature T</b>: chia logit cho T trước khi đưa qua softmax:</p>
-<div class="formula">\[ p_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}} \]</div>
-<ul><li>\(z_i\): logit (điểm thô, chưa chuẩn hoá) của token i; \(e^{(\cdot)}\): hàm mũ, giúp mọi giá trị dương; mẫu số làm tổng bằng 1.</li></ul>
-<div class="example"><b>Ví dụ với logit [2, 1, 0]:</b><br>
-T = 1: \(e^2, e^1, e^0 = 7.389, 2.718, 1\), tổng 11.107, nên p = [0.665, 0.245, 0.090].<br>
-T = 0.5: logit thành [4, 2, 0], nên p = [0.867, 0.117, 0.016]. <b>Nhọn hơn</b>: gần với greedy.<br>
-T = 2: logit thành [1, 0.5, 0], nên p = [0.506, 0.307, 0.186]. <b>Phẳng hơn</b>: đa dạng hơn, nhưng dễ "nói nhảm".</div>
-<p><b>(d) Top-k</b>: chỉ giữ k token xác suất cao nhất rồi chia lại cho tổng bằng 1. <b>(e) Top-p (nucleus)</b>: giữ <b>ít token nhất</b> sao cho tổng xác suất ≥ p.</p>
-<div class="example"><b>Ví dụ top-p = 0.9</b> với p = [0.665, 0.245, 0.090]: cộng dồn 0.665 (chưa đủ 0.9), cộng tiếp 0.245 được 0.910 ≥ 0.9, dừng. Giữ {token 1, token 2}, chuẩn hoá lại thành [0.731, 0.269]. Token 3 bị loại.</div>
-<p><b>(f) Beam search</b>: thay vì chỉ giữ một chuỗi, giữ <b>B chuỗi</b> có tổng log-xác suất cao nhất ở mỗi bước (LAB 3: <code>num_beams=5</code>). <b>(g) Repetition penalty</b>: giảm điểm token đã xuất hiện để bớt lặp (LAB 5: 1.15).</p>
+<h4>1.5 Chọn từ thế nào? Năm chiến lược</h4>
+<p><b>(a) Greedy: luôn chọn từ xác suất cao nhất.</b> Giống người lúc nào cũng gọi món "quen thuộc nhất". An toàn nhưng nhàm chán, và hay lặp: "Tôi thích ăn phở. Tôi thích ăn phở. Tôi…".</p>
+<p><b>(b) Lấy mẫu ngẫu nhiên: "vòng quay may mắn".</b> Chia một vòng tròn thành các ô, mỗi từ một ô với diện tích bằng xác suất của nó, rồi quay. Từ xác suất cao trúng nhiều hơn nhưng từ hiếm thỉnh thoảng vẫn trúng. Buổi 1 làm đúng việc này với một "thước" từ 0 đến 100 thay cho vòng tròn:</p>
+<div class="example"><b>Ví dụ.</b> P(a) = 0.5, P(b) = 0.3, P(c) = 0.2. Trải lên thước: a chiếm [0, 50], b chiếm (50, 80], c chiếm (80, 100]. Rút được số 65, rơi vào ô của b, nên chọn b. Rút số 12 thì chọn a, rút 93 thì chọn c. Trong LAB 1, code làm việc này bằng <code>np.random.choice(range(V), p=y)</code>.</div>
+<p><b>(c) Temperature: núm vặn "độ liều".</b> Chia logit cho T trước khi softmax: \(p_i=e^{z_i/T}/\sum_j e^{z_j/T}\).</p>
+<div class="example"><b>Ví dụ đầu bếp chọn món.</b> Logit ba món [phở 2.0, bún 1.0, cơm 0.5]:<br>
+T = 0.5 (thận trọng): [0.844, 0.114, 0.042], gần như luôn nấu phở.<br>
+T = 1 (bình thường): [0.629, 0.231, 0.140].<br>
+T = 2 (liều): [0.481, 0.292, 0.227], đổi món thường xuyên.<br>
+Viết thơ (LAB 5 dùng T = 0.9) cần chút sáng tạo; trả lời câu hỏi pháp luật thì nên thận trọng.</div>
+<p><b>(d) Top-k và top-p: cắt bớt các lựa chọn vô lý trước khi quay.</b> Top-k: chỉ giữ k món điểm cao nhất. Top-p: giữ <b>ít món nhất</b> sao cho tổng xác suất đạt p. Khi mô hình chắc chắn, top-p chỉ giữ 1–2 món; khi phân vân thì giữ nhiều hơn. Vì vậy top-p linh hoạt hơn top-k.</p>
+<div class="example"><b>Ví dụ top-p = 0.9</b> với [0.665, 0.245, 0.090]: cộng dồn 0.665 (chưa đủ), cộng thêm 0.245 được 0.910 ≥ 0.9, dừng. Giữ 2 món, chuẩn hoá lại thành [0.731, 0.269]; món thứ ba không bao giờ được chọn.</div>
+<p><b>(e) Beam search: giữ nhiều phương án song song.</b> Giống chơi cờ nhìn trước vài nước: mỗi bước giữ B câu dở dang tốt nhất (theo tổng log-xác suất) thay vì chỉ 1. LAB 3 dịch máy dùng <code>num_beams=5</code>. Ngoài ra có <b>repetition penalty</b>: hạ điểm những từ đã xuất hiện để bớt lặp (LAB 5: 1.15).</p>
 <div class="widget" id="w-decode">
   <div class="wtitle">Bộ tính · Softmax, temperature, top-k, top-p</div>
-  <label>Logits <input type="text" id="dec-logits" size="42" value="2, 1, 0"></label>
-  <label>Nhãn <input type="text" id="dec-labels" size="38" value="a, b, c"></label><br>
+  <label>Logits <input type="text" id="dec-logits" size="42" value="2, 1, 0.5"></label>
+  <label>Nhãn <input type="text" id="dec-labels" size="38" value="phở, bún, cơm"></label><br>
   <label>T = <input type="range" id="dec-T" min="0.1" max="3" step="0.1" value="1"> <span id="dec-Tv">1.0</span></label>
   <label>top-k <input type="number" id="dec-k" min="0" max="50" value="0" style="width:60px"> (0 = tắt)</label>
   <label>top-p <input type="number" id="dec-p" min="0" max="1" step="0.05" value="1" style="width:70px"></label>
   <div class="out" id="dec-out"></div>
 </div>
-<div class="note"><b>Hay hiểu sai:</b> temperature <b>không đổi thứ hạng</b> các token, chỉ đổi độ chênh giữa chúng. Top-p <b>không phải</b> "bỏ token có xác suất &lt; p": số token được giữ thay đổi theo từng bước.</div>
+<details class="qa"><summary>Tự kiểm tra 1: Vì sao n-gram không tự trả lời được câu "Cô gái mà tôi gặp … là / thì sinh viên"?</summary><div class="ans">Vì nó chỉ nhìn n−1 từ ngay trước ("cuốn sách màu đỏ"), không thấy chủ ngữ ở xa. Cần mô hình có "trí nhớ" (RNN) hoặc nhìn được cả câu (Transformer).</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: Đặt T rất nhỏ (ví dụ 0.01) thì sampling giống chiến lược nào?</summary><div class="ans">Giống greedy: xác suất dồn gần hết vào từ có logit cao nhất.</div></details>
+<details class="qa"><summary>Tự kiểm tra 3: Ở Buổi 1, vì sao lúc chỉ có một khả năng (100%) vẫn phải "tiêu" một số ngẫu nhiên?</summary><div class="ans">Đó là quy ước của bài (mỗi bước sinh dùng một số). Bỏ qua thì cả dãy số lệch đi và kết quả sai từ đó trở đi. Máy tính thật cũng rút một số mỗi bước, bất kể phân bố ra sao.</div></details>
 </section>
 
 <!-- ============================ T2 ============================ -->
 <section class="topic" id="t2">
-<h3>2. Mạng hồi quy RNN</h3>
+<h3>Bài 2 · Mạng hồi quy RNN: mô hình có "trí nhớ"</h3>
 <div class="tags"><span class="tag ex">Buổi 2</span><span class="tag ex">Buổi 3 (encoder)</span><span class="tag lab">LAB 1</span><span class="tag lab">LAB 2 (GRU)</span><span class="tag">Slide: Slides-RNN</span></div>
 
-<h4>2.1 Vì sao cần RNN?</h4>
-<p>Mạng nơ-ron thông thường nhận một vector có <b>kích thước cố định</b>. Câu thì dài ngắn khác nhau, và cùng một từ ở vị trí khác nhau phải được hiểu giống nhau. RNN giải quyết bằng cách đọc chuỗi <b>từng phần tử một</b>, dùng <b>cùng một bộ trọng số</b> ở mọi bước, và mang theo một vector "trí nhớ" \(h_t\) (trạng thái ẩn) từ bước này sang bước sau.</p>
+<div class="story"><b>Tình huống.</b> Khi đọc tiểu thuyết, bạn không đọc lại từ trang 1 mỗi khi lật trang mới. Bạn mang theo trong đầu một "bản tóm tắt" (ai là ai, chuyện gì đã xảy ra), và mỗi trang mới chỉ <b>cập nhật</b> bản tóm tắt đó. RNN làm y hệt: đọc chuỗi <b>từng phần tử một</b> và mang theo một vector "trí nhớ" \(h_t\), cập nhật sau mỗi bước.</div>
 
-<h4>2.2 Biểu diễn ký tự: one-hot</h4>
-<p>Máy chỉ làm việc với số. Với từ điển 4 ký tự (h, e, l, o), mỗi ký tự là một vector 4 chiều có đúng một số 1:</p>
-<div class="formula">\[ h=\begin{bmatrix}1\\0\\0\\0\end{bmatrix},\quad e=\begin{bmatrix}0\\1\\0\\0\end{bmatrix},\quad l=\begin{bmatrix}0\\0\\1\\0\end{bmatrix},\quad o=\begin{bmatrix}0\\0\\0\\1\end{bmatrix} \]</div>
-<p><b>Mẹo tính nhanh:</b> nhân một ma trận với vector one-hot chính là <b>lấy ra một cột</b> của ma trận. Ví dụ \(W_{xh}\cdot e\) = cột thứ 2 của \(W_{xh}\). Nhờ vậy Buổi 2 không cần nhân đủ 12 phép, chỉ cần chép cột. Lớp <code>nn.Embedding</code> trong PyTorch (LAB 1.2, LAB 2) cũng làm đúng việc này: tra hàng theo chỉ số.</p>
+<h4>2.1 Vì sao mạng nơ-ron thường không đủ?</h4>
+<p>Mạng thông thường giống một <b>máy bán vé</b> chỉ nhận đúng một loại tờ tiền: đầu vào phải có kích thước cố định. Nhưng câu thì dài ngắn khác nhau ("Chào" so với "Hôm nay tôi đi học muộn vì kẹt xe"). Hơn nữa, chữ "Harry" ở đầu câu hay giữa câu đều là tên người; mạng thường phải học lại cho từng vị trí. RNN giải quyết cả hai: <b>một bộ trọng số dùng chung</b> áp dụng lặp lại cho từng bước, bao nhiêu bước cũng được.</p>
 
-<h4>2.3 Một bước RNN</h4>
-<div class="formula">\[ h_t = \tanh\!\big(\underbrace{W_{xh}\,x_t}_{\text{thông tin mới}} + \underbrace{W_{hh}\,h_{t-1}}_{\text{trí nhớ cũ}} + b\big) \]</div>
+<h4>2.2 Một bước RNN, giảng từng thành phần</h4>
+<div class="formula">\[ h_t = \tanh\!\big(\underbrace{W_{xh}\,x_t}_{\text{đọc chữ mới}} + \underbrace{W_{hh}\,h_{t-1}}_{\text{nhớ lại}} + b\big) \]</div>
+<p class="read">Đọc thành lời: trí nhớ mới = nén ( thông tin từ chữ đang đọc + thông tin nhớ được từ trước + độ lệch ).</p>
 <ul>
-  <li>\(x_t\): đầu vào ở bước t (one-hot, 4 chiều). \(h_{t-1}\): trạng thái của bước trước (3 chiều); bước đầu tiên dùng \(h_0=\mathbf 0\).</li>
-  <li>\(W_{xh}\) (3×4): "đọc" đầu vào. \(W_{hh}\) (3×3): "nhớ lại" bước trước. \(b\): bias (độ lệch).</li>
-  <li>\(\tanh\): nén mỗi số vào khoảng (−1, 1), để trạng thái không phình to qua nhiều bước. Ví dụ tanh(0.854) = 0.693; tanh(3) = 0.995.</li>
+  <li>\(x_t\): chữ đang đọc (one-hot, Buổi 2 có 4 chiều cho h, e, l, o). Vì \(x_t\) là one-hot nên \(W_{xh}x_t\) chỉ là <b>lấy một cột</b> của \(W_{xh}\) (Bài 0).</li>
+  <li>\(h_{t-1}\): trí nhớ ngay trước. Đầu câu chưa nhớ gì nên \(h_0=\mathbf 0\).</li>
+  <li>\(W_{hh}\): quy định "nhớ lại thế nào". Đây là phần làm cho RNN có trí nhớ; bỏ nó đi thì mỗi bước độc lập hoàn toàn.</li>
+  <li>\(\tanh\): <b>nén</b> mọi số vào (−1, 1). Giống ghi chú tóm tắt luôn chỉ được viết trong một trang giấy, không phình ra vô hạn. tanh(0.5) = 0.462; tanh(2) = 0.964; tanh(−1) = −0.762.</li>
 </ul>
-<p>Sau đó dự đoán ký tự tiếp theo bằng một lớp đầu ra và <b>softmax</b>:</p>
-<div class="formula">\[ s_t=W_{hy}\,h_t,\qquad \hat y_t=\operatorname{softmax}(s_t),\qquad \operatorname{softmax}(s)_i=\frac{e^{s_i}}{\sum_j e^{s_j}} \]</div>
-<p>Softmax biến 4 điểm thô \(s\) thành 4 xác suất: lấy mũ để mọi số dương, rồi chia cho tổng để tổng bằng 1. Ký tự có điểm cao nhất có xác suất cao nhất.</p>
-<div class="example"><b>Ví dụ RNN một chiều</b> (để thấy "trí nhớ" hoạt động): \(w_{xh}=0.5,\ w_{hh}=0.8,\ b=0\), đầu vào hai lần liên tiếp \(x=1\).<br>
+<p>Sau đó đoán chữ tiếp theo: \(s_t=W_{hy}h_t\) (điểm thô cho 4 chữ), rồi \(\hat y_t=\operatorname{softmax}(s_t)\) (Bài 0).</p>
+<div class="example"><b>Ví dụ: thấy trí nhớ hoạt động.</b> RNN 1 chiều với \(w_{xh}=0.5\), \(w_{hh}=0.8\), b = 0. Đầu vào hai lần liên tiếp x = 1.<br>
 Bước 1: \(h_1=\tanh(0.5\cdot1+0.8\cdot0)=\tanh(0.5)=0.462\).<br>
 Bước 2: \(h_2=\tanh(0.5\cdot1+0.8\cdot0.462)=\tanh(0.870)=0.701\).<br>
-Cùng đầu vào x = 1 nhưng \(h_2\ne h_1\), vì bước 2 còn "nhớ" bước 1.</div>
+Cùng một đầu vào mà bước 2 cho kết quả khác bước 1, vì bước 2 "nhớ" rằng đã thấy một chữ trước đó. Giống bạn đọc chữ "Nam" hai lần: lần hai bạn biết "à, nhắc lại tên đó".</div>
 
-<h4>2.4 Hàm loss: cross-entropy</h4>
-<p>Khi huấn luyện, ta biết ký tự đúng tiếp theo. Loss đo mức độ "ngạc nhiên" của mô hình trước đáp án đúng:</p>
-<div class="formula">\[ \mathcal L_t=-\log p_t(\text{ký tự đúng}),\qquad \mathcal L=\sum_t \mathcal L_t \]</div>
-<p>Mô hình cho đáp án đúng xác suất 1 thì loss = 0. Cho xác suất 0.5 thì loss = 1 (log₂). Cho xác suất rất nhỏ thì loss rất lớn. Cơ số log tuỳ đề: Buổi 2 dùng log₂, Buổi 3 dùng log₁₀, PyTorch dùng ln (xem mục 10).</p>
+<h4>2.3 Huấn luyện: dạy đoán chữ tiếp theo</h4>
+<p>Với chuỗi "hello": đọc h thì phải đoán e; đọc e thì phải đoán l; đọc l thì đoán l; đọc l thì đoán o. Ở mỗi bước, loss là cross-entropy với chữ đúng (Bài 0); loss cả chuỗi là tổng. Buổi 2 tính đúng hai bước đầu bằng tay: bước 1 mô hình cho chữ đúng "e" xác suất 0.205, nên loss = −log₂(0.205) = 2.285 bit.</p>
 
-<h4>2.5 Teacher forcing và non-teacher forcing</h4>
-<p>Ở bước 2 trở đi, đầu vào lấy từ đâu? Có hai cách:</p>
+<h4>2.4 Teacher forcing và non-teacher forcing: học có thầy kèm và tự làm</h4>
+<div class="story"><b>Tình huống.</b> Bạn tập đọc thuộc bài thơ. <b>Có thầy kèm</b>: mỗi khi bạn đọc sai một chữ, thầy nhắc chữ đúng để bạn đọc tiếp từ chữ đúng. <b>Tự làm</b>: đọc sai thì cứ thế đọc tiếp từ chữ sai của mình, và có thể lạc luôn cả đoạn sau.</div>
 <div class="table-wrap"><table>
-<tr><th></th><th>Teacher forcing</th><th>Non-teacher forcing (free-running)</th></tr>
-<tr><td>Đầu vào bước t+1</td><td>Ký tự <b>thật</b> của chuỗi (như có "thầy" nhắc bài)</td><td>Ký tự <b>mô hình vừa đoán</b> (argmax)</td></tr>
-<tr><td>Buổi 2, bước 2</td><td>\(x_2=e\) (chữ thứ 2 của "hello")</td><td>\(x_2=h\) (vì bước 1 đoán ra h)</td></tr>
-<tr><td>Nhãn để tính loss</td><td colspan="2"><b>Giống nhau ở cả hai</b>: luôn là ký tự thật kế tiếp (\(y_1=e,\ y_2=l\))</td></tr>
-<tr><td>Ưu điểm</td><td>Học nhanh, ổn định; tính song song được</td><td>Giống hệt lúc dùng thật</td></tr>
-<tr><td>Dùng ở</td><td>Lúc <b>train</b> (LAB 2, LAB 3)</td><td>Lúc <b>sinh / suy luận</b> (LAB 1 <code>sample</code>, LAB 2 <code>evaluate</code>)</td></tr>
+<tr><th></th><th>Teacher forcing (có thầy kèm)</th><th>Non-teacher forcing (tự làm)</th></tr>
+<tr><td>Đầu vào bước t+1</td><td>Chữ <b>thật</b> của chuỗi</td><td>Chữ <b>mô hình vừa đoán</b></td></tr>
+<tr><td>Buổi 2, bước 2</td><td>x₂ = e (chữ thứ 2 của "hello")</td><td>x₂ = h (bước 1 đoán ra h)</td></tr>
+<tr><td>Nhãn để chấm loss</td><td colspan="2"><b>Luôn là chữ thật kế tiếp</b>, ở cả hai chế độ (y₁ = e, y₂ = l)</td></tr>
+<tr><td>Khi nào dùng</td><td>Lúc <b>train</b>: học nhanh, ổn định (LAB 2, LAB 3)</td><td>Lúc <b>chạy thật</b>: không có đáp án để nhắc (LAB 1 <code>sample</code>, LAB 2 <code>evaluate</code>)</td></tr>
 </table></div>
-<p>Việc train bằng teacher forcing nhưng chạy thật bằng free-running gây ra <b>exposure bias</b>: mô hình chưa từng tập "sửa sai" khi đầu vào là chính lỗi của mình.</p>
+<p>Hệ quả: mô hình chỉ tập luyện trong điều kiện "luôn được nhắc đúng", nên khi chạy thật mà lỡ sai một chữ thì nó chưa từng học cách gỡ. Hiện tượng này gọi là <b>exposure bias</b>.</p>
 
-<h4>2.6 Huấn luyện: lan truyền ngược theo thời gian và vấn đề gradient</h4>
-<p>Loss là tổng qua các bước, nên khi tính đạo hàm phải đi ngược từ bước cuối về bước đầu (BPTT). Mỗi lần lùi một bước, gradient lại bị nhân với \(W_{hh}\) và đạo hàm của tanh. Nhân <b>cùng một hệ số</b> nhiều lần thì:</p>
+<h4>2.5 Vấn đề "tam sao thất bản": mất và bùng nổ gradient</h4>
+<div class="story"><b>Tình huống.</b> Trò chơi truyền tin: 20 người đứng thành hàng, thì thầm một câu từ người đầu đến người cuối. Đến cuối, câu thường đã méo mó hoặc mất hẳn. Khi RNN học, "tín hiệu sửa lỗi" (gradient) cũng phải truyền ngược qua từng bước như vậy.</div>
+<p>Mỗi lần lùi một bước, gradient bị nhân với cùng một hệ số (liên quan đến \(W_{hh}\) và đạo hàm tanh). Nhân lặp lại 20 lần:</p>
 <ul>
-  <li>Hệ số &lt; 1, ví dụ \(0.5^{20}\approx 10^{-6}\): gradient <b>tắt dần</b> (vanishing), mô hình không học được phụ thuộc xa.</li>
-  <li>Hệ số &gt; 1, ví dụ \(1.5^{20}\approx 3325\): gradient <b>bùng nổ</b> (exploding), tham số nhảy lung tung, loss thành NaN.</li>
+  <li>Hệ số 0.5: \(0.5^{20}\approx 0.000001\). Tín hiệu <b>tắt hẳn</b> (vanishing gradient): mô hình không học được quan hệ xa, như chuyện chọn "was" hay "were" trong "The cat, which ate already, <b>was</b> full".</li>
+  <li>Hệ số 1.5: \(1.5^{20}\approx 3325\). Tín hiệu <b>bùng nổ</b> (exploding gradient): trọng số nhảy loạn, loss thành NaN.</li>
 </ul>
-<p>Chữa bùng nổ bằng <b>gradient clipping</b>: LAB 1 kẹp từng phần tử vào [−5, 5]; LAB 3, 4 thu nhỏ cả vector khi chuẩn vượt 1.0. Chữa tắt dần bằng <b>GRU/LSTM</b>.</p>
-<p>Trong code (LAB 1): đạo hàm của softmax + cross-entropy theo điểm thô rất gọn, \(\partial\mathcal L/\partial s=\hat y-y\) (<code>dy[Y[t]] -= 1</code>); đạo hàm của tanh là \(1-h^2\) (<code>daraw = (1 - a*a) * da</code>).</p>
+<p><b>Chữa bùng nổ: gradient clipping.</b> Giống giới hạn tốc độ: bước đi không được quá dài. LAB 1 kẹp mỗi phần tử gradient vào [−5, 5]; LAB 3, LAB 4 thu nhỏ cả vector gradient nếu độ dài vượt 1. <b>Chữa tắt dần</b> thì cần kiến trúc khác: GRU/LSTM.</p>
 
-<h4>2.7 GRU và LSTM: thêm "van" điều tiết trí nhớ</h4>
-<p>Ý tưởng: thêm các <b>cổng</b> (gate), là những số trong khoảng 0–1 do hàm sigmoid σ sinh ra, quyết định giữ bao nhiêu trí nhớ cũ và nạp bao nhiêu thông tin mới.</p>
-<div class="formula">\[ \text{GRU: }\ \tilde c_t=\tanh(W_c[\Gamma_r\odot c_{t-1},x_t]+b_c),\quad \Gamma_u=\sigma(W_u[c_{t-1},x_t]+b_u),\quad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} \]</div>
+<h4>2.6 GRU và LSTM: thêm "van" để quyết định nhớ gì, quên gì</h4>
+<div class="story"><b>Tình huống.</b> Bạn ghi chép trong một buổi học dài. Không phải câu nào cũng ghi: câu quan trọng thì ghi đè vào vở, câu vặt thì bỏ qua và giữ nguyên ghi chú cũ. GRU/LSTM thêm các <b>cổng</b> (gate), mỗi cổng là một số từ 0 đến 1 (hàm sigmoid σ), như một chiếc van: 0 là đóng, 1 là mở.</div>
+<div class="formula">\[ \Gamma_u=\sigma(\cdots),\qquad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} \]</div>
+<p class="read">Đọc thành lời: trí nhớ mới = (độ mở van) × ghi chú mới đề xuất + (1 − độ mở van) × trí nhớ cũ.</p>
 <ul>
-  <li>\(\tilde c_t\): "ứng viên" trí nhớ mới. \(\Gamma_u\): cổng cập nhật. \(\Gamma_r\): cổng liên quan (quyết định dùng bao nhiêu trí nhớ cũ khi tạo ứng viên). \(\odot\): nhân từng phần tử.</li>
-  <li>\(\Gamma_u\approx 0\): \(c_t\approx c_{t-1}\), tức <b>giữ nguyên</b> trí nhớ. Ví dụ trong slide "The cat, which ate already, <b>was</b> full": thông tin "cat là số ít" được giữ qua cả mệnh đề phụ để chọn "was".</li>
+  <li>Van gần 0 (σ(−2) = 0.12): gần như <b>giữ nguyên</b> trí nhớ cũ. Thông tin "chủ ngữ số ít" được bảo toàn qua cả mệnh đề phụ, gradient cũng đi qua mà không bị nhân nhỏ.</li>
+  <li>Van gần 1 (σ(2) = 0.88): <b>ghi đè</b> bằng thông tin mới.</li>
 </ul>
-<div class="formula">\[ \text{LSTM: }\ c_t=\Gamma_u\odot\tilde c_t+\Gamma_f\odot c_{t-1},\qquad h_t=\Gamma_o\odot\tanh(c_t) \]</div>
-<p>LSTM tách thành cổng quên \(\Gamma_f\), cổng cập nhật \(\Gamma_u\) và cổng đầu ra \(\Gamma_o\). LAB 1.2 dùng <code>nn.LSTM</code> 2 tầng; LAB 2 dùng <code>nn.GRU</code>.</p>
-<p><b>Các dạng RNN</b> (slide): one-to-many (sinh nhạc), many-to-one (phân loại cảm xúc), many-to-many cùng độ dài (Buổi 2, LAB 1: mỗi bước đoán một ký tự), many-to-many khác độ dài (dịch máy, tức Seq2seq ở mục 3).</p>
+<p><b>GRU</b> có 2 cổng (cập nhật \(\Gamma_u\), liên quan \(\Gamma_r\)). <b>LSTM</b> có 3 cổng (quên \(\Gamma_f\), cập nhật \(\Gamma_u\), đầu ra \(\Gamma_o\)) và tách riêng ô nhớ \(c_t\) khỏi đầu ra \(h_t=\Gamma_o\odot\tanh(c_t)\). LAB 1.2 dùng <code>nn.LSTM</code> 2 tầng; LAB 2 dùng <code>nn.GRU</code>.</p>
+<h4>2.7 Các kiểu bài toán chuỗi (slide)</h4>
+<div class="table-wrap"><table>
+<tr><th>Kiểu</th><th>Ví dụ đời thường</th><th>Trong môn học</th></tr>
+<tr><td>Many-to-one</td><td>Đọc cả bài review rồi cho 1 nhãn: khen hay chê</td><td>Phân loại cảm xúc (Bài 6 dùng BERT)</td></tr>
+<tr><td>One-to-many</td><td>Cho 1 thể loại nhạc, sinh ra cả bản nhạc</td><td>–</td></tr>
+<tr><td>Many-to-many, cùng độ dài</td><td>Gắn nhãn từng từ: đâu là tên người</td><td>Buổi 2, LAB 1: mỗi bước đoán chữ kế</td></tr>
+<tr><td>Many-to-many, khác độ dài</td><td>Dịch câu</td><td>Seq2seq (Bài 3, LAB 2)</td></tr>
+</table></div>
+<details class="qa"><summary>Tự kiểm tra 1: Bỏ \(W_{hh}h_{t-1}\) khỏi công thức thì RNN còn "nhớ" không?</summary><div class="ans">Không. Mỗi bước chỉ phụ thuộc chữ đang đọc, giống như đọc mỗi trang mà quên hết các trang trước.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: Ở non-teacher forcing của Buổi 2, nhãn bước 2 là "h" hay "l"?</summary><div class="ans">Là "l", chữ thật thứ 3 của "hello". Chỉ đầu vào x₂ đổi thành "h"; đáp án để chấm không đổi.</div></details>
+<details class="qa"><summary>Tự kiểm tra 3: Gradient clipping có chữa được vanishing gradient không?</summary><div class="ans">Không. Clipping chỉ chặn trên (bùng nổ). Gradient quá nhỏ thì kẹp cũng không làm nó lớn lên; cần GRU/LSTM hoặc Transformer.</div></details>
 </section>
 
 <!-- ============================ T3 ============================ -->
 <section class="topic" id="t3">
-<h3>3. Seq2seq (encoder–decoder) và attention</h3>
+<h3>Bài 3 · Seq2seq (encoder–decoder) và attention</h3>
 <div class="tags"><span class="tag ex">Buổi 3</span><span class="tag lab">LAB 2</span><span class="tag">Slide: Transformer-RADL (trang 12–20)</span></div>
 
-<h4>3.1 Vấn đề: đầu vào và đầu ra dài khác nhau</h4>
-<p>Dịch "hello" (5 ký tự) sang "bonjour" (7 ký tự): RNN ở mục 2 đọc một ký tự thì nhả ra một ký tự nên không làm được. Cách giải giống một phiên dịch viên: <b>nghe hết câu</b>, rồi mới <b>nói câu dịch</b>.</p>
-<ol class="flow">
-  <li><b>Encoder</b> (một RNN) đọc lần lượt h, e, l, l, o, tạo ra các trạng thái \(h_1,\dots,h_5\). Trạng thái cuối \(h_5\) được coi là "bản tóm tắt" của cả câu (context vector).</li>
-  <li><b>Decoder</b> (một RNN khác, có trọng số riêng) khởi động bằng \(h_5\), nhận ký hiệu bắt đầu <code>START</code> và sinh ra "b".</li>
-  <li>Decoder nhận "b" (teacher forcing khi train) và sinh "o"; cứ thế cho tới "r", rồi <code>EOS</code>.</li>
-</ol>
-<div class="note"><b>Nút thắt cổ chai (bottleneck):</b> mọi thông tin của câu nguồn phải nhét vừa <b>một vector</b> \(h_5\). Câu dài 50 từ thì mất rất nhiều chi tiết. Đây là động lực cho attention.</div>
+<div class="story"><b>Tình huống.</b> Ở một hội nghị, phiên dịch viên nghe diễn giả nói <b>trọn một câu</b> tiếng Anh, ghi nhớ ý chính, rồi mới nói lại bằng tiếng Việt. Câu tiếng Việt có thể dài hoặc ngắn hơn, thứ tự từ có thể khác ("big red car" thành "chiếc xe hơi màu đỏ to"). Một RNN đọc một chữ thì nhả một chữ không làm được việc này. Cần hai phần: một phần <b>nghe</b> và một phần <b>nói</b>.</div>
 
-<h4>3.2 Attention: "nhìn lại" câu nguồn mỗi khi viết một từ</h4>
-<p>Khi viết từ tiếp theo, decoder được phép nhìn lại <b>mọi</b> trạng thái encoder và tự quyết định cần chú ý vào đâu. Làm theo 3 bước:</p>
-<ol>
-  <li><b>Chấm điểm</b> mức liên quan giữa trạng thái decoder hiện tại \(s_t\) và từng trạng thái encoder \(h_i\): \(e_i=\operatorname{score}(s_t,h_i)\).</li>
-  <li><b>Chuẩn hoá</b> điểm thành trọng số bằng softmax: \(\alpha_i=\dfrac{e^{e_i}}{\sum_j e^{e_j}}\). Các α dương và cộng lại bằng 1.</li>
-  <li><b>Trộn</b>: lấy trung bình có trọng số các \(h_i\) được vector ngữ cảnh \(c_t=\sum_i\alpha_i h_i\). Ghép \([s_t;c_t]\) rồi đưa qua lớp đầu ra: \(\hat y_t=\operatorname{softmax}(W[s_t;c_t])\).</li>
+<h4>3.1 Encoder nghe, decoder nói</h4>
+<ol class="flow">
+  <li><b>Encoder</b> (một RNN) đọc lần lượt câu nguồn: h, e, l, l, o, cập nhật trí nhớ thành \(h_1,\dots,h_5\). Trạng thái cuối \(h_5\) là "ghi nhớ ý chính" của cả câu (context vector).</li>
+  <li><b>Decoder</b> (một RNN <b>khác</b>, trọng số riêng) khởi động bằng \(h_5\), nhận tín hiệu bắt đầu <code>START</code> (trong Buổi 3 là vector 0) và nói ra chữ đầu: "b".</li>
+  <li>Decoder nhận "b" (teacher forcing khi train), nói "o"; nhận "o", nói "n"… cho tới <code>EOS</code>.</li>
 </ol>
-<div class="example"><b>Ví dụ nhỏ.</b> Hai trạng thái encoder \(h_1=[1,0]\), \(h_2=[0,1]\); trạng thái decoder \(s=[2,1]\); score là tích vô hướng.<br>
-Bước 1: \(e_1=s\cdot h_1=2\), \(e_2=s\cdot h_2=1\).<br>
-Bước 2: \(\alpha=\operatorname{softmax}(2,1)=[e^2,e^1]/(e^2+e^1)=[0.731,\ 0.269]\).<br>
-Bước 3: \(c=0.731\cdot[1,0]+0.269\cdot[0,1]=[0.731,\ 0.269]\). Ghép \([s;c]=[2,1,0.731,0.269]\), 4 chiều, nên ma trận đầu ra phải có 4 cột.</div>
+<div class="note"><b>Nút thắt cổ chai.</b> Hãy thử tóm tắt cả một chương sách vào đúng <b>một dòng tweet</b>, rồi đưa cho người khác dịch lại cả chương từ dòng tweet đó. Không thể đủ chi tiết! Seq2seq không có attention gặp đúng vấn đề này: mọi thông tin phải nén vào một vector \(h_5\) cố định, câu càng dài thì mất càng nhiều.</div>
+
+<h4>3.2 Attention: được phép nhìn lại sổ ghi chép</h4>
+<div class="story"><b>Tình huống.</b> Phiên dịch viên giỏi không chỉ nhớ ý chính. Họ ghi chép từng ý trong lúc nghe, và khi nói đến đâu thì <b>liếc lại đúng đoạn ghi chép liên quan</b>. Dịch "Tôi yêu Việt Nam" sang "I love Vietnam": lúc nói "love" thì tập trung vào "yêu", lúc nói "Vietnam" thì nhìn vào "Việt Nam". Attention cho decoder làm đúng việc đó: mỗi khi sinh một từ, nhìn lại <b>tất cả</b> \(h_1..h_5\) và tự chọn chỗ cần tập trung.</div>
+<p>Ba bước, mỗi bước có ý nghĩa rõ ràng:</p>
+<ol>
+  <li><b>Chấm điểm liên quan</b> giữa trạng thái decoder hiện tại \(s\) ("tôi đang định nói gì") và từng ghi chép \(h_i\) ("chỗ này nói gì"): \(e_i=s\cdot h_i\) (tích vô hướng, Bài 0).</li>
+  <li><b>Đổi điểm thành tỉ lệ chú ý</b> bằng softmax: \(\alpha_i=\dfrac{e^{e_i}}{\sum_j e^{e_j}}\); các α cộng lại bằng 1, như chia 100% sự chú ý.</li>
+  <li><b>Trộn ghi chép theo tỉ lệ</b>: \(c=\sum_i\alpha_i h_i\). Chỗ được chú ý nhiều đóng góp nhiều. Sau đó ghép \([s;c]\) (vừa "định nói gì" vừa "ghi chép liên quan") đưa vào lớp đầu ra.</li>
+</ol>
+<div class="example"><b>Ví dụ "Tôi yêu Việt Nam" → "I love Vietnam".</b> Lúc decoder chuẩn bị nói "love", giả sử điểm với ba ghi chép [Tôi, yêu, Việt Nam] là [0.5, 3, 0.2]. Softmax cho α = [0.072, <b>0.875</b>, 0.053]: 87.5% chú ý dồn vào "yêu". Vector ngữ cảnh c gần như chính là ghi chép của "yêu". Nếu vẽ các α của mọi bước thành bảng màu (heatmap) như LAB 2 làm, ta thấy một "đường chéo" nối từ nguồn với từ đích tương ứng.</div>
+<div class="example"><b>Ví dụ số nhỏ.</b> \(h_1=[1,0]\), \(h_2=[0,1]\), \(s=[2,1]\). Điểm: \(s\cdot h_1=2\), \(s\cdot h_2=1\). Softmax: α = [0.731, 0.269]. c = 0.731·[1,0] + 0.269·[0,1] = [0.731, 0.269]. Ghép [s; c] = [2, 1, 0.731, 0.269]: 4 chiều, nên ma trận đầu ra phải có 4 cột. Đó là lý do Buổi 3 có why 6×3 khi không attention và 6×6 khi có attention.</div>
 <div class="table-wrap"><table>
 <tr><th>Cách chấm điểm</th><th>Công thức</th><th>Dùng ở</th></tr>
-<tr><td>Dot-product (Luong)</td><td>\(s_t^\top h_i\)</td><td>Buổi 3 (tính tay)</td></tr>
-<tr><td>Additive (Bahdanau)</td><td>\(w^\top\tanh(W_q s_t + W_k h_i + b)\): một mạng nhỏ chấm điểm</td><td>LAB 2, lớp <code>AdditiveAttention</code></td></tr>
-<tr><td>Scaled dot-product</td><td>\(q^\top k/\sqrt{d_k}\)</td><td>Transformer (Buổi 4, LAB 3)</td></tr>
+<tr><td>Dot-product (Luong)</td><td>\(s^\top h_i\): rẻ, cần cùng số chiều</td><td>Buổi 3 (tính tay)</td></tr>
+<tr><td>Additive (Bahdanau)</td><td>\(w^\top\tanh(W_q s + W_k h_i + b)\): dùng một mạng nhỏ để chấm</td><td>LAB 2, lớp <code>AdditiveAttention</code></td></tr>
+<tr><td>Scaled dot-product</td><td>\(q^\top k/\sqrt{d_k}\)</td><td>Transformer (Bài 4)</td></tr>
 </table></div>
-<p>Theo ngôn ngữ của Transformer: trong cách làm của Buổi 3 và LAB 2, <b>query</b> là trạng thái decoder, còn <b>key = value</b> là các trạng thái encoder. (Slide 28 của Transformer-RADL ghi "Keys and Values are the same", nhưng câu "Queries are provided from encoder" trên slide không khớp với cách hai bài này tính; khi làm bài hãy theo cách tính của Buổi 3.) Ma trận các α vẽ thành <b>heatmap</b> (LAB 2) cho thấy từ đích nào "căn chỉnh" với từ nguồn nào.</p>
-<p>Cách tính đầy đủ bài Buổi 3 (hello → bonjour) có ở <a href="#ex3">Phần B, Buổi 3</a>.</p>
-</section>
-
-<!-- ============================ T4 ============================ -->
-<section class="topic" id="t4">
-<h3>4. Transformer và self-attention</h3>
-<div class="tags"><span class="tag ex">Buổi 4</span><span class="tag ex">Buổi 5</span><span class="tag ex">Bài 6–8</span><span class="tag lab">LAB 3</span><span class="tag">Slide: Transformer-RADL (trang 22–39)</span></div>
-
-<h4>4.1 Vì sao bỏ RNN?</h4>
-<p>RNN phải đọc tuần tự (bước 5 chờ bước 4), nên chậm. Thông tin từ đầu câu muốn tới cuối câu phải "chuyền tay" qua mọi bước, dễ bị mất. Transformer (2017, "Attention is all you need") cho <b>mọi token nhìn trực tiếp mọi token khác</b> trong một bước. Cách làm này tính song song được và nắm được quan hệ xa.</p>
-
-<h4>4.2 Query, Key, Value: ví dụ thư viện</h4>
-<p>Bạn vào thư viện với một <b>câu hỏi</b> (query). Mỗi cuốn sách có <b>nhãn trên gáy</b> (key) và <b>nội dung bên trong</b> (value). Bạn so câu hỏi với từng nhãn để biết cuốn nào liên quan, rồi đọc nội dung các cuốn đó, đọc kỹ cuốn liên quan nhiều và lướt cuốn liên quan ít.</p>
-<p>Trong self-attention, <b>mỗi token đóng cả ba vai</b>. Từ embedding \(e_i\) của token, nhân với ba ma trận học được:</p>
-<div class="formula">\[ q_i = e_i W_Q,\qquad k_i = e_i W_K,\qquad v_i = e_i W_V \]</div>
-<p>Buổi 4: \(e_i\) có 4 chiều (một hàng của ma trận WE), \(W_Q, W_K, W_V\) có kích thước 4×3, nên q, k, v có 3 chiều.</p>
-
-<h4>4.3 Năm bước tính self-attention cho một token</h4>
-<ol>
-  <li><b>Tính q, k, v</b> cho mọi token (độc lập, song song).</li>
-  <li><b>Điểm</b>: tích vô hướng của query của token đang xét với key của <b>mọi</b> token, kể cả chính nó: \(\text{score}_j=q_i\cdot k_j\).</li>
-  <li><b>Chia \(\sqrt{d_k}\)</b> (\(d_k\) là số chiều của key; Buổi 4 có \(d_k=3\), \(\sqrt3=1.732\)).</li>
-  <li><b>Softmax</b> trên các token có trong câu, được trọng số \(\alpha_j\).</li>
-  <li><b>Trộn</b>: \(z_i=\sum_j\alpha_j v_j\), là embedding ngữ cảnh của token i.</li>
-</ol>
-<div class="formula">\[ \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V \]</div>
-<p>Công thức ma trận này làm 5 bước trên cho <b>mọi token cùng lúc</b>: mỗi hàng của Q là một query; \(QK^\top\) cho bảng điểm (hàng = query, cột = key); softmax theo từng hàng; nhân V để trộn.</p>
-<div class="example"><b>Ví dụ 2 token, 2 chiều.</b> \(e_1=[1,0]\), \(e_2=[0,1]\), và cho đơn giản lấy \(W_Q=W_K=W_V=I\) (ma trận đơn vị), nên q = k = v = e.<br>
-Với token 1: điểm \(q_1\cdot k_1=1\), \(q_1\cdot k_2=0\). Chia \(\sqrt2\): [0.707, 0]. Softmax: \(e^{0.707}=2.028\), \(e^0=1\), nên α = [0.670, 0.330].<br>
-\(z_1=0.670\cdot[1,0]+0.330\cdot[0,1]=[0.670,\ 0.330]\). Token 1 giờ mang một phần thông tin của token 2.</div>
-
-<h4>4.4 Vì sao phải chia \(\sqrt{d_k}\)?</h4>
-<p>Tích vô hướng là tổng của \(d_k\) tích, nên số chiều lớn thì điểm lớn. Ví dụ với \(d_k=64\), điểm dễ chênh nhau cỡ 8; softmax của [8, 0] đã là [0.9997, 0.0003], gần như one-hot. Khi đó gradient gần 0 và mô hình khó học. Chia \(\sqrt{d_k}\) đưa điểm về thang vừa phải.</p>
-
-<h4>4.5 Embedding tĩnh và embedding ngữ cảnh</h4>
-<p>\(e_{\text{Tôi}}\) (một hàng của WE) <b>giống nhau trong mọi câu</b>, nên đó là embedding tĩnh, giống Word2Vec. Sau self-attention, \(z_{\text{Tôi}}\) <b>khác nhau theo câu</b>, vì softmax chỉ chạy trên các từ có mặt trong câu đó. Đây chính là điều Buổi 4 muốn bạn thấy bằng số: "Tôi" trong "Tôi thích bạn" khác "Tôi" trong "Tôi ghét bạn". Tương tự, "bank" (ngân hàng / bờ sông) có biểu diễn khác nhau tuỳ câu (slide BERT_MASK).</p>
-
-<h4>4.6 Các thành phần còn lại của Transformer</h4>
-<ul>
-  <li><b>Positional encoding</b>: attention <b>không biết thứ tự</b>. "Tôi thích bạn" và "bạn thích Tôi" cho ra cùng các z (bài tính tay không có phần này, nên "vừa" lặp hai lần cũng được đếm hai lần). Transformer cộng vào embedding một vector vị trí:
-  <div class="formula">\[ PE_{(pos,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big),\qquad PE_{(pos,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big) \]</div>
-  pos là vị trí token, i là chỉ số cặp chiều, d là số chiều embedding. Chiều chẵn dùng sin, chiều lẻ dùng cos, mỗi cặp một tần số khác nhau. LAB 3 viết đúng công thức này.</li>
-  <li><b>Multi-head</b>: chạy h bộ attention song song với các \(W_Q,W_K,W_V\) khác nhau (mỗi head \(d_k=d_{model}/h\); LAB 3: 256/8 = 32), để mỗi head bắt một kiểu quan hệ (cú pháp, đồng tham chiếu…). Sau đó nối các head lại và nhân \(W_O\).</li>
-  <li><b>Khối encoder</b>: Multi-head self-attention → cộng tắt (residual) + LayerNorm → mạng feed-forward 2 lớp → cộng tắt + LayerNorm. Xếp chồng N khối (LAB 3: 3 hoặc 6).</li>
-  <li><b>Khối decoder</b>: có thêm <b>masked</b> self-attention (không nhìn tương lai, mục 5) và <b>cross-attention</b> (query từ decoder, key/value từ đầu ra encoder, gọi là <code>memory</code> trong LAB 3).</li>
-</ul>
-<p>Cách tính đầy đủ Buổi 4 có ở <a href="#ex4">Phần B, Buổi 4</a>.</p>
-</section>
-
-<!-- ============================ T5 ============================ -->
-<section class="topic" id="t5">
-<h3>5. Attention mask: causal và padding</h3>
-<div class="tags"><span class="tag ex">Bài 8 (causal mask)</span><span class="tag lab">LAB 3</span><span class="tag lab">LAB 4</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Attention_Masks, BERT_MASK</span></div>
-
-<h4>5.1 Hai lý do cần "che"</h4>
-<p><b>(a) Padding.</b> Để chạy nhiều câu một lúc (một batch), mọi câu phải dài bằng nhau, nên câu ngắn được đệm thêm <code>[PAD]</code>:</p>
-<div class="table-wrap"><table>
-<tr><th>Câu</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
-<tr><td>A</td><td>[CLS]</td><td>the</td><td>[MASK]</td><td>drinks</td><td>milk</td><td>[SEP]</td><td>[PAD]</td></tr>
-<tr><td>C</td><td>[CLS]</td><td>birds</td><td>fly</td><td>high</td><td>[SEP]</td><td>[PAD]</td><td>[PAD]</td></tr>
-</table></div>
-<p>[PAD] không mang nội dung, nên không token nào được "chú ý" vào nó.</p>
-<p><b>(b) Causal (nhân quả).</b> Khi huấn luyện GPT, cả câu đích có sẵn, ví dụ "we study language models every day". Ở vị trí "models", mô hình phải đoán "every". Nếu cho nó nhìn thấy "every" thì nó chỉ việc chép. Vì vậy vị trí i chỉ được nhìn các vị trí \(j\le i\), đúng như lúc sinh thật, khi tương lai chưa tồn tại.</p>
-
-<h4>5.2 Cách che: cộng một số âm rất lớn trước softmax</h4>
-<div class="formula">\[ \text{score}'_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}} + M_{ij},\qquad M_{ij}=\begin{cases}0 &amp; \text{được phép nhìn}\\ -\infty\ \text{(hoặc } -10000) &amp; \text{bị chặn}\end{cases} \]</div>
-<p>Vì \(e^{-\infty}=0\) (và \(e^{-10000}\approx 0\)), vị trí bị chặn nhận trọng số 0 sau softmax. Mỗi thư viện chọn một hằng số: bài báo gốc dùng −∞, BERT cộng −10000, GPT-1 dùng −1e9, GPT-2 dùng −1e10.</p>
-<div class="note"><b>Bẫy:</b> đặt điểm = 0 <b>không</b> phải là chặn, vì \(e^0=1\) vẫn được cộng vào mẫu số.</div>
-
-<h4>5.3 Ví dụ trên slide, làm từng bước</h4>
-<p>Chuỗi <code>I like cats [PAD]</code>, query tại "like" (vị trí 1), \(q=[0.84,-0.57]\), \(d_k=2\).</p>
-<div class="table-wrap"><table>
-<tr><th>Key</th><th>k</th><th>q·k</th><th>/√2</th><th>Causal (j ≤ 1?)</th><th>Không phải PAD?</th><th>Giữ?</th><th>Điểm cuối</th><th>Trọng số</th></tr>
-<tr><td>I</td><td>[0.62, −0.41]</td><td class="num">0.7545</td><td class="num">0.5335</td><td>✓</td><td>✓</td><td>1</td><td class="num">0.5335</td><td class="num">0.7323</td></tr>
-<tr><td>like</td><td>[−0.28, 0.76]</td><td class="num">−0.6684</td><td class="num">−0.4726</td><td>✓</td><td>✓</td><td>1</td><td class="num">−0.4726</td><td class="num">0.2677</td></tr>
-<tr><td>cats</td><td>[0.91, −0.33]</td><td class="num">0.9525</td><td class="num">0.6735</td><td>✗ (tương lai)</td><td>✓</td><td>0</td><td class="num">−9999.33</td><td class="num">0</td></tr>
-<tr><td>[PAD]</td><td>[0.35, 0.92]</td><td class="num">−0.2304</td><td class="num">−0.1629</td><td>✗</td><td>✗</td><td>0</td><td class="num">−10000.16</td><td class="num">0</td></tr>
-</table></div>
-<p>Trọng số: \(e^{0.5335}=1.705\), \(e^{-0.4726}=0.623\), tổng 2.328, nên α = [0.7323, 0.2677, 0, 0]. Đầu ra \(z=0.7323\cdot v_I+0.2677\cdot v_{like}\approx(0.424,\ 0.395)\). "cats" có điểm thô cao nhất nhưng vẫn bị chặn vì là tương lai.</p>
-<p><b>Quy tắc kết hợp:</b> một ô bị chặn nếu vi phạm <b>causal HOẶC padding</b> (OR); được giữ khi thoả <b>cả hai</b> (AND).</p>
-<div class="widget" id="w-mask">
-  <div class="wtitle">Bộ tính · Vẽ ma trận mask (hàng = query, cột = key)</div>
-  <label>Token <input type="text" id="mask-tok" value="A B C [PAD] [PAD]" size="34"></label>
-  <label><input type="checkbox" id="mask-causal" checked> Causal</label>
-  <label><input type="checkbox" id="mask-pad" checked> Padding</label>
-  <div class="out" id="mask-out"></div>
-</div>
-
-<h4>5.4 Mask trong code: hai quy ước ngược nhau</h4>
-<div class="table-wrap"><table>
-<tr><th>Code</th><th>Ý nghĩa</th></tr>
-<tr><td><code>generate_square_subsequent_mask(sz)</code> (LAB 3)</td><td>Ma trận sz×sz: 0 ở trên và dưới đường chéo chính, <code>-inf</code> ở phía trên. Đây là causal mask cộng vào điểm.</td></tr>
-<tr><td><code>src_key_padding_mask = (src == pad_idx)</code> (PyTorch)</td><td><b>True = chặn</b> (vị trí PAD)</td></tr>
-<tr><td><code>attention_mask</code> (HuggingFace, LAB 4–6)</td><td><b>1 = token thật</b>, 0 = PAD. Ngược với PyTorch; LAB 3 QA phải đổi bằng <code>(attention_mask == 0)</code>.</td></tr>
-</table></div>
-<div class="note"><b>[MASK] ≠ attention mask.</b> Token <code>[MASK]</code> của BERT chỉ <b>che nội dung</b>: vị trí đó vẫn tham gia attention bình thường (vẫn nhìn và được nhìn). Attention mask mới là thứ đưa trọng số về 0.</div>
+<p>Trong cách tính của Buổi 3 và LAB 2: <b>query</b> là trạng thái decoder; <b>key = value</b> là các ghi chép \(h_i\) của encoder. Slide 28 có ghi "Keys and Values are the same". Kết quả Buổi 3: có attention thì tổng loss hai từ đầu giảm từ 1.936 xuống 1.445, và xác suất đúng của chữ "o" tăng từ 0.076 lên 0.373. Cách tính đầy đủ ở <a href="#ex3">Phần B, Buổi 3</a>.</p>
+<details class="qa"><summary>Tự kiểm tra 1: Nếu mọi điểm attention bằng nhau thì c là gì?</summary><div class="ans">Trung bình cộng của mọi \(h_i\): chú ý đều, không tập trung vào đâu.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: Vì sao từ thứ nhất "b" dùng \(h_6\) chứ không dùng \(h_5\)?</summary><div class="ans">\(h_5\) là trí nhớ của encoder. Decoder phải chạy một bước (nhận START, khởi động từ \(h_5\)) để ra trạng thái của chính nó, \(h_6\); từ đầu tiên được sinh từ \(h_6\).</div></details>
 </section>

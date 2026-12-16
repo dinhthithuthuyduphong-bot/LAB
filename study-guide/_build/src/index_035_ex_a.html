@@ -5,7 +5,7 @@
 <!-- ============================ EX1 ============================ -->
 <section class="topic" id="ex1">
 <h3>Buổi 1 · LM mức ký tự: đếm tần suất và sinh từ bằng số ngẫu nhiên</h3>
-<div class="tags"><span class="tag ex">Exercises/1-LM</span><span class="tag">Lý thuyết: mục 1</span></div>
+<div class="tags"><span class="tag ex">Exercises/1-LM</span><span class="tag">Bài giảng 1</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Cho corpus 42 từ (hello, helllo, helo, …) và dãy 34 số ngẫu nhiên từ 1 đến 100. Xây mô hình ngôn ngữ mức ký tự bằng cách đếm, rồi dùng lần lượt từng số để sinh từng ký tự (kể cả ký tự kết thúc <code>eos</code>). Tìm <b>3 từ đầu tiên</b> được sinh ra.</p>
 <h4>Cách nghĩ</h4>
@@ -87,7 +87,7 @@
 <!-- ============================ EX2 ============================ -->
 <section class="topic" id="ex2">
 <h3>Buổi 2 · RNN: lan truyền tiến, teacher forcing và non-teacher forcing</h3>
-<div class="tags"><span class="tag ex">Exercises/2-RNN</span><span class="tag">Lý thuyết: mục 2</span></div>
+<div class="tags"><span class="tag ex">Exercises/2-RNN</span><span class="tag">Bài giảng 2</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Chuỗi huấn luyện "hello"; từ điển h, e, l, o (one-hot 4 chiều); trạng thái ẩn 3 chiều; cho sẵn wxh (3×4), whh (3×3), bias (0.567001 ở cả 3 thành phần), why (4×3), h0 = 0. Hỏi:</p>
 <ul>
@@ -150,7 +150,7 @@
 <!-- ============================ EX3 ============================ -->
 <section class="topic" id="ex3">
 <h3>Buổi 3 · Seq2seq: loss của 2 từ đầu, không và có attention</h3>
-<div class="tags"><span class="tag ex">Exercises/3-Seq2seq</span><span class="tag">Lý thuyết: mục 3</span></div>
+<div class="tags"><span class="tag ex">Exercises/3-Seq2seq</span><span class="tag">Bài giảng 3</span></div>
 <h4>Đề hỏi gì?</h4>
 <p>Dịch "hello" sang "bonjour". Encoder dùng đúng trọng số Buổi 2. Decoder có từ điển 6 ký tự b, o, n, j, u, r (one-hot 6 chiều), wxh giải mã (3×6), whh giải mã (3×3), bias 0.567001; why 6×3 (không attention) hoặc 6×6 (có attention). Tính <b>loss của 2 từ đầu tiên</b> (b, o) trong hai trường hợp.</p>
 <h4>Cách nghĩ</h4>

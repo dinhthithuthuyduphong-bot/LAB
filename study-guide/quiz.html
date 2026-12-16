@@ -143,7 +143,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13.5px;border-top:1px solid 
 <div class="q" data-answer="1"><div class="qh"><span class="qtag">Decoding</span></div>
 <p class="stem">So với temperature T = 1, khi đặt T = 0.5 thì phân bố <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><mi mathvariant="normal">/</mi><mi>T</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{softmax}(z/T)</annotation></semantics></math></span></p>
 <ol class="opts"><li>Phẳng hơn, token hiếm được chọn nhiều hơn</li><li>Nhọn hơn, token có logit cao càng được ưu tiên</li><li>Giữ nguyên mọi xác suất</li><li>Đảo ngược thứ hạng các token</li></ol>
-<div class="sol" hidden>Chia logit cho T &lt; 1 làm khoảng cách giữa các logit lớn ra, nên phân bố nhọn hơn và gần greedy hơn. T &gt; 1 thì ngược lại. Thứ hạng các token không đổi. Thử với bộ tính ở mục 1 của trang lý thuyết.</div></div>
+<div class="sol" hidden>Chia logit cho T &lt; 1 làm khoảng cách giữa các logit lớn ra, nên phân bố nhọn hơn và gần greedy hơn. T &gt; 1 thì ngược lại. Thứ hạng các token không đổi. Thử với bộ tính ở Bài 1 của trang lý thuyết.</div></div>
 
 <div class="q" data-answer="1"><div class="qh"><span class="qtag">LAB 5</span></div>
 <p class="stem"><code>top_p=0.95</code> trong <code>model.generate</code> nghĩa là</p>

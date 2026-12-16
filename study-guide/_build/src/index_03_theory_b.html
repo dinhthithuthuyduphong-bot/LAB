@@ -1,171 +1,141 @@
 
+<!-- ============================ T4 ============================ -->
+<section class="topic" id="t4">
+<h3>Bài 4 · Transformer và self-attention</h3>
+<div class="tags"><span class="tag ex">Buổi 4</span><span class="tag ex">Buổi 5</span><span class="tag ex">Bài 6–8</span><span class="tag lab">LAB 3</span><span class="tag">Slide: Transformer-RADL (trang 22–39)</span></div>
+
+<div class="story"><b>Tình huống.</b> Một lớp 30 người cần thống nhất ý kiến. Cách 1 (giống RNN): truyền giấy từ bàn đầu xuống bàn cuối, mỗi người đọc giấy rồi viết thêm ý mình. Vừa chậm (người cuối phải chờ 29 người), vừa dễ mất ý của bàn đầu. Cách 2 (giống Transformer): cả lớp <b>họp chung</b>, ai cũng nghe trực tiếp mọi người khác và tự quyết định nên chú ý ý kiến của ai. Nhanh hơn, vì mọi người cùng nghe song song, và không ai bị "tam sao thất bản". Đó là ý tưởng của bài báo "Attention is all you need" (2017).</div>
+
+<h4>4.1 Query, Key, Value qua ví dụ tìm hàng trên Shopee</h4>
+<div class="story">Bạn gõ ô tìm kiếm "áo khoác nam chống nước". Đó là <b>Query</b>, thứ bạn đang tìm. Mỗi sản phẩm có một <b>tiêu đề</b> ("Áo gió nam 2 lớp chống nước"), đó là <b>Key</b>: hệ thống so query với key để chấm độ khớp. Khi đã biết sản phẩm nào khớp, thứ bạn thật sự nhận được là <b>thông tin chi tiết</b> của sản phẩm (giá, ảnh, mô tả), đó là <b>Value</b>. Key dùng để <b>so</b>, value dùng để <b>lấy</b>; hai thứ có thể khác nhau.</div>
+<p>Trong self-attention, <b>mỗi từ trong câu vừa là người tìm, vừa là món hàng</b>. Từ embedding \(e_i\) (Bài 0), nhân với ba ma trận học được để tạo ra ba "vai":</p>
+<div class="formula">\[ q_i = e_i W_Q\ \ (\text{tôi đang tìm gì}),\qquad k_i = e_i W_K\ \ (\text{tôi có nhãn gì}),\qquad v_i = e_i W_V\ \ (\text{tôi mang nội dung gì}) \]</div>
+<p>Buổi 4: \(e_i\) là một hàng 4 số của WE; \(W_Q, W_K, W_V\) là bảng 4×3, nên q, k, v đều có 3 số.</p>
+
+<h4>4.2 Năm bước, giảng qua câu "Con mèo đuổi con chuột vì nó đói"</h4>
+<p>Đọc tới chữ "<b>nó</b>", ta cần biết "nó" là mèo hay chuột. Self-attention trả lời bằng 5 bước:</p>
+<ol>
+  <li><b>Mọi từ tạo q, k, v</b>, làm cùng lúc được, không ai chờ ai.</li>
+  <li><b>"nó" đem query của mình so với key của từng từ</b> (tích vô hướng): \(\text{score}_j=q_{\text{nó}}\cdot k_j\). Mô hình đã học được rằng chủ thể đi với "đói" thường là kẻ đi săn, nên điểm với "mèo" cao.</li>
+  <li><b>Chia \(\sqrt{d_k}\)</b> để các điểm không quá lớn (giải thích ở 4.3).</li>
+  <li><b>Softmax</b> thành tỉ lệ chú ý, ví dụ mèo 0.63, chuột 0.26, các từ khác 0.11.</li>
+  <li><b>Trộn value</b>: \(z_{\text{nó}}=\sum_j\alpha_jv_j\). Vector mới của "nó" mang phần lớn nội dung của "mèo", nên các lớp sau "hiểu" rằng nó chính là con mèo.</li>
+</ol>
+<div class="formula">\[ \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V \]</div>
+<p class="read">Đọc thành lời: xếp query của mọi từ thành các hàng của Q; nhân với Kᵀ được <b>bảng điểm</b> (hàng = người hỏi, cột = người được hỏi); chia √dₖ; softmax theo từng hàng; nhân V để mỗi hàng thành một vector đã "trộn". Công thức này làm 5 bước trên cho cả câu cùng lúc.</p>
+<div class="example"><b>Ví dụ tính tay 2 từ, 2 chiều.</b> \(e_1=[1,0]\), \(e_2=[0,1]\); để dễ, cho \(W_Q=W_K=W_V=I\) (ma trận đơn vị), nên q = k = v = e.<br>
+Từ 1: điểm \(q_1\cdot k_1=1\), \(q_1\cdot k_2=0\). Chia √2 được [0.707, 0]. Softmax: \(e^{0.707}=2.028\), \(e^0=1\), nên α = [0.670, 0.330].<br>
+\(z_1=0.670\cdot[1,0]+0.330\cdot[0,1]=[0.670,\ 0.330]\): từ 1 vẫn giữ phần lớn là chính nó, nhưng đã "thấm" 33% nội dung của từ 2.</div>
+
+<h4>4.3 Vì sao chia \(\sqrt{d_k}\)?</h4>
+<p>Tích vô hướng là tổng của \(d_k\) tích nhỏ. Vector dài 64 chiều thì điểm thường chênh nhau cỡ 8. Softmax của [8, 0] là [0.9997, 0.0003]: gần như dồn hết vào một chỗ. Giống một giám khảo chấm theo thang 1000 điểm thay vì thang 10: chênh lệch nhỏ cũng thành khoảng cách khổng lồ, và mô hình gần như không nhận được tín hiệu học (gradient gần 0). Chia \(\sqrt{d_k}\) đưa điểm về thang vừa phải. Buổi 4: \(d_k=3\), chia cho 1.732.</p>
+
+<h4>4.4 Từ giống nhau nhưng nghĩa khác: embedding theo ngữ cảnh</h4>
+<p>"Con <b>chuột</b> chạy qua bếp" và "Bấm <b>chuột</b> phải để mở menu": embedding tĩnh của "chuột" (một hàng của WE) giống hệt nhau ở hai câu. Nhưng sau self-attention, câu 1 "chuột" thấm nghĩa của "chạy", "bếp", còn câu 2 thấm nghĩa của "bấm", "menu", nên hai vector z khác nhau. Đây đúng là điều <b>Buổi 4</b> muốn bạn tự tay thấy: \(e_{\text{Tôi}}\) giống nhau, nhưng \(z_{\text{Tôi}}\) trong "Tôi thích bạn" khác "Tôi ghét bạn", vì softmax chỉ chạy trên các từ <b>có mặt trong câu</b>. Slide BERT_MASK cũng có ví dụ "bank" (ngân hàng / bờ sông).</p>
+
+<h4>4.5 Ba mảnh ghép còn lại</h4>
+<p><b>(a) Positional encoding: thứ tự từ.</b> "Chó cắn người" và "Người cắn chó" có cùng ba từ. Attention thuần tuý <b>không phân biệt được thứ tự</b> (như bài tính tay Buổi 4: đổi chỗ các từ không đổi kết quả). Giải pháp: cộng vào mỗi embedding một vector "số thứ tự ghế" đặc trưng cho vị trí:</p>
+<div class="formula">\[ PE_{(pos,2i)}=\sin\!\Big(\frac{pos}{10000^{2i/d}}\Big),\qquad PE_{(pos,2i+1)}=\cos\!\Big(\frac{pos}{10000^{2i/d}}\Big) \]</div>
+<p>Mỗi cặp chiều là một "kim đồng hồ" quay với tốc độ khác nhau. Kết hợp nhiều kim cho mỗi vị trí một "giờ" duy nhất, giống kim giây, kim phút, kim giờ cùng nhau cho biết chính xác thời điểm. LAB 3 viết đúng công thức này.</p>
+<p><b>(b) Multi-head: nhiều giám khảo.</b> Một cuộc thi có nhiều giám khảo, mỗi người chấm một tiêu chí (giọng hát, biểu cảm, trang phục). Multi-head chạy h bộ attention song song với các \(W_Q,W_K,W_V\) khác nhau: một head có thể chú ý quan hệ chủ–vị, một head chú ý đại từ "nó" trỏ về đâu. Mỗi head có \(d_k=d_{model}/h\) (LAB 3: 256/8 = 32); kết quả các head được nối lại.</p>
+<p><b>(c) Khối encoder/decoder.</b> Encoder = [self-attention → cộng tắt + chuẩn hoá → mạng feed-forward 2 lớp → cộng tắt + chuẩn hoá], xếp chồng N lần (LAB 3: 3 hoặc 6). "Cộng tắt" (residual) là giữ lại bản gốc rồi cộng thêm phần mới, giống sửa bài bằng cách ghi chú thêm thay vì xoá viết lại. Decoder có thêm <b>masked</b> self-attention (Bài 5) và <b>cross-attention</b>: decoder hỏi (query), encoder trả lời (key/value); trong LAB 3 phần trả lời này gọi là <code>memory</code>.</p>
+<p>Cách giải đầy đủ Buổi 4 ở <a href="#ex4">Phần B, Buổi 4</a>.</p>
+<details class="qa"><summary>Tự kiểm tra 1: Trong Buổi 4, câu 3 có hai chữ "vừa". Chúng được tính mấy lần trong softmax?</summary><div class="ans">Hai lần: mỗi vị trí là một token riêng, cùng q, k, v (không có positional encoding nên giống hệt nhau). Vì vậy chúng đóng góp gấp đôi.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: Key và Value khác nhau ở vai trò gì?</summary><div class="ans">Key dùng để <b>so khớp</b> với query (quyết định trọng số); value là <b>nội dung được trộn</b> vào kết quả. Như tiêu đề sản phẩm và thông tin chi tiết sản phẩm.</div></details>
+<details class="qa"><summary>Tự kiểm tra 3: Bỏ positional encoding thì "Chó cắn người" và "Người cắn chó" có ra vector giống nhau không?</summary><div class="ans">Có (với self-attention thuần): mỗi từ có cùng q, k, v và cùng tập từ để nhìn, nên z của từng từ giống nhau, chỉ khác thứ tự hàng.</div></details>
+</section>
+
+<!-- ============================ T5 ============================ -->
+<section class="topic" id="t5">
+<h3>Bài 5 · Attention mask: che những gì không được nhìn</h3>
+<div class="tags"><span class="tag ex">Bài 8 (causal mask)</span><span class="tag lab">LAB 3</span><span class="tag lab">LAB 4</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Attention_Masks, BERT_MASK</span></div>
+
+<div class="story"><b>Tình huống 1: phòng thi.</b> Đề luyện tập có cả đáp án ở trang sau. Nếu học sinh được lật trang sau trong lúc làm, điểm sẽ cao nhưng chẳng học được gì; đến kỳ thi thật (không có đáp án) thì trượt. Giám thị phải <b>che phần đáp án</b>. Khi train GPT, câu đích đã nằm sẵn trong dữ liệu; nếu không che, vị trí "models" sẽ nhìn thấy chữ tiếp theo "every" và chỉ việc chép. Đó là lý do cần <b>causal mask</b>: vị trí i chỉ được nhìn các vị trí ≤ i.</div>
+<div class="story"><b>Tình huống 2: xe khách.</b> Một chuyến xe 7 ghế mà chỉ có 5 khách: 2 ghế trống. Khi chạy nhiều câu cùng lúc (một batch), mọi câu phải "dài bằng nhau" nên câu ngắn được độn thêm <code>[PAD]</code>, như ghế trống. Không ai nên "nói chuyện với ghế trống", nên cần <b>padding mask</b>.</div>
+
+<h4>5.1 Che bằng cách nào?</h4>
+<p>Ý tưởng: trước softmax, cộng vào điểm của các ô bị cấm một số âm <b>rất lớn</b>. Vì \(e^{-\infty}=0\) và \(e^{-10000}\approx0\), các ô đó nhận trọng số 0, như bị xoá khỏi danh sách.</p>
+<div class="formula">\[ \text{điểm}'_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}} + M_{ij},\qquad M_{ij}=\begin{cases}0 &amp; \text{được nhìn}\\ -\infty\ \text{(hoặc } -10000) &amp; \text{bị cấm}\end{cases} \]</div>
+<p>Mỗi thư viện chọn một hằng số khác nhau (slide): bài báo gốc dùng −∞, BERT cộng −10000, GPT-1 dùng −1e9, GPT-2 dùng −1e10.</p>
+<div class="note"><b>Bẫy phổ biến:</b> đặt điểm bằng 0 <b>không</b> phải là che, vì \(e^0=1\) vẫn được cộng vào mẫu số. Ô đó vẫn nhận trọng số như mọi ô khác.</div>
+
+<h4>5.2 Ví dụ trên slide, giải từng bước</h4>
+<p>Chuỗi <code>I like cats [PAD]</code>; đang xét vị trí "like" (vị trí 1) để đoán chữ tiếp theo "cats". q = [0.84, −0.57], \(d_k=2\).</p>
+<div class="table-wrap"><table>
+<tr><th>Key</th><th>q·k</th><th>/√2</th><th>Tương lai?</th><th>PAD?</th><th>Giữ?</th><th>Điểm cuối</th><th>Trọng số</th></tr>
+<tr><td>I</td><td class="num">0.7545</td><td class="num">0.5335</td><td>không</td><td>không</td><td>✓</td><td class="num">0.5335</td><td class="num">0.7323</td></tr>
+<tr><td>like</td><td class="num">−0.6684</td><td class="num">−0.4726</td><td>không (chính nó)</td><td>không</td><td>✓</td><td class="num">−0.4726</td><td class="num">0.2677</td></tr>
+<tr><td>cats</td><td class="num">0.9525</td><td class="num">0.6735</td><td><b>có</b></td><td>không</td><td>✗</td><td class="num">−9999.33</td><td class="num">0</td></tr>
+<tr><td>[PAD]</td><td class="num">−0.2304</td><td class="num">−0.1629</td><td>có</td><td><b>có</b></td><td>✗</td><td class="num">−10000.16</td><td class="num">0</td></tr>
+</table></div>
+<p>\(e^{0.5335}=1.705\), \(e^{-0.4726}=0.623\), tổng 2.328, nên trọng số [0.7323, 0.2677, 0, 0], và \(z\approx(0.424,\ 0.395)\). Điều đáng chú ý: "cats" có điểm thô <b>cao nhất</b> (vì nó chính là đáp án!) nhưng vẫn bị che. Đó chính là "không cho nhìn trộm đáp án".</p>
+<p><b>Quy tắc kết hợp:</b> ô bị cấm nếu vi phạm <b>causal HOẶC padding</b>; được giữ khi thoả <b>cả hai</b>.</p>
+<div class="widget" id="w-mask">
+  <div class="wtitle">Bộ tính · Vẽ ma trận mask (hàng = người hỏi, cột = người được nhìn)</div>
+  <label>Token <input type="text" id="mask-tok" value="A B C [PAD] [PAD]" size="34"></label>
+  <label><input type="checkbox" id="mask-causal" checked> Causal</label>
+  <label><input type="checkbox" id="mask-pad" checked> Padding</label>
+  <div class="out" id="mask-out"></div>
+</div>
+
+<h4>5.3 [MASK] và attention mask: hai thứ trùng tên, khác hẳn nhau</h4>
+<div class="table-wrap"><table>
+<tr><th></th><th>Token [MASK] (BERT)</th><th>Attention mask</th></tr>
+<tr><td>Ví dụ đời thường</td><td>Bài điền từ: "Tôi ___ phở". Ô trống vẫn nằm trong câu, bạn vẫn nhìn được nó và nhìn quanh nó</td><td>Tấm bìa che hẳn một phần trang giấy: không được nhìn chỗ đó</td></tr>
+<tr><td>Tác dụng</td><td>Che <b>nội dung</b> của một từ (thay bằng embedding của [MASK])</td><td>Cấm <b>nhìn</b> vị trí đó (trọng số = 0)</td></tr>
+<tr><td>Vị trí đó còn tham gia attention?</td><td><b>Có</b>: vẫn nhìn và được nhìn</td><td><b>Không</b></td></tr>
+</table></div>
+
+<h4>5.4 Trong code: hai quy ước ngược nhau</h4>
+<ul>
+  <li><code>generate_square_subsequent_mask(n)</code> (LAB 3): ma trận n×n, 0 ở trên và dưới đường chéo, −∞ ở phía trên. Đây là causal mask dạng "cộng vào điểm".</li>
+  <li>PyTorch <code>src_key_padding_mask = (src == pad_idx)</code>: <b>True nghĩa là che</b>.</li>
+  <li>HuggingFace <code>attention_mask</code> (LAB 4–6): <b>1 nghĩa là token thật</b> (được nhìn), 0 là PAD. Ngược với PyTorch; LAB 3 QA phải đổi bằng <code>attention_mask == 0</code>.</li>
+</ul>
+<details class="qa"><summary>Tự kiểm tra 1: Với 5 token "A B C [PAD] [PAD]", hàng của "B" được nhìn những cột nào?</summary><div class="ans">A và B. C bị chặn vì là tương lai; hai [PAD] bị chặn vì vừa là tương lai vừa là PAD.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: BERT có cần causal mask không? Vì sao?</summary><div class="ans">Không. BERT đoán từ bị che bằng ngữ cảnh <b>cả hai phía</b>, đáp án đã bị [MASK] che nội dung nên không thể chép. BERT chỉ cần padding mask.</div></details>
+</section>
+
 <!-- ============================ T6 ============================ -->
 <section class="topic" id="t6">
-<h3>6. BERT: encoder-only và Masked Language Model</h3>
+<h3>Bài 6 · BERT: học hiểu bằng trò "điền vào chỗ trống"</h3>
 <div class="tags"><span class="tag ex">Buổi 5</span><span class="tag ex">Bài 6 (BERT sentiment)</span><span class="tag lab">LAB 3 (QA)</span><span class="tag lab">LAB 4</span><span class="tag">Slide: BERT_MASK, Transformer-RADL</span></div>
 
-<h4>6.1 Ý tưởng "tiền huấn luyện rồi tinh chỉnh"</h4>
-<p>Thay vì train từ đầu cho từng bài toán (phân loại, hỏi đáp…), ta làm hai giai đoạn:</p>
-<ol>
-  <li><b>Tiền huấn luyện (pre-training)</b> trên rất nhiều văn bản <b>không cần nhãn</b>, bằng một bài tập tự tạo nhãn (ví dụ che một từ rồi đoán lại). Mô hình học được "hiểu biết ngôn ngữ" chung.</li>
-  <li><b>Tinh chỉnh (fine-tuning)</b> trên một tập nhỏ có nhãn của bài toán cụ thể, chỉ cần thêm một lớp đầu ra nhỏ.</li>
-</ol>
-<p>BERT (Google, 2018) = <b>B</b>idirectional <b>E</b>ncoder <b>R</b>epresentations from <b>T</b>ransformers: chỉ dùng phần <b>encoder</b> của Transformer, và mỗi token nhìn được <b>cả bên trái lẫn bên phải</b> (hai chiều, không có causal mask).</p>
-<div class="table-wrap"><table>
-<tr><th>Họ kiến trúc</th><th>Ví dụ</th><th>Mỗi token nhìn</th><th>Bài tập tiền huấn luyện</th><th>Mạnh ở</th></tr>
-<tr><td>Encoder-only</td><td>BERT, PhoBERT (LAB 4)</td><td>Cả hai phía</td><td>MLM (+ NSP)</td><td>Hiểu: phân loại, QA trích đoạn, kiểm tra chính tả</td></tr>
-<tr><td>Decoder-only</td><td>GPT, GPT-2 (LAB 5)</td><td>Chỉ bên trái</td><td>Đoán token kế tiếp</td><td>Sinh văn bản</td></tr>
-<tr><td>Encoder–decoder</td><td>T5, BART, BARTpho (LAB 6), MarianMT (LAB 3)</td><td>Encoder: hai phía; decoder: bên trái + nhìn encoder</td><td>Khử nhiễu, dịch</td><td>Dịch, tóm tắt</td></tr>
-</table></div>
+<div class="story"><b>Tình huống.</b> Sinh viên y học 2 năm đại cương (giải phẫu, sinh lý…) rồi mới học chuyên khoa vài tháng. Phần đại cương tốn công nhưng dùng chung cho mọi chuyên khoa; phần chuyên khoa thì ngắn vì đã có nền. BERT làm y hệt: <b>tiền huấn luyện</b> (pre-training) một lần trên hàng tỉ câu để "hiểu tiếng", rồi <b>tinh chỉnh</b> (fine-tuning) nhanh cho từng việc cụ thể (phân loại, hỏi đáp, kiểm tra chính tả…).</div>
 
-<h4>6.2 Đầu vào của BERT</h4>
-<ol>
-  <li><b>Tách token</b>: WordPiece (BERT) hoặc BPE (PhoBERT; token con có đuôi <code>@@</code>). Thêm token đặc biệt: <code>[CLS]</code> ở đầu, <code>[SEP]</code> ở cuối mỗi câu, <code>[PAD]</code> để đệm.</li>
-  <li><b>Tra bảng embedding</b>: token ID chỉ là <b>số thứ tự hàng</b>. Ví dụ "milk" có ID 2 thì lấy hàng 2 của bảng. Nhân one-hot với ma trận cũng cho đúng hàng đó.</li>
-  <li><b>Cộng ba vector</b>: token embedding + position embedding (vị trí) + segment embedding (thuộc câu A hay B), rồi qua LayerNorm và dropout.</li>
-</ol>
-
-<h4>6.3 Masked Language Model (MLM): điền vào chỗ trống</h4>
-<p>Câu gốc "the cat drinks milk", đầu vào "the [MASK] drinks milk", nhãn là "cat". BERT phải dùng ngữ cảnh <b>hai phía</b> ("the … drinks milk") để đoán. Nhiều từ có thể hợp, nhưng nhãn vẫn là từ gốc, và đoán sai thì bị phạt bằng cross-entropy.</p>
-<div class="formula">\[ \mathcal L_{MLM}=-\sum_{i\in\mathcal M}\log P(x_i\mid \tilde{x}),\qquad P(\cdot\mid\tilde x)=\operatorname{softmax}(W_y\,z_i) \]</div>
-<ul><li>\(\mathcal M\): tập vị trí được chọn để đoán. \(\tilde x\): câu sau khi che. \(z_i\): vector ngữ cảnh ở vị trí i. \(W_y\): ma trận chiếu ra từ vựng.</li></ul>
-<p><b>Quy tắc 15% và 80/10/10:</b> chọn khoảng 15% vị trí để đoán. Trong số đó, 80% thay bằng [MASK], 10% thay bằng một từ ngẫu nhiên ("the table drinks milk"), 10% giữ nguyên ("the cat drinks milk"). Nhãn luôn là từ gốc. Lý do: lúc fine-tune đầu vào không bao giờ có [MASK], nên không để mô hình chỉ quen với [MASK].</p>
-<div class="key"><b>[MASK] có embedding riêng</b>, được học như mọi từ khác (trong bert-base-uncased, ID của [MASK] là 103), chứ <b>không phải vector 0</b>. Trong bài tính tay Buổi 5, Thầy quy ước [MASK] = one-hot toàn 1, vì vector 0 làm q = 0 và attention chia đều, "phi lý". Cách giải đầy đủ ở <a href="#ex5">Phần B, Buổi 5</a>.</div>
-
-<h4>6.4 Fine-tune BERT cho các bài toán</h4>
+<h4>6.1 Học gì khi chưa có nhãn? Tự tạo đề bài từ văn bản</h4>
+<p>Văn bản trên mạng không có ai gắn nhãn. BERT tự tạo bài tập bằng cách <b>xoá bớt từ</b> rồi tự đoán lại, giống bài tập tiếng Anh "fill in the blank":</p>
+<div class="example"><b>Ví dụ.</b> Câu gốc "the cat drinks milk", đề cho BERT "the [MASK] drinks milk", đáp án "cat". Muốn đoán đúng, BERT phải hiểu "drinks milk" cần một con vật, và "the" đứng trước danh từ. Ở đây phải nhìn <b>cả hai phía</b> của chỗ trống, vì vậy BERT là mô hình <b>hai chiều</b> (Bidirectional). Tên đầy đủ: Bidirectional Encoder Representations from Transformers: chỉ dùng phần encoder của Transformer, không có causal mask.</div>
+<div class="formula">\[ \mathcal L_{MLM}=-\sum_{i\in\text{chỗ bị che}}\log P(\text{từ gốc}_i\mid\text{câu đã che}) \]</div>
+<p class="read">Đọc thành lời: cộng cross-entropy ở <b>các chỗ bị che</b>; các chỗ không che thì không tính loss.</p>
+<p><b>Quy tắc 15% và 80/10/10.</b> Chọn khoảng 15% từ để làm đề. Trong số đó:</p>
 <ul>
-  <li><b>Phân loại câu</b> (Bài 6: cảm xúc). Lấy vector ngữ cảnh của <code>[CLS]</code>: qua self-attention, [CLS] đã "nhìn" mọi từ nên tóm được nghĩa cả câu. Nhân với ma trận đầu ra (2 lớp: positive/negative), softmax, rồi tính cross-entropy với nhãn.</li>
-  <li><b>QA trích đoạn</b> (LAB 3b, LAB 4.2). Đầu vào: <code>[CLS] câu hỏi [SEP] đoạn văn [SEP]</code>. Mỗi token nhận 2 điểm: "có phải điểm bắt đầu đáp án?" và "có phải điểm kết thúc?". Softmax theo chiều vị trí; loss = CE(start) + CE(end). Ví dụ đoạn "… Phạm Văn Đồng giữ chức Thủ tướng …": đáp án "Thủ tướng" có start là token "Thủ", end là token "tướng".</li>
-  <li><b>Dùng thẳng đầu MLM</b> (LAB 4.1, kiểm tra chính tả). Che từng từ; nếu từ gốc có xác suất quá thấp thì nghi là lỗi.</li>
+  <li>80% thay bằng [MASK]: "the [MASK] drinks milk".</li>
+  <li>10% thay bằng một từ ngẫu nhiên: "the table drinks milk". Mô hình phải nhận ra "table" sai ngữ cảnh.</li>
+  <li>10% giữ nguyên: "the cat drinks milk". Mô hình vẫn phải chắc rằng "cat" đúng.</li>
 </ul>
-</section>
+<p>Lý do: lúc dùng thật (fine-tune), câu đầu vào không bao giờ có [MASK]. Nếu luôn train bằng [MASK] thì mô hình "lệch tủ". Ví dụ trên 100 vị trí: khoảng 15 vị trí làm đề, khoảng 12 vị trí thật sự thành [MASK].</p>
+<div class="key"><b>[MASK] có vector embedding riêng</b>, được học như mọi từ (ID 103 trong bert-base-uncased), <b>không phải vector 0</b>. Trong bài tính tay Buổi 5, Thầy quy ước [MASK] = one-hot toàn 1, vì vector 0 làm q = 0 và attention chia đều, "phi lý". Cách giải chi tiết ở <a href="#ex5">Phần B, Buổi 5</a>.</div>
 
-<!-- ============================ T7 ============================ -->
-<section class="topic" id="t7">
-<h3>7. GPT: causal LM, instruction tuning, soft prompt</h3>
-<div class="tags"><span class="tag ex">Bài 7–8 (BK-GPT)</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Transformer-RADL, GenAI, 7_Exercises_GPT</span></div>
-
-<h4>7.1 GPT học thế nào</h4>
-<p>GPT = <b>G</b>enerative <b>P</b>re-trained <b>T</b>ransformer: chỉ dùng phần <b>decoder</b>, có causal mask. Bài tập tiền huấn luyện là <b>đoán token kế tiếp</b> ở mọi vị trí. Slide GenAI minh hoạ bằng câu "My favorite food is a bagel with cream cheese":</p>
-<div class="table-wrap"><table>
-<tr><th>Đầu vào (A)</th><th>Phải đoán (B)</th></tr>
-<tr><td>My favorite food is a</td><td>bagel</td></tr>
-<tr><td>My favorite food is a bagel</td><td>with</td></tr>
-<tr><td>My favorite food is a bagel with</td><td>cream</td></tr>
-<tr><td>My favorite food is a bagel with cream</td><td>cheese</td></tr>
-</table></div>
-<p>Nhờ causal mask, cả bảng trên được học trong <b>một lượt forward</b>: vị trí t chỉ nhìn các token ≤ t, và nhãn của nó là token t+1.</p>
-<div class="formula">\[ \mathcal L_{CLM}=-\sum_{t=1}^{T}\log P(x_t\mid x_{\lt t}) \]</div>
-<p>Trong code HuggingFace (LAB 5): <code>labels = input_ids</code>, PAD thành −100, và <b>mô hình tự dịch nhãn sang trái một vị trí</b> khi tính loss.</p>
-
-<h4>7.2 Từ mô hình đoán chữ đến trợ lý trả lời câu hỏi</h4>
-<ul>
-  <li><b>Pre-training</b> học từ hàng trăm tỉ từ, nên mô hình biết viết tiếp văn bản.</li>
-  <li><b>Fine-tuning</b> học từ "1000s to 10,000s of words" (vài nghìn đến vài chục nghìn từ, theo slide) để đổi hành vi; ví dụ trên slide là "What a wonderful chocolate cake".</li>
-  <li><b>Instruction tuning</b> fine-tune trên cặp (lời nhắc → câu trả lời mong muốn). Bài BK-GPT: khi nhận "Hello" phải trả lời "It's me you're looking for?".</li>
-</ul>
-
-<h4>7.3 Hard prompt và soft prompt</h4>
-<p><b>Hard prompt</b> là chuỗi token thật ("Hello"), mỗi token tra một hàng embedding cố định. <b>Soft prompt</b> (prompt tuning) là <b>một vector số thực</b>, không ứng với từ nào, được học bằng gradient và đưa thẳng vào mô hình thay cho các token prompt. Mô hình gốc giữ nguyên, chỉ học vector này, nên đây là một dạng PEFT (mục 9). Bài 7–8 câu 3 cho soft prompt [0.29, 0.33, 0.88].</p>
-
-<h4>7.4 Mô hình hoá bước sinh trong bài tính tay</h4>
-<p>Trong bài BK-GPT, ta cần "một vị trí chờ sinh" sau prompt. Bài giải mẫu (file <code>7_Exercises_GPT_Explaination(Lan2).pdf</code> trong <code>Siles/</code>, bài làm của một học viên, không phải đáp án chính thức) thêm một token <code>MASK</code> vào cuối, cho [MASK] = <b>vector 0</b>, tính attention tại vị trí đó (query của nó nhìn mọi token trước nó), rồi nhân ma trận đầu ra \(W_O\) để ra phân bố từ tiếp theo. Bài 8 có 5 vị trí MASK và yêu cầu áp causal mask, lấy token cuối. Cách giải chi tiết ở <a href="#ex7">Phần B, bài 7–8</a>.</p>
-<div class="note">Hai quy ước [MASK] trong tài liệu khác nhau: Buổi 5 (lời Thầy) dùng <b>toàn 1</b>, còn bài giải mẫu bài GPT dùng <b>vector 0</b>. Khi làm bài, ghi rõ mình dùng quy ước nào và cơ số log nào.</div>
-</section>
-
-<!-- ============================ T8 ============================ -->
-<section class="topic" id="t8">
-<h3>8. BART/BARTpho và fine-tune mô hình seq2seq</h3>
-<div class="tags"><span class="tag lab">LAB 3 (Eng–Vi)</span><span class="tag lab">LAB 6</span><span class="tag">Slide: Transformer-RADL (From BERT to BART, BARTpho)</span></div>
-<h4>8.1 Vì sao cần BART?</h4>
-<p>BERT hiểu tốt nhưng <b>không sinh được</b> văn bản. GPT sinh tốt nhưng chỉ nhìn một chiều. <b>BART</b> ghép cả hai: <b>encoder hai chiều</b> (như BERT) đọc câu nguồn, <b>decoder tự hồi quy</b> (như GPT) viết câu đích, nối với nhau bằng cross-attention.</p>
-<h4>8.2 Tiền huấn luyện kiểu "khử nhiễu"</h4>
-<p>Làm hỏng văn bản rồi bắt mô hình khôi phục bản gốc (denoising autoencoder). Một số cách làm hỏng: che token ("A [MASK] C"), xoá token ("A C"), che cả một đoạn bằng một [MASK] (text infilling), đảo thứ tự câu. Vì phải sinh lại đầy đủ, BART học được cả hiểu lẫn viết.</p>
-<p><b>BARTpho</b> là BART tiền huấn luyện cho tiếng Việt. Slide ghi nó "more powerful if the target language has similar language to Vietnamese (Chinese, Bahnaric, etc.)", tức tiếng Trung, tiếng Ba Na. LAB 6 fine-tune checkpoint <code>FiveC/BartTay</code> để dịch Tày → Việt (nhánh tên LAB6-BARTpho; code không ghi rõ kiến trúc của checkpoint này, chỉ nạp bằng <code>AutoModelForSeq2SeqLM</code>).</p>
-<h4>8.3 Fine-tune seq2seq trong HuggingFace: ba chi tiết hay bị hỏi</h4>
+<h4>6.2 Đầu vào của BERT trông như thế nào</h4>
+<p>Ví dụ: <code>[CLS] the [MASK] drinks milk [SEP] [PAD]</code></p>
 <ol>
-  <li><code>tokenizer(nguồn, text_target=đích)</code> tạo <code>labels</code> cho decoder.</li>
-  <li>Token PAD trong labels được đổi thành <b>−100</b>, vì <code>CrossEntropyLoss</code> mặc định bỏ qua nhãn −100.</li>
-  <li><code>DataCollatorForSeq2Seq</code> tự tạo <code>decoder_input_ids</code> bằng cách dịch labels sang phải (teacher forcing). Khi đánh giá, <code>predict_with_generate=True</code> gọi <code>generate()</code> để sinh câu thật, nhờ đó mới tính được BLEU.</li>
+  <li><b>Tách từ</b>: WordPiece (BERT) hoặc BPE (PhoBERT; mảnh con có đuôi <code>@@</code>). Từ lạ bị chẻ thành mảnh nhỏ, nên không bao giờ có từ "không biết".</li>
+  <li><b>Tra bảng</b>: mỗi mảnh có một số ID và lấy đúng hàng ID đó trong bảng embedding (Bài 0).</li>
+  <li><b>Cộng ba vector</b>: nghĩa của từ + vị trí trong câu + thuộc câu A hay câu B. Ba thông tin được cộng gộp vào một vector.</li>
 </ol>
-<h4>8.4 Ba optimizer so sánh trong LAB 6</h4>
-<p>Mọi optimizer đều đi ngược hướng gradient g; chúng khác nhau ở cách "điều chỉnh bước đi":</p>
-<div class="table-wrap"><table>
-<tr><th>Optimizer</th><th>Ý tưởng</th><th>Ghi chú</th></tr>
-<tr><td>AdamW</td><td>Nhớ trung bình gradient (\(m\), giống quán tính) và trung bình bình phương gradient (\(v\), để chia bước theo từng tham số); weight decay tách riêng: \(\theta\leftarrow\theta-\eta\big(\hat m/(\sqrt{\hat v}+\epsilon)+\lambda\theta\big)\)</td><td>Mặc định của Trainer, ổn định</td></tr>
-<tr><td>Adafactor</td><td>Giống Adam nhưng không lưu cả ma trận \(v\), chỉ lưu tổng theo hàng và theo cột</td><td>Tiết kiệm bộ nhớ; hay dùng cho T5/BART</td></tr>
-<tr><td>RMSprop</td><td>Chỉ chia bước theo \(\sqrt v\): \(\theta\leftarrow\theta-\eta\,g/(\sqrt v+\epsilon)\), không có quán tính \(m\)</td><td>LAB 6 so sánh bằng thực nghiệm (BLEU, chrF, độ dao động loss); tài liệu không đưa kết luận sẵn</td></tr>
-</table></div>
-</section>
 
-<!-- ============================ T9 ============================ -->
-<section class="topic" id="t9">
-<h3>9. Phân rã ma trận, PEFT và LoRA</h3>
-<div class="tags"><span class="tag lab">LAB 7</span><span class="tag">Slide: PEFT and LoRA</span></div>
-<h4>9.1 Vấn đề: fine-tune toàn bộ quá đắt</h4>
-<p>Một mô hình 7 tỉ tham số: fine-tune toàn bộ cần GPU lớn (A100/H100); mỗi tác vụ lưu một bản sao 14 GB trở lên; mô hình dễ <b>quên</b> kiến thức cũ (catastrophic forgetting). <b>PEFT</b> (Parameter-Efficient Fine-Tuning) chỉ cập nhật dưới 1% tham số.</p>
+<h4>6.3 Tinh chỉnh BERT cho việc cụ thể</h4>
+<p><b>(a) Phân loại câu: [CLS] như lớp trưởng tổng hợp ý kiến.</b> Token [CLS] đứng đầu, không mang nghĩa riêng. Qua self-attention, nó "nghe" mọi từ trong câu, nên vector của nó trở thành bản tóm tắt cả câu. Thêm một lớp nhỏ biến vector [CLS] thành 2 điểm (khen/chê), softmax, cross-entropy. Đây chính là <a href="#ex6">Bài tập 6</a>.</p>
+<p><b>(b) Hỏi đáp trích đoạn: dùng bút dạ quang.</b> Đưa vào <code>[CLS] câu hỏi [SEP] đoạn văn [SEP]</code>. Mô hình không viết câu trả lời mà <b>đánh dấu đoạn đáp án</b> trong văn bản: mỗi token có 2 điểm, "có phải chỗ bắt đầu tô?" và "có phải chỗ kết thúc tô?".</p>
+<div class="example"><b>Ví dụ.</b> Câu hỏi "Phạm Văn Đồng giữ chức vụ gì?", đoạn văn "…Phạm Văn Đồng giữ chức Thủ tướng…". Đáp án đúng: start = token "Thủ", end = token "tướng". Loss = CE(start) + CE(end). LAB 3b tự xây mô hình này; LAB 4.2 fine-tune PhoBERT.</div>
+<p><b>(c) Dùng thẳng khả năng điền từ: kiểm tra chính tả.</b> Che từng từ một; nếu từ gốc có xác suất quá thấp so với ngữ cảnh thì nghi là lỗi. "Bánh mì là một loại đồ <b>án</b>…": BERT cho "ăn" xác suất 0.43 nhưng "án" chỉ khoảng 0.000001. Đây là LAB 4.1.</p>
 <div class="table-wrap"><table>
-<tr><th>Phương pháp</th><th>Học gì</th><th>Độ trễ suy luận</th></tr>
-<tr><td>Adapter</td><td>Lớp nhỏ chèn giữa các khối</td><td>Tăng</td></tr>
-<tr><td>Prompt/Prefix tuning</td><td>"Token ảo" (soft prompt)</td><td>Rất ít</td></tr>
-<tr><td>BitFit</td><td>Chỉ bias</td><td>Không</td></tr>
-<tr><td><b>LoRA</b></td><td>Hai ma trận hạng thấp A, B</td><td>Không (gộp được)</td></tr>
-<tr><td>QLoRA</td><td>LoRA trên mô hình nén 4-bit</td><td>Hơi tăng</td></tr>
+<tr><th>Họ mô hình</th><th>Ví dụ</th><th>Mỗi từ nhìn</th><th>Bài tập tiền huấn luyện</th><th>Ví von</th></tr>
+<tr><td>Encoder-only</td><td>BERT, PhoBERT</td><td>Cả hai phía</td><td>Điền vào chỗ trống</td><td>Người đọc hiểu giỏi</td></tr>
+<tr><td>Decoder-only</td><td>GPT</td><td>Chỉ bên trái</td><td>Đoán từ tiếp theo</td><td>Người viết tiếp giỏi</td></tr>
+<tr><td>Encoder–decoder</td><td>BART, T5, MarianMT</td><td>Encoder hai phía, decoder bên trái</td><td>Sửa văn bản bị làm hỏng / dịch</td><td>Biên dịch viên</td></tr>
 </table></div>
-<h4>9.2 Ma trận hạng thấp là gì?</h4>
-<p>Một ma trận lớn có thể viết thành <b>tích của hai ma trận "mỏng"</b>. Ví dụ ma trận 3×3 hạng 1:</p>
-<div class="formula">\[ \begin{bmatrix}2&amp;4&amp;6\\1&amp;2&amp;3\\3&amp;6&amp;9\end{bmatrix}=\begin{bmatrix}2\\1\\3\end{bmatrix}\begin{bmatrix}1&amp;2&amp;3\end{bmatrix} \]</div>
-<p>Thay vì lưu 9 số, chỉ cần 3 + 3 = 6 số. Tổng quát: ma trận d×k hạng r cần \(r(d+k)\) số thay vì \(dk\). Khi r nhỏ thì tiết kiệm rất nhiều.</p>
-<p><b>SVD</b> (LAB 7) tìm xấp xỉ hạng r tốt nhất: \(W=U\Sigma V^\top\). Giữ r giá trị kỳ dị lớn nhất (các "hướng quan trọng nhất"):</p>
-<div class="formula">\[ W \approx \underbrace{U_r\Sigma_r}_{A\ (d\times r)}\ \underbrace{V_r^\top}_{B\ (r\times k)}\qquad\text{LAB 7: } 400\times10\ \to\ 400\cdot3+3\cdot10=1230 \text{ số (thay vì 4000)} \]</div>
-<h4>9.3 LoRA</h4>
-<p>Quan sát: khi fine-tune, <b>phần thay đổi</b> \(\Delta W\) của trọng số thường có hạng thấp. Vì vậy giữ nguyên \(W_0\) và chỉ học phần thay đổi dưới dạng tích hai ma trận mỏng:</p>
-<div class="formula">\[ W = W_0 + \frac{\alpha}{r}\,B A,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k},\ r\ll\min(d,k) \]</div>
-<ul>
-  <li>\(W_0\): trọng số gốc, <b>đóng băng</b>. A, B: phần duy nhất được học. \(\alpha/r\): hệ số tỉ lệ.</li>
-  <li>Khởi tạo A ngẫu nhiên, B = 0, nên ban đầu \(\Delta W=0\) và mô hình chạy y như bản gốc.</li>
-  <li>Sau khi train, gộp \(W=W_0+\frac{\alpha}{r}BA\) thành một ma trận, nên <b>không thêm độ trễ</b>. Đổi tác vụ chỉ cần thay cặp A, B nhỏ (slide gọi là "giấy ghi chú").</li>
-</ul>
-<div class="example"><b>Ví dụ:</b> \(d=k=4096,\ r=8\). Fine-tune toàn bộ: \(4096^2=16\,777\,216\) tham số. LoRA: \(8\times(4096+4096)=65\,536\), chỉ 0.39%.</div>
-<div class="widget" id="w-lora">
-  <div class="wtitle">Bộ tính · Số tham số: full fine-tune và LoRA</div>
-  <label>d <input type="number" id="lora-d" value="4096" min="1" style="width:90px"></label>
-  <label>k <input type="number" id="lora-k" value="4096" min="1" style="width:90px"></label>
-  <label>r <input type="number" id="lora-r" value="8" min="1" style="width:70px"></label>
-  <div class="out" id="lora-out"></div>
-</div>
-<div class="note">LAB 7 phân rã <b>cả W</b> rồi cập nhật A, B. LoRA thì <b>giữ \(W_0\)</b> và chỉ học phần cộng thêm BA. Câu hỏi "LAB 7 khác LoRA ở đâu" rất dễ được hỏi.</div>
-</section>
-
-<!-- ============================ T10 ============================ -->
-<section class="topic" id="t10">
-<h3>10. Hàm loss và các độ đo đánh giá</h3>
-<div class="tags"><span class="tag ex">Buổi 1–5</span><span class="tag lab">Tất cả LAB</span></div>
-<h4>10.1 Cross-entropy và cơ số log</h4>
-<div class="formula">\[ \mathcal L=-\sum_{c} y_c\log \hat y_c = -\log \hat y_{\text{đúng}} \quad(\text{vì } y \text{ là one-hot: chỉ một } y_c=1) \]</div>
-<p>Cùng một xác suất, mỗi cơ số log cho một con số khác nhau. Đề nào dùng cơ số nào thì phải theo đúng:</p>
-<div class="table-wrap"><table>
-<tr><th>Nơi dùng</th><th>Cơ số</th><th>p = 0.25 thì loss bằng</th></tr>
-<tr><td>Buổi 2 (RNN), Excel <code>=-LOG(p,2)</code></td><td>2 (bit)</td><td>2</td></tr>
-<tr><td>Buổi 3, bài GPT, Excel <code>=-LOG(p)</code></td><td>10</td><td>0.602</td></tr>
-<tr><td>Buổi 5, PyTorch, mọi LAB</td><td>e (ln)</td><td>1.386</td></tr>
-</table></div>
-<p>Đổi qua lại: \(\log_2 p=\ln p/\ln 2\), \(\log_{10}p=\ln p/\ln 10\). Trong PyTorch, <code>CrossEntropyLoss</code> = <code>log_softmax</code> + <code>NLLLoss</code> và nhận <b>logit</b> (chưa softmax). Đưa xác suất đã softmax vào là sai.</p>
-<h4>10.2 Perplexity</h4>
-<div class="formula">\[ \mathrm{PPL}=\exp\!\Big(\frac1T\sum_{t=1}^T -\ln p(x_t\mid x_{\lt t})\Big) \]</div>
-<p>Hiểu là: trung bình mỗi bước, mô hình phân vân như phải chọn đều giữa PPL lựa chọn. Ví dụ loss trung bình = ln 20 ≈ 3.0 thì PPL = 20. LAB 5 in <code>math.exp(eval_loss)</code>.</p>
-<h4>10.3 BLEU (dịch máy)</h4>
-<p>Đếm xem các cụm 1, 2, 3, 4 từ (n-gram) của câu dịch có trong câu tham chiếu không (precision \(p_n\)), rồi lấy trung bình nhân và nhân <b>phạt câu ngắn</b> BP:</p>
-<div class="formula">\[ \mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\sum_{n=1}^{4}\tfrac14\log p_n\Big),\qquad \mathrm{BP}=\min\big(1,\ e^{1-r/c}\big) \]</div>
-<p>c là độ dài câu dịch, r là độ dài câu tham chiếu. <b>Ví dụ unigram:</b> tham chiếu "the cat is on the mat", câu dịch "the cat the cat". Unigram khớp có cắt theo số lần xuất hiện: "the" tối đa 2, "cat" tối đa 1, nên được 3/4 = 0.75. Câu dịch 4 từ, ngắn hơn 6 từ, nên \(\mathrm{BP}=e^{1-6/4}=0.607\).</p>
-<h4>10.4 Các độ đo khác</h4>
-<div class="table-wrap"><table>
-<tr><th>Độ đo</th><th>Cách tính</th><th>LAB</th></tr>
-<tr><td>chrF</td><td>F-score trên n-gram <b>ký tự</b>; ổn hơn BLEU với câu rất ngắn và ngôn ngữ nhiều dấu</td><td>LAB 6</td></tr>
-<tr><td>ROUGE-L</td><td>F-score dựa trên dãy con chung dài nhất (LCS)</td><td>LAB 3</td></tr>
-<tr><td>Token accuracy</td><td>Tỉ lệ vị trí trùng khớp với câu tham chiếu</td><td>LAB 2</td></tr>
-<tr><td>Exact Match</td><td>1 nếu đáp án (đã chuẩn hoá) trùng hoàn toàn</td><td>LAB 3, LAB 4.2</td></tr>
-<tr><td>F1 (QA)</td><td>\(P=\frac{\#\text{chung}}{\#\text{dự đoán}}\), \(R=\frac{\#\text{chung}}{\#\text{đáp án}}\), \(F1=\frac{2PR}{P+R}\). Ví dụ "chức Thủ tướng" so với "Thủ tướng": P = 2/3, R = 1, F1 = 0.8</td><td>LAB 3, LAB 4.2</td></tr>
-<tr><td>Precision / Recall phát hiện lỗi</td><td>Trong các từ bị báo lỗi, bao nhiêu sai thật / trong các từ sai thật, bắt được bao nhiêu</td><td>LAB 4.1</td></tr>
-</table></div>
+<details class="qa"><summary>Tự kiểm tra 1: Vì sao không luôn thay bằng [MASK] mà có 10% để nguyên?</summary><div class="ans">Để mô hình không chỉ "giỏi khi thấy [MASK]". Lúc dùng thật không có [MASK], nên mô hình phải biểu diễn tốt cả các từ bình thường.</div></details>
+<details class="qa"><summary>Tự kiểm tra 2: BERT có viết được một câu trả lời mới không?</summary><div class="ans">Không trực tiếp. BERT chỉ hiểu và chấm điểm (phân loại, tô đoạn văn có sẵn, điền từ). Muốn sinh câu mới cần GPT hoặc BART.</div></details>
 </section>

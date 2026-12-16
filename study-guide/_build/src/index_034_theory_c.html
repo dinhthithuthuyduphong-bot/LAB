@@ -1,0 +1,204 @@
+
+<!-- ============================ T7 ============================ -->
+<section class="topic" id="t7">
+<h3>Bài 7 · GPT: viết tiếp, làm theo chỉ dẫn, soft prompt</h3>
+<div class="tags"><span class="tag ex">Bài 7–8 (BK-GPT)</span><span class="tag lab">LAB 5</span><span class="tag">Slide: Transformer-RADL, GenAI, 7_Exercises_GPT</span></div>
+
+<div class="story"><b>Tình huống.</b> Trò chơi "viết tiếp câu chuyện": mỗi người chỉ được đọc phần đã viết rồi viết thêm một chữ. GPT là một người chơi đã đọc gần như cả Internet. Nó <b>chỉ nhìn được bên trái</b> (phần đã viết), không bao giờ nhìn trước. Đó chính là causal mask ở Bài 5. Tên đầy đủ: Generative Pre-trained Transformer, chỉ dùng phần <b>decoder</b>.</div>
+
+<h4>7.1 Học từ một câu được rất nhiều bài tập</h4>
+<p>Slide GenAI dùng câu "My favorite food is a bagel with cream cheese". Từ <b>một câu</b> này tạo ra cả loạt câu hỏi:</p>
+<div class="table-wrap"><table>
+<tr><th>Đã biết (đầu vào)</th><th>Phải đoán</th></tr>
+<tr><td>My favorite food is a</td><td>bagel</td></tr>
+<tr><td>My favorite food is a bagel</td><td>with</td></tr>
+<tr><td>My favorite food is a bagel with</td><td>cream</td></tr>
+<tr><td>My favorite food is a bagel with cream</td><td>cheese</td></tr>
+</table></div>
+<p>Nhờ causal mask, mọi dòng trên được học <b>trong một lượt tính</b>: vị trí t chỉ thấy các từ ≤ t và bị chấm điểm với từ t+1.</p>
+<div class="formula">\[ \mathcal L=-\sum_{t}\log P(x_t\mid x_1,\dots,x_{t-1}) \]</div>
+<p class="read">Đọc thành lời: cộng cross-entropy của việc đoán từng từ khi chỉ biết các từ đứng trước nó.</p>
+<p>Trong code (LAB 5): <code>labels = input_ids</code>, và mô hình tự <b>lệch nhãn sang trái một vị trí</b> khi tính loss, nên bạn không phải tự cắt như LAB 3. Vị trí PAD được đánh nhãn −100 để bỏ qua.</p>
+
+<h4>7.2 Từ "máy viết tiếp" thành "trợ lý biết nghe lời"</h4>
+<div class="story"><b>Tình huống.</b> Một người đã đọc hết thư viện (pre-training) rất giỏi viết tiếp câu, nhưng hỏi "Thủ đô của Pháp là gì?" thì có thể viết tiếp thành "…và thủ đô của Đức là gì?" như một danh sách câu hỏi, vì Internet đầy các danh sách như vậy. Muốn họ trả lời đúng câu hỏi, cần một đợt <b>đào tạo nghiệp vụ</b>: cho xem hàng nghìn cặp (câu hỏi → câu trả lời mẫu).</div>
+<ul>
+  <li><b>Pre-training</b>: hàng trăm tỉ từ (slide: "100Bs of words"), nên biết ngôn ngữ và kiến thức chung.</li>
+  <li><b>Fine-tuning</b>: vài nghìn đến vài chục nghìn từ (slide: "1000s to 10,000s of words"), để đổi hành vi theo ý muốn.</li>
+  <li><b>Instruction tuning</b>: fine-tune bằng cặp (chỉ dẫn → đáp ứng). Bài BK-GPT: nhận "Hello" thì phải trả lời "It's me you're looking for?".</li>
+</ul>
+
+<h4>7.3 Hard prompt và soft prompt</h4>
+<div class="story"><b>Tình huống.</b> Muốn nhân viên làm báo cáo theo mẫu, bạn có thể <b>viết một tờ hướng dẫn dài</b> bằng lời (hard prompt). Hoặc bạn huấn luyện ra một "mật mã" ngắn mà nhân viên đã quen: chỉ cần đưa ra là họ hiểu phải làm gì (soft prompt). Mật mã đó không phải từ tiếng Việt nào; nó được <b>tinh chỉnh dần</b> cho tới khi hiệu quả nhất.</div>
+<ul>
+  <li><b>Hard prompt</b>: chuỗi token thật ("Hello"), mỗi token tra một hàng embedding cố định.</li>
+  <li><b>Soft prompt</b>: một vector số thực (Bài 7–8: [0.29, 0.33, 0.88]) đưa thẳng vào mô hình. Không ứng với từ nào; được học bằng gradient trong khi <b>toàn bộ mô hình giữ nguyên</b>. Đây là một kiểu PEFT (Bài 9), rất rẻ.</li>
+</ul>
+
+<h4>7.4 Bài tính tay BK-GPT mô phỏng bước "sinh" thế nào</h4>
+<p>Để có "chỗ" cho từ sắp sinh, bài giải mẫu thêm một token <code>MASK</code> sau prompt và cho nó là <b>vector 0</b>. Vị trí đó dùng attention nhìn các token trước nó, được vector z; nhân \(W_O\) ra 6 điểm cho 6 từ; softmax; loss của từ đúng. Bài 8 thêm causal mask và lấy token cuối. Hệ quả thú vị: vì q của MASK = 0, mọi điểm bằng 0 và trọng số <b>chia đều</b> (Tự kiểm tra 2 của Bài 0). Cách giải đầy đủ ở <a href="#ex7">Phần B, bài 7–8</a>.</p>
+<div class="note">Hai quy ước [MASK] trong tài liệu khác nhau: Buổi 5 (lời Thầy) dùng <b>toàn 1</b>; bài giải mẫu bài GPT (bài làm của một học viên, trong <code>Siles/</code>) dùng <b>vector 0</b>. Khi làm bài, ghi rõ mình dùng quy ước nào và cơ số log nào.</div>
+<details class="qa"><summary>Tự kiểm tra: Vì sao GPT cần causal mask còn BERT thì không?</summary><div class="ans">GPT học đoán từ tiếp theo, nên nếu nhìn được bên phải thì chép đáp án. BERT đoán từ đã bị che nội dung bằng [MASK], nên nhìn hai phía vẫn không chép được.</div></details>
+</section>
+
+<!-- ============================ T8 ============================ -->
+<section class="topic" id="t8">
+<h3>Bài 8 · BART/BARTpho và cách huấn luyện một mô hình seq2seq</h3>
+<div class="tags"><span class="tag lab">LAB 3 (Eng–Vi)</span><span class="tag lab">LAB 6</span><span class="tag">Slide: Transformer-RADL (From BERT to BART, BARTpho)</span></div>
+
+<div class="story"><b>Tình huống.</b> Một tờ giấy bị nước làm nhoè vài chữ, bị xé mất một góc, các dòng bị xếp lộn xộn. Người phục hồi tài liệu phải <b>đọc hiểu phần còn lại</b> rồi <b>viết lại bản gốc hoàn chỉnh</b>. BART được huấn luyện đúng như vậy: làm hỏng văn bản rồi học khôi phục (denoising). Vì phải vừa hiểu vừa viết, BART có <b>encoder hai chiều</b> (đọc như BERT) và <b>decoder tự hồi quy</b> (viết như GPT).</div>
+
+<h4>8.1 Các cách "làm hỏng" văn bản</h4>
+<div class="table-wrap"><table>
+<tr><th>Cách làm hỏng</th><th>Văn bản gốc: "Tôi thích ăn phở bò"</th></tr>
+<tr><td>Che token</td><td>"Tôi [MASK] ăn phở bò"</td></tr>
+<tr><td>Xoá token</td><td>"Tôi thích phở bò" (mô hình phải tự biết thiếu chữ ở đâu)</td></tr>
+<tr><td>Che cả một đoạn (infilling)</td><td>"Tôi [MASK] bò" (không biết đoạn bị che dài bao nhiêu)</td></tr>
+<tr><td>Đảo thứ tự câu</td><td>Các câu trong đoạn bị xáo trộn</td></tr>
+</table></div>
+<p>Đầu ra luôn là "Tôi thích ăn phở bò" đầy đủ. Học xong, BART rất hợp cho các việc "đọc một văn bản, viết ra văn bản khác": dịch, tóm tắt. <b>BARTpho</b> là BART tiền huấn luyện cho tiếng Việt. Slide ghi nó "more powerful if the target language has similar language to Vietnamese (Chinese, Bahnaric, etc.)". LAB 6 fine-tune checkpoint <code>FiveC/BartTay</code> để dịch Tày → Việt.</p>
+
+<h4>8.2 Ba chi tiết khi fine-tune seq2seq (hay bị hỏi khi đọc code)</h4>
+<ol>
+  <li><b>Câu đích thành nhãn</b>: <code>tokenizer(nguồn, text_target=đích)</code> tạo ra <code>labels</code>.</li>
+  <li><b>PAD trong nhãn thành −100</b>: như ghế trống trên xe, không chấm điểm. <code>CrossEntropyLoss</code> mặc định bỏ qua nhãn −100.</li>
+  <li><b>Lúc train thì "có thầy kèm", lúc đánh giá thì "tự làm"</b>: <code>DataCollatorForSeq2Seq</code> dịch nhãn sang phải làm đầu vào decoder (teacher forcing, Bài 2). Khi đánh giá, <code>predict_with_generate=True</code> bắt mô hình tự sinh câu bằng <code>generate()</code>, nên BLEU đo được chất lượng dịch thật.</li>
+</ol>
+
+<h4>8.3 Optimizer: ba kiểu "xuống dốc" (LAB 6 so sánh)</h4>
+<p>Mọi optimizer đều là gradient descent (Bài 0); chúng khác nhau ở cách điều chỉnh bước đi.</p>
+<div class="table-wrap"><table>
+<tr><th>Optimizer</th><th>Ví von</th><th>Ý tưởng</th></tr>
+<tr><td>RMSprop</td><td>Người đi bộ thận trọng: đoạn nào gồ ghề (gradient dao động mạnh) thì bước ngắn lại</td><td>Chia bước cho \(\sqrt v\), với v là trung bình bình phương gradient gần đây</td></tr>
+<tr><td>AdamW</td><td>Xe đạp xuống dốc: vừa có <b>quán tính</b> (giữ hướng đi), vừa tự giảm tốc ở đoạn gồ ghề</td><td>Thêm trung bình gradient m (quán tính); weight decay tách riêng để kéo trọng số về nhỏ</td></tr>
+<tr><td>Adafactor</td><td>Như AdamW nhưng ghi sổ tiết kiệm: thay vì ghi số liệu cho từng ô, chỉ ghi tổng theo hàng và theo cột</td><td>Tiết kiệm bộ nhớ cho mô hình lớn; hay dùng với T5/BART</td></tr>
+</table></div>
+<p>Kết luận optimizer nào tốt nhất cho tiếng Tày là thứ LAB 6 yêu cầu bạn <b>đo bằng thực nghiệm</b> (BLEU, chrF, độ dao động loss); tài liệu môn học không cho sẵn đáp án.</p>
+</section>
+
+<!-- ============================ T9 ============================ -->
+<section class="topic" id="t9">
+<h3>Bài 9 · Phân rã ma trận, PEFT và LoRA: tinh chỉnh tiết kiệm</h3>
+<div class="tags"><span class="tag lab">LAB 7</span><span class="tag">Slide: PEFT and LoRA</span></div>
+
+<div class="story"><b>Tình huống.</b> Bạn thuê một căn nhà đẹp (mô hình đã huấn luyện sẵn) và muốn dùng làm quán cà phê. Cách 1: đập đi xây lại cả căn nhà (full fine-tuning), rất tốn kém, và mỗi lần đổi mục đích lại xây lại. Cách 2: giữ nguyên kết cấu, chỉ <b>lắp thêm vài món nội thất</b> có thể tháo ra (PEFT/LoRA). Muốn đổi thành tiệm sách thì tháo bộ nội thất này, lắp bộ khác. Slide gọi đó là cơ chế "giấy ghi chú" (sticky note).</div>
+
+<h4>9.1 Vì sao fine-tune toàn bộ quá đắt?</h4>
+<p>Mô hình 7 tỉ tham số: cập nhật 100% trọng số cần GPU lớn (A100/H100); mỗi tác vụ phải lưu một bản sao 14 GB trở lên; và mô hình dễ <b>quên</b> kiến thức cũ (catastrophic forgetting). <b>PEFT</b> (Parameter-Efficient Fine-Tuning) chỉ cập nhật dưới 1% tham số.</p>
+<div class="table-wrap"><table>
+<tr><th>Phương pháp</th><th>Học gì</th><th>Ví von</th><th>Độ trễ khi chạy</th></tr>
+<tr><td>Adapter</td><td>Lớp nhỏ chèn giữa các khối</td><td>Thêm một trạm kiểm soát trên đường</td><td>Tăng</td></tr>
+<tr><td>Prompt/Prefix tuning</td><td>Vài "token ảo"</td><td>Mật mã ngắn (Bài 7)</td><td>Rất ít</td></tr>
+<tr><td>BitFit</td><td>Chỉ các bias</td><td>Chỉ chỉnh ốc vít</td><td>Không</td></tr>
+<tr><td><b>LoRA</b></td><td>Hai ma trận "mỏng" A, B</td><td>Giấy ghi chú dán lên, rồi ép vào</td><td>Không</td></tr>
+<tr><td>QLoRA</td><td>LoRA trên mô hình nén 4-bit</td><td>Thuê nhà nhỏ hơn rồi dán giấy ghi chú</td><td>Hơi tăng</td></tr>
+</table></div>
+
+<h4>9.2 "Hạng thấp" là gì? Ví dụ bảng doanh thu</h4>
+<div class="example"><b>Ví dụ.</b> Ba cửa hàng có hệ số quy mô [2, 1, 3]; ba mặt hàng có giá [10, 20, 30]. Nếu doanh thu = quy mô × giá, cả bảng 3×3 là:
+<div class="formula">\[ \begin{bmatrix}20&amp;40&amp;60\\10&amp;20&amp;30\\30&amp;60&amp;90\end{bmatrix}=\begin{bmatrix}2\\1\\3\end{bmatrix}\begin{bmatrix}10&amp;20&amp;30\end{bmatrix} \]</div>
+Bảng 9 số được sinh ra từ chỉ 3 + 3 = 6 số, vì bảng có "cấu trúc đơn giản" (hạng 1). Ma trận d×k hạng r cần \(r(d+k)\) số thay vì \(dk\). Với d = k = 4096 và r = 8: 65 536 so với 16 777 216.</div>
+<p><b>SVD</b> (LAB 7) tìm cách xấp xỉ một ma trận bất kỳ bằng ma trận hạng r tốt nhất, giống nén ảnh: giữ lại r "thành phần quan trọng nhất", bỏ các chi tiết vụn: \(W\approx\underbrace{U_r\Sigma_r}_{A}\underbrace{V_r^\top}_{B}\). LAB 7: W 400×10 (4000 số) thành A 400×3 nhân B 3×10 (1230 số).</p>
+
+<h4>9.3 LoRA</h4>
+<p>Quan sát then chốt: khi fine-tune, <b>phần thay đổi</b> ΔW của trọng số thường có cấu trúc đơn giản (hạng thấp). Vậy giữ nguyên trọng số gốc và chỉ học phần thay đổi dưới dạng tích hai ma trận mỏng:</p>
+<div class="formula">\[ W = W_0 + \frac{\alpha}{r}\,B A,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k} \]</div>
+<p class="read">Đọc thành lời: trọng số dùng = trọng số gốc (đóng băng) + hệ số × (B nhân A), và chỉ B, A được học.</p>
+<ul>
+  <li>Khởi tạo A ngẫu nhiên và <b>B = 0</b>, nên lúc đầu ΔW = 0: "dán tờ giấy trắng", mô hình y như cũ, rồi giấy được viết dần.</li>
+  <li>Học xong thì cộng ΔW vào W₀ thành một ma trận duy nhất: <b>không làm chậm</b> khi chạy. Đổi tác vụ thì thay cặp (A, B) nhỏ.</li>
+</ul>
+<div class="widget" id="w-lora">
+  <div class="wtitle">Bộ tính · Số tham số: full fine-tune và LoRA</div>
+  <label>d <input type="number" id="lora-d" value="4096" min="1" style="width:90px"></label>
+  <label>k <input type="number" id="lora-k" value="4096" min="1" style="width:90px"></label>
+  <label>r <input type="number" id="lora-r" value="8" min="1" style="width:70px"></label>
+  <div class="out" id="lora-out"></div>
+</div>
+<div class="note">LAB 7 phân rã <b>cả W</b> rồi cập nhật A, B (học trong không gian hạng thấp). LoRA <b>giữ W₀</b> và chỉ học phần cộng thêm BA. Câu hỏi "LAB 7 khác LoRA ở đâu" rất dễ được hỏi.</div>
+<details class="qa"><summary>Tự kiểm tra: Lớp 768×768, r = 4. LoRA cần bao nhiêu tham số? Bằng bao nhiêu % full?</summary><div class="ans">4 × (768 + 768) = 6 144, so với 589 824: khoảng 1,04%.</div></details>
+</section>
+
+<!-- ============================ T10 ============================ -->
+<section class="topic" id="t10">
+<h3>Bài 10 · Chấm điểm mô hình: loss và các độ đo</h3>
+<div class="tags"><span class="tag ex">Buổi 1–5</span><span class="tag lab">Tất cả LAB</span><span class="tag">Bài tập lớn RAG</span></div>
+
+<h4>10.1 Một xác suất, ba con số loss: cơ số log</h4>
+<p>Cùng một khoảng cách có thể đo bằng mét, feet hay dặm. Cùng một loss cũng đo được bằng ba "đơn vị": log₂ (bit), ln (nat), log₁₀. <b>Đề dùng cơ số nào thì bạn phải dùng đúng cơ số đó</b>, nếu không đáp số sẽ lệch hẳn:</p>
+<div class="table-wrap"><table>
+<tr><th>Nơi dùng</th><th>Cơ số</th><th>Excel</th><th>p = 0.25 cho loss</th></tr>
+<tr><td>Buổi 2 (RNN)</td><td>2</td><td><code>=-LOG(p,2)</code></td><td>2</td></tr>
+<tr><td>Buổi 3, bài GPT</td><td>10</td><td><code>=-LOG(p)</code></td><td>0.602</td></tr>
+<tr><td>Buổi 5, PyTorch, mọi LAB</td><td>e</td><td><code>=-LN(p)</code></td><td>1.386</td></tr>
+</table></div>
+<p>Đổi qua lại: \(\log_2 p=\ln p/\ln2\), \(\log_{10}p=\ln p/\ln10\). Lưu ý code: <code>CrossEntropyLoss</code> nhận <b>logit</b> (chưa softmax); đưa xác suất đã softmax vào là softmax hai lần, ra loss sai.</p>
+
+<h4>10.2 Perplexity: "phân vân giữa bao nhiêu lựa chọn?"</h4>
+<div class="story"><b>Tình huống.</b> Làm trắc nghiệm 4 đáp án mà hoàn toàn đoán mò: bạn "phân vân giữa 4". Perplexity đo đúng cảm giác đó cho mô hình ngôn ngữ: trung bình mỗi bước, nó phân vân như phải chọn đều giữa bao nhiêu từ.</div>
+<div class="formula">\[ \mathrm{PPL}=\exp\big(\text{loss trung bình theo ln}\big)=2^{\,\text{loss trung bình theo bit}} \]</div>
+<div class="example"><b>Ví dụ.</b> 4 bước, xác suất cho từ đúng là 0.5, 0.25, 0.5, 0.125. Loss (bit) = 1, 2, 1, 3; trung bình 1.75. PPL = 2^1.75 = <b>3.36</b>: trung bình mô hình phân vân như chọn giữa khoảng 3–4 từ. LAB 5 in perplexity = <code>exp(eval_loss)</code>; càng thấp càng tốt.</div>
+
+<h4>10.3 Chấm câu trả lời bằng cách đếm từ trùng</h4>
+<p>Bài tập lớn RAG chấm câu trả lời của chatbot so với đáp án mẫu bằng 5 độ đo. Lấy một ví dụ chung: đáp án "<i>the cat is on the mat</i>" (6 từ), chatbot trả lời "<i>the cat the cat</i>" (4 từ).</p>
+<div class="table-wrap"><table>
+<tr><th>Độ đo</th><th>Ý nghĩa đời thường</th><th>Ví dụ trên</th></tr>
+<tr><td>Jaccard</td><td>Hai người, mỗi người một danh sách món thích. Jaccard = số món chung / tổng số món khác nhau của cả hai</td><td>Tập từ chung {the, cat} = 2; hợp {the, cat, is, on, mat} = 5, nên 0.4</td></tr>
+<tr><td>Token Overlap</td><td>Đáp án có bao nhiêu từ thì bạn "nhắc tới" được bao nhiêu (kiểu recall)</td><td>Theo tập: 2/5 = 0.4</td></tr>
+<tr><td>BLEU (unigram)</td><td>Trong những gì bạn viết, bao nhiêu phần đúng (kiểu precision), nhân phạt nếu viết quá ngắn</td><td>Câu 4 từ ngắn hơn 6 từ, BP = e^(1−6/4) = 0.607. Theo code baseline (đếm cả số lần lặp, có giới hạn: "the" tối đa 2, "cat" tối đa 1): precision 3/4, BLEU = 0.455. Theo công thức tập hợp trong đề: precision 2/2, BLEU = 0.607</td></tr>
+<tr><td>ROUGE-L</td><td>Đoạn trùng khớp <b>theo đúng thứ tự</b> dài nhất</td><td>LCS = "the cat … the" (3 từ): P = 3/4, R = 3/6, F1 = 0.6</td></tr>
+<tr><td>Cosine</td><td>So "ý nghĩa" bằng vector của cả câu (Bài 0), không cần trùng chữ</td><td>Cần mô hình embedding để tính</td></tr>
+</table></div>
+<div class="note"><b>Vì sao cần phạt câu ngắn (BP)?</b> Một học sinh chỉ viết đúng hai chữ "the cat" thì "mọi chữ viết ra đều đúng" (precision 100%), nhưng bỏ sót gần hết. BP kéo điểm xuống khi câu trả lời ngắn hơn đáp án. Ngược lại, Token Overlap không phạt câu dài: chép nguyên cả tài liệu ra sẽ được điểm cao giả tạo. Bài tập lớn của bạn gặp đúng chuyện này: baseline lẫn cả prompt vào đầu ra nên Token Overlap cao bất thường.</div>
+<p><b>Độ đo cho hỏi đáp trích đoạn</b> (LAB 3, 4): <b>EM</b> (Exact Match): khớp hoàn toàn mới được 1 điểm. <b>F1</b>: cho điểm một phần theo số từ chung. Ví dụ đáp án "Thủ tướng", dự đoán "chức Thủ tướng": EM = 0; P = 2/3, R = 1, F1 = 0.8. <b>chrF</b> (LAB 6) đếm trùng theo <b>chữ cái</b> thay vì theo từ, nên công bằng hơn với câu rất ngắn và ngôn ngữ nhiều dấu.</p>
+</section>
+
+<!-- ============================ T11 ============================ -->
+<section class="topic" id="t11">
+<h3>Bài 11 · RAG: cho mô hình "thi mở sách"</h3>
+<div class="tags"><span class="tag ex">Bài tập lớn RAG</span><span class="tag">Slide: Retrieval Augmented Generation, GenAI, Chapter 0</span></div>
+
+<div class="story"><b>Tình huống.</b> Một kỳ thi luật. Thí sinh A thi đóng sách, chỉ dựa vào trí nhớ: nhớ lơ mơ thì <b>bịa</b> ra điều luật nghe rất thuyết phục. Thí sinh B thi <b>mở sách</b>: trước khi trả lời, lật bộ luật tìm đúng điều khoản rồi trả lời dựa vào đó và ghi rõ nguồn. LLM thường giống thí sinh A. RAG (Retrieval-Augmented Generation) biến nó thành thí sinh B.</div>
+
+<h4>11.1 Vì sao LLM cần "mở sách"? (slide GenAI)</h4>
+<ul>
+  <li><b>Kiến thức bị "đóng băng"</b> ở thời điểm huấn luyện: mô hình học dữ liệu đến tháng 1/2022 thì không biết phim ăn khách nhất năm 2022. Với pháp luật, luật mới năm 2024 nó không biết.</li>
+  <li><b>Bịa đặt (hallucination)</b>: slide có ví dụ hỏi "trích dẫn Shakespeare viết về Beyoncé", mô hình vẫn bịa ra câu trích dẫn.</li>
+  <li><b>Không biết dữ liệu riêng</b>: "Nhân viên có chỗ đỗ xe không?" thì chatbot chung chung không trả lời được, còn chatbot có RAG đọc nội quy công ty và trả lời "tầng 1 và 2".</li>
+</ul>
+
+<h4>11.2 Đường ống RAG, đi qua một câu hỏi thật</h4>
+<p>Câu hỏi: "<i>Mức lương cơ sở từ 01/7/2024 là bao nhiêu?</i>"</p>
+<ol class="flow">
+  <li><b>Chuẩn bị (làm một lần):</b> cắt 16 000 văn bản luật thành các đoạn nhỏ (chunk), tính embedding cho từng đoạn, lưu vào <b>cơ sở dữ liệu vector</b> (FAISS). Giống làm <b>mục lục chi tiết</b> cho cả thư viện.</li>
+  <li><b>Tìm kiếm:</b> tính embedding của câu hỏi, lấy k đoạn có vector gần nhất (Cosine, Bài 0). Ví dụ tìm ra đoạn "điều chỉnh mức lương cơ sở từ 1,8 triệu đồng lên 2,34 triệu đồng… kể từ ngày 01/7/2024".</li>
+  <li><b>Ghép prompt:</b> "Dựa vào các đoạn sau [1]…[5], trả lời câu hỏi…; nếu không có thông tin thì nói không biết."</li>
+  <li><b>Sinh câu trả lời:</b> LLM đọc ngữ cảnh và viết: "Căn cứ Kết luận 83-KL/TW… mức lương cơ sở là 2,34 triệu đồng/tháng."</li>
+</ol>
+
+<h4>11.3 RAG hay hỏng ở đâu? (slide)</h4>
+<div class="table-wrap"><table>
+<tr><th>Vấn đề</th><th>Ví dụ</th></tr>
+<tr><td>Precision thấp: lấy về đoạn không liên quan</td><td>Hỏi về "ngân hàng giám sát" thì lấy về văn bản quỹ hưu trí chỉ vì trùng chữ</td></tr>
+<tr><td>Recall thấp: bỏ sót đoạn liên quan</td><td>Đoạn đúng dùng từ đồng nghĩa nên không được tìm thấy</td></tr>
+<tr><td>Bịa đặt</td><td>Ngữ cảnh không có, mô hình vẫn tự chế số hiệu văn bản</td></tr>
+<tr><td>Trả lời lạc đề</td><td>Có ngữ cảnh đúng nhưng trả lời câu khác</td></tr>
+</table></div>
+
+<h4>11.4 Các kỹ thuật cải tiến (slide), kèm ví von</h4>
+<ul>
+  <li><b>Chunking strategy</b>: cắt sách theo <b>từng điều luật</b> thay vì cứ 2000 ký tự một đoạn (có thể cắt đôi một điều). Đoạn tự đứng được thì dễ tìm và dễ hiểu.</li>
+  <li><b>Hybrid search</b>: kết hợp <b>tìm theo nghĩa</b> (dense: hiểu "lương tối thiểu" gần "mức lương cơ sở") với <b>tìm theo từ khoá</b> (sparse, BM25: giống Ctrl+F, tìm chính xác mã "AB00123" hay số hiệu "52/2024/NĐ-CP"). Văn bản luật có rất nhiều mã số nên từ khoá đặc biệt quan trọng.</li>
+  <li><b>Reranking</b>: như cuộc thi hai vòng. Vòng sơ khảo nhanh (bi-encoder, so vector) chọn 20 hồ sơ; vòng chung khảo kỹ (cross-encoder đọc câu hỏi và đoạn văn <b>cùng lúc</b>) xếp hạng lại để chọn 5. Cross-encoder chính xác hơn nhưng chậm, nên chỉ dùng cho ít ứng viên.</li>
+  <li><b>HyDE</b>: nhờ LLM viết một câu trả lời "nháp" (có thể sai chi tiết), rồi dùng câu nháp đó để tìm, vì câu trả lời thường giống đoạn văn cần tìm hơn là câu hỏi. Slide lưu ý: không phải lúc nào cũng hiệu quả.</li>
+  <li><b>Fine-tuning</b>: dạy mô hình định dạng, cách trả lời của lĩnh vực. Tốn kém nên để sau cùng.</li>
+  <li>Thứ tự nên thử (slide): làm cái <b>rẻ và dễ</b> trước (HyDE, chunking, hybrid, metadata filter), rồi mới đến reranking, fine-tuning, agent. Và luôn nhớ "garbage in, garbage out": dữ liệu nguồn kém thì RAG không cứu được.</li>
+</ul>
+
+<h4>11.5 Đánh giá phần tìm kiếm (slide)</h4>
+<div class="example"><b>Ví dụ.</b> Một câu hỏi có 2 đoạn liên quan trong kho. Hệ thống trả về top-4: [đúng, sai, đúng, sai].<br>
+Precision@4 = 2/4 = 0.5 (trong 4 đoạn lấy về, bao nhiêu đoạn đúng). Recall@4 = 2/2 = 1 (bao nhiêu đoạn đúng đã được tìm thấy).<br>
+MRR: lấy 1/(thứ hạng của đoạn đúng đầu tiên), rồi trung bình trên nhiều câu hỏi. Ba câu có đoạn đúng đầu tiên ở hạng 1, 3 và không tìm thấy: MRR = (1/1 + 1/3 + 0)/3 = 0.444.</div>
+<p>Đánh giá toàn hệ thống: so câu trả lời với đáp án mẫu bằng 5 độ đo ở Bài 10, hoặc dùng một LLM mạnh làm "giám khảo" chấm độ trung thành với ngữ cảnh và độ liên quan (slide). Khi câu hỏi cần ghép thông tin từ nhiều tài liệu hoặc suy luận nhiều bước ("Vì sao Thế chiến I xảy ra?"), RAG đơn giản không đủ, và cần đến <b>AI agent</b> biết dùng nhiều công cụ (slide "Beyond RAGs").</p>
+<details class="qa"><summary>Tự kiểm tra: Vì sao văn bản luật rất cần BM25 bên cạnh tìm kiếm theo nghĩa?</summary><div class="ans">Vì câu hỏi luật hay chứa mã số chính xác (số hiệu văn bản, số điều). Embedding theo nghĩa có thể coi "52/2024/NĐ-CP" và "53/2024/NĐ-CP" gần như giống nhau, còn BM25 khớp đúng từng ký tự.</div></details>
+</section>
