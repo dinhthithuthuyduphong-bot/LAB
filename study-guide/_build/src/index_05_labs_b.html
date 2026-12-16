@@ -1,98 +1,116 @@
 
 <!-- ============================ LAB 5 ============================ -->
 <section class="topic" id="lab5">
-<h3>LAB 5 · GPT-2 sinh thơ lục bát theo Truyện Kiều</h3>
+<h3>LAB 5 · GPT-2 sáng tác thơ lục bát theo Truyện Kiều</h3>
 <div class="tags"><span class="tag lab">Nhánh LAB5-GPT</span><span class="tag">Bài giảng 1, 7, 10</span></div>
+<div class="story"><b>Tình huống.</b> Một người đã đọc rất nhiều tiếng Việt (GPT-2 tiếng Việt của NlpHUST) nhưng chưa từng làm thơ lục bát. Bạn muốn dạy họ viết theo giọng Nguyễn Du. Cách làm: cho họ đọc đi đọc lại <b>từng cặp câu 6–8</b> của Truyện Kiều, mỗi cặp được đánh dấu rõ ràng chỗ bắt đầu, chỗ kết thúc. Sau đó đưa câu mở đầu "<i>trăm năm…</i>" và để họ viết tiếp (<a href="#t7">Bài 7</a>).</div>
 <div class="summary-grid">
-  <div><b>Mô hình</b><code>NlpHUST/gpt2-vietnamese</code> (decoder-only, causal LM)</div>
-  <div><b>Dữ liệu</b><code>truyenkieu.txt</code>: 3 257 dòng, ghép được 1 626 cặp lục bát (6–8)</div>
-  <div><b>Train</b>Trainer, lr 5e-5, cosine, warmup 100, batch 1 × tích luỹ 4, đánh giá mỗi epoch</div>
-  <div><b>Đánh giá</b>Perplexity = exp(eval_loss) và tỉ lệ cặp sinh ra đúng 6–8 âm tiết</div>
+  <div><b>Mô hình</b><code>NlpHUST/gpt2-vietnamese</code> (decoder-only, đoán chữ tiếp theo)</div>
+  <div><b>Dữ liệu</b><code>truyenkieu.txt</code>: 3 257 dòng, ghép được 1 626 cặp lục bát; chia 95/5 thành 1 544 train / 82 val</div>
+  <div><b>Train</b>lr 5e-5, lịch cosine, warmup 100, batch 1 × tích luỹ 4, đánh giá mỗi epoch</div>
+  <div><b>Chấm</b>Perplexity = exp(eval_loss), và tỉ lệ cặp sinh ra đúng 6–8 âm tiết</div>
 </div>
-<h4>Luồng chạy</h4>
-<ol class="flow">
-  <li><b>Chuẩn hoá</b>: Unicode NFC (để dấu tiếng Việt dựng sẵn và tổ hợp giống nhau), chữ thường, bỏ dấu câu, gộp khoảng trắng.</li>
-  <li><b>Đếm âm tiết</b> bằng số từ cách nhau bởi khoảng trắng. Ghép hai dòng liên tiếp nếu đúng 6 và 8 âm tiết; nếu lệch thì bỏ một dòng để "đồng bộ lại".</li>
-  <li><b>Định dạng mẫu</b> với token điều khiển: <code>&lt;KIEU&gt;&lt;LB&gt;\n dòng lục \n dòng bát \n&lt;/LB&gt;</code> + EOS. Chia train/val 95/5.</li>
-  <li>Thêm token đặc biệt vào tokenizer, <code>resize_token_embeddings</code>, đặt <code>pad = eos</code> (GPT-2 không có PAD).</li>
-  <li>Huấn luyện causal LM, giữ checkpoint có <code>eval_loss</code> thấp nhất, in perplexity.</li>
-  <li>Sinh thơ: prompt <code>&lt;KIEU&gt;&lt;LB&gt;\n</code> (+ vài chữ mồi), sampling (T = 0.9, top-p = 0.95, repetition penalty 1.15), dừng ở <code>&lt;/LB&gt;</code>; tách hai dòng và kiểm tra 6–8.</li>
-</ol>
+
+<h4>Bước 1 · "Rác vào thì rác ra": làm sạch và ghép cặp</h4>
+<p>Notebook lý thuyết nhấn mạnh: đem văn bản thô chưa xử lý đi fine-tune thì đầu ra rất tệ. Lần theo hai dòng đầu của file:</p>
+<div class="example"><b>File gốc:</b> <code>"Trăm năm trong cõi người ta , "</code> và <code>"Chữ tài chữ mệnh khéo là ghét nhau"</code><br>
+<b>Chuẩn hoá</b> (<code>normalize_line</code>): đưa về Unicode NFC (để chữ có dấu gõ bằng hai cách khác nhau thành giống nhau), chữ thường, bỏ dấu câu, gộp khoảng trắng. Kết quả: "trăm năm trong cõi người ta" và "chữ tài chữ mệnh khéo là ghét nhau".<br>
+<b>Đếm âm tiết</b> = số từ cách nhau bởi khoảng trắng: 6 và 8, nên đây là một cặp lục bát.<br>
+<b>Định dạng mẫu</b>, có token điều khiển:
+<pre><code>&lt;KIEU&gt;&lt;LB&gt;
+trăm năm trong cõi người ta
+chữ tài chữ mệnh khéo là ghét nhau
+&lt;/LB&gt;</code></pre>
+</div>
 <div class="walk">
 <pre><code><span class="k">def</span> make_couplet_samples(lines, strict=True):
     samples, i = [], 0
     <span class="k">while</span> i &lt; len(lines) - 1:
         l1, l2 = lines[i], lines[i+1]
         <span class="k">if</span> strict <span class="k">and not</span> looks_like_lucbat_pair(l1, l2):
-            i += 1; <span class="k">continue</span>      <span class="c"># lệch: dời 1 dòng</span>
-        samples.append(f"{BOS_TOKEN}{LB_OPEN}\n{l1}\n{l2}\n{LB_CLOSE}")
-        i += 2
-    <span class="k">return</span> samples</code></pre>
-<div class="explain"><ul>
-<li>Mỗi mẫu là <b>một cặp</b> lục bát, để mô hình học cấu trúc 6–8 và cách gieo vần (chữ 6 câu lục vần với chữ 6 câu bát).</li>
-<li>Token <code>&lt;KIEU&gt;</code>, <code>&lt;LB&gt;</code>, <code>&lt;/LB&gt;</code> đánh dấu phong cách và ranh giới. Lúc sinh, chỉ cần mồi <code>&lt;KIEU&gt;&lt;LB&gt;</code> và dừng ở <code>&lt;/LB&gt;</code>.</li>
-<li>Notebook lý thuyết nhấn mạnh "garbage in, garbage out": nếu đem dữ liệu Truyện Kiều thô chưa xử lý đi fine-tune thì đầu ra rất tệ; vì vậy cần chuẩn hoá, ghép cặp và đánh dấu cấu trúc. Notebook đó gợi ý thẻ <code>&lt;poem&gt;&lt;luc&gt;&lt;bat&gt;</code>; bài TODO dùng <code>&lt;KIEU&gt;&lt;LB&gt;</code>.</li>
-</ul></div>
+            i += 1; <span class="k">continue</span>      <span class="c"># lệch nhịp: bỏ 1 dòng, thử lại</span>
+        samples.append(f"&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;")
+        i += 2</code></pre>
+<div class="explain"><p>Đi qua file từng cặp dòng. Gặp cặp không đúng 6–8 (dòng hỏng, dòng tiêu đề…) thì chỉ <b>bỏ một dòng</b> để "bắt nhịp" lại, giống khi đọc thơ bị lỡ một câu thì đọc tiếp từ câu sau. Kết quả: 3 257 dòng ghép được 1 626 cặp.</p>
+<p>Mỗi mẫu là một <b>cặp</b> (không phải một dòng), để mô hình học được cả nhịp 6–8 lẫn cách gieo vần: chữ thứ 6 câu lục vần với chữ thứ 6 câu bát ("ta" và "là").</p></div>
 </div>
+
+<h4>Bước 2 · Dạy thêm "từ mới" cho mô hình</h4>
 <div class="walk">
 <pre><code>tokenizer.add_special_tokens({"additional_special_tokens":
                               ["&lt;KIEU&gt;", "&lt;LB&gt;", "&lt;/LB&gt;"]})
 tokenizer.pad_token = tokenizer.eos_token
-model.resize_token_embeddings(len(tokenizer))
-tok = tokenizer([t + tokenizer.eos_token <span class="k">for</span> t <span class="k">in</span> texts],
+model.resize_token_embeddings(len(tokenizer))</code></pre>
+<div class="explain"><ul>
+<li><code>&lt;KIEU&gt;&lt;LB&gt;</code> như tiếng hô "bắt đầu đọc thơ Kiều"; <code>&lt;/LB&gt;</code> như "hết cặp". Khi sinh chỉ cần hô câu mở đầu rồi chờ đến tiếng "hết".</li>
+<li>Thêm từ mới thì bảng embedding phải có thêm hàng cho chúng, nên phải <code>resize_token_embeddings</code>. Không resize thì tra bảng vượt chỉ số và báo lỗi.</li>
+<li>GPT-2 không có token PAD, nên mượn EOS làm PAD để ghép batch.</li>
+</ul></div>
+</div>
+
+<h4>Bước 3 · Huấn luyện kiểu "đoán chữ tiếp theo"</h4>
+<div class="walk">
+<pre><code>tok = tokenizer([t + tokenizer.eos_token <span class="k">for</span> t <span class="k">in</span> texts],
                 truncation=True, max_length=128)
 collator = DataCollatorForLanguageModeling(tokenizer, mlm=False)
-args = TrainingArguments(..., learning_rate=5e-5,
-    per_device_train_batch_size=1, gradient_accumulation_steps=4,
-    lr_scheduler_type="cosine", warmup_steps=100,
-    eval_strategy="epoch", load_best_model_at_end=True,
-    metric_for_best_model="eval_loss", fp16=cuda)
-print(math.exp(metrics["eval_loss"]))   <span class="c"># perplexity</span></code></pre>
+args = TrainingArguments(learning_rate=5e-5, warmup_steps=100,
+          lr_scheduler_type="cosine",
+          per_device_train_batch_size=1, gradient_accumulation_steps=4,
+          eval_strategy="epoch", load_best_model_at_end=True,
+          metric_for_best_model="eval_loss", fp16=cuda)
+print("perplexity:", math.exp(metrics["eval_loss"]))</code></pre>
 <div class="explain"><ul>
-<li>Token mới chưa có hàng trong ma trận embedding, nên phải <b>resize</b>; hàng mới được khởi tạo và học khi fine-tune.</li>
-<li><code>mlm=False</code>: collator cho <b>causal LM</b>: <code>labels = input_ids</code>, PAD thành −100; GPT-2 tự dịch nhãn khi tính loss (vị trí t học đoán token t+1).</li>
-<li>Batch 1 × tích luỹ 4 tương đương batch 4 nhưng ít bộ nhớ: gradient được cộng qua 4 bước rồi mới <code>step</code>.</li>
-<li>Cosine schedule: lr tăng dần trong 100 bước warmup rồi giảm theo hình cos.</li>
-<li><code>fp16</code> chỉ bật khi có GPU (mixed precision).</li>
+<li><code>mlm=False</code>: <b>không</b> che chữ như BERT, mà học đoán chữ tiếp theo (causal LM). Collator đặt <code>labels = input_ids</code> (PAD thành −100); GPT-2 tự lệch nhãn một vị trí.</li>
+<li><b>Batch 1 × tích luỹ 4</b>: máy yếu không chứa nổi 4 mẫu một lúc, nên làm 4 mẫu lần lượt, cộng dồn gradient rồi mới bước một lần, coi như batch 4. Giống đi chợ bằng xe máy: chở 4 chuyến nhỏ thay vì 1 chuyến xe tải.</li>
+<li><b>Warmup + cosine</b>: tăng tốc độ học từ từ trong 100 bước đầu (khởi động trước khi chạy), rồi giảm dần theo hình cos (chạy chậm lại khi gần đích).</li>
+<li>Giữ checkpoint có <code>eval_loss</code> thấp nhất; perplexity = e^loss (<a href="#t10">Bài 10</a>).</li>
 </ul></div>
 </div>
+
+<h4>Bước 4 · Sáng tác và tự chấm</h4>
 <div class="walk">
-<pre><code>out = model.generate(**inputs, max_new_tokens=60,
-        do_sample=True, temperature=0.9, top_p=0.95,
-        repetition_penalty=1.15,
-        pad_token_id=tokenizer.pad_token_id,
+<pre><code>prompt = "&lt;KIEU&gt;&lt;LB&gt;\n" + normalize_line("trăm năm")
+out = model.generate(**tokenizer(prompt, return_tensors="pt"),
+        max_new_tokens=60, do_sample=True, temperature=0.9,
+        top_p=0.95, repetition_penalty=1.15,
         eos_token_id=tokenizer.convert_tokens_to_ids("&lt;/LB&gt;"))
 l1, l2 = extract_couplet(tokenizer.decode(out[0]))
-ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</span></code></pre>
+ok = looks_like_lucbat_pair(l1, l2)</code></pre>
 <div class="explain"><ul>
-<li><code>do_sample=True</code> + temperature + top-p: sinh đa dạng nhưng vẫn bám phân bố đã học (xem bộ tính ở Bài 1).</li>
-<li><code>eos_token_id</code> = id của <code>&lt;/LB&gt;</code>: dừng ngay khi đóng cặp thơ.</li>
-<li>Đánh giá cấu trúc bằng tỉ lệ cặp sinh ra đúng 6–8 trên 10 prompt. Trong notebook, cặp 1 ra 6–9 (✘), cặp 2 ra 6–8 (✔).</li>
+<li>Sampling với T = 0.9 và top-p = 0.95: đủ sáng tạo mà không "nói nhảm" (<a href="#t1">Bài 1</a>); repetition penalty để bớt lặp chữ.</li>
+<li><code>eos_token_id</code> = id của <code>&lt;/LB&gt;</code>: viết xong một cặp là dừng.</li>
+<li>Tự chấm bằng cách đếm âm tiết. Output trong notebook: cặp 1 "gỡ mối cho qua duyên tình / biết người biết mặt biết nết rồi mới đi" ra 6–9, sai; cặp 2 "rằng anh hãy nói đôi lời / cũng tại mình anh mới có vậy thôi" ra 6–8, đúng. Tỉ lệ đúng trên 10 lời mồi là độ đo cấu trúc.</li>
 </ul></div>
 </div>
-<details class="qa"><summary>Vì sao phải đặt pad_token = eos_token?</summary><div class="ans">GPT-2 không có token PAD. Để gom batch thì cần một id để đệm; dùng EOS là cách phổ biến. Collator sẽ đổi các vị trí đệm thành −100 trong labels để không tính loss.</div></details>
-<details class="qa"><summary>Perplexity 20 nghĩa là gì?</summary><div class="ans">Loss trung bình ln(20) ≈ 3.0 nat/token. Tức là mỗi bước mô hình phân vân như khi chọn đều giữa khoảng 20 token. Perplexity càng thấp càng tốt, và chỉ so được giữa các mô hình dùng cùng tokenizer.</div></details>
-<details class="qa"><summary>Đếm âm tiết bằng split() có chính xác không?</summary><div class="ans">Với tiếng Việt viết chuẩn, mỗi âm tiết cách nhau một khoảng trắng nên khá chính xác sau khi bỏ dấu câu. Nhưng nếu dữ liệu có từ ghép nối bằng "_" (văn bản đã tách từ) hoặc chữ số, ký hiệu thì sẽ sai. Vì vậy cần chuẩn hoá trước.</div></details>
-<details class="qa"><summary>Khác nhau giữa mục tiêu train của LAB 5 (GPT) và LAB 4 (BERT)?</summary><div class="ans">GPT: causal LM, mỗi vị trí chỉ nhìn bên trái và đoán token kế, loss trên mọi vị trí, nên sinh văn bản được. BERT: MLM, che khoảng 15% token và nhìn cả hai phía để đoán, nên giỏi hiểu nhưng không sinh tự hồi quy được.</div></details>
+<details class="qa"><summary>Vì sao phải đặt pad_token = eos_token?</summary><div class="ans">GPT-2 không có PAD mà muốn ghép batch thì cần một id để độn. Mượn EOS là cách phổ biến; collator đổi các vị trí độn thành −100 để không chấm điểm.</div></details>
+<details class="qa"><summary>Perplexity 20 nghĩa là gì?</summary><div class="ans">Loss trung bình là ln 20 ≈ 3.0. Mỗi bước, mô hình phân vân như phải chọn đều giữa 20 chữ. Càng thấp càng tốt, và chỉ so được khi dùng cùng tokenizer.</div></details>
+<details class="qa"><summary>Đếm âm tiết bằng split() có luôn đúng không?</summary><div class="ans">Đúng với tiếng Việt viết chuẩn sau khi bỏ dấu câu. Sai nếu văn bản đã tách từ (nối bằng "_"), hoặc có số và ký hiệu. Vì vậy phải chuẩn hoá trước.</div></details>
+<details class="qa"><summary>Mục tiêu train của LAB 5 khác LAB 4 thế nào?</summary><div class="ans">LAB 5 (GPT): đoán chữ tiếp theo, chỉ nhìn bên trái, nên sinh được văn bản. LAB 4 (BERT): điền chỗ trống, nhìn hai phía, nên hiểu tốt nhưng không viết tiếp được.</div></details>
 </section>
 
 <!-- ============================ LAB 6 ============================ -->
 <section class="topic" id="lab6">
 <h3>LAB 6 · BARTpho: dịch tiếng Tày sang tiếng Việt</h3>
 <div class="tags"><span class="tag lab">Nhánh LAB6-BARTpho</span><span class="tag">Bài giảng 8, 10</span></div>
+<div class="story"><b>Tình huống.</b> Tiếng Tày có rất ít dữ liệu song ngữ, không đủ để train một mô hình dịch từ đầu. Giải pháp: lấy một "phiên dịch viên" đã thạo tiếng Việt (họ BART/BARTpho, <a href="#t8">Bài 8</a>) và cho học thêm vài nghìn cặp câu Tày–Việt. Ngoài ra LAB còn hỏi một câu rất thực tế: <b>"học bằng phương pháp nào thì nhanh và ổn định nhất?"</b>, bằng cách so sánh ba optimizer.</div>
 <div class="summary-grid">
   <div><b>Mô hình</b>Checkpoint <code>FiveC/BartTay</code>, nạp bằng <code>AutoModelForSeq2SeqLM</code> (tên checkpoint và nhánh gợi ý họ BART/BARTpho; notebook không ghi rõ)</div>
-  <div><b>Dữ liệu</b><code>train.xlsx</code>, <code>test.xlsx</code>: cột <code>tay</code> và <code>viet</code> (ví dụ "Noọng Lan đó" → "Em Lan đấy")</div>
-  <div><b>Train</b>Seq2SeqTrainer, lr 2e-5, batch 16, 5 epoch, wd 0,01, early stopping (patience 3)</div>
-  <div><b>Đánh giá</b>sacreBLEU và chrF; so sánh AdamW, Adafactor, RMSprop</div>
+  <div><b>Dữ liệu</b><code>train.xlsx</code>, <code>test.xlsx</code>, hai cột <code>tay</code> và <code>viet</code></div>
+  <div><b>Train</b>Seq2SeqTrainer, lr 2e-5, batch 16, 5 epoch, wd 0.01, early stopping (kiên nhẫn 3 lần)</div>
+  <div><b>Chấm</b>sacreBLEU và chrF; so sánh AdamW, Adafactor, RMSprop</div>
 </div>
-<h4>Luồng chạy</h4>
-<ol class="flow">
-  <li>Đọc Excel, bỏ dòng thiếu, <code>clean_text</code>: bỏ <code>\n \t \r</code> và gộp khoảng trắng.</li>
-  <li>Tokenize: câu Tày làm đầu vào, câu Việt làm <code>text_target</code>; max 128; PAD trong labels thành −100.</li>
-  <li><code>Seq2SeqTrainer</code> + <code>DataCollatorForSeq2Seq</code>; đánh giá mỗi epoch bằng <b>sinh thật</b> (<code>predict_with_generate</code>), giữ mô hình có BLEU cao nhất.</li>
-  <li>Thí nghiệm: chạy lại từ cùng checkpoint, cùng siêu tham số, chỉ đổi optimizer (AdamW, Adafactor, RMSprop); ghi BLEU, chrF, eval_loss, thời gian, độ dao động loss.</li>
-</ol>
+
+<h4>Bước 1 · Dữ liệu thật trông thế nào</h4>
+<div class="table-wrap"><table>
+<tr><th>tay</th><th>viet</th></tr>
+<tr><td>Noọng Lan đó</td><td>Em Lan đấy</td></tr>
+<tr><td>Nẩy pền fiệc tằng vằn</td><td>Đây là công việc hàng ngày</td></tr>
+<tr><td>Cà này mì lai rườn xây hơn</td><td>Bây giờ có nhiều nhà xây hơn</td></tr>
+<tr><td>Bó</td><td>giếng</td></tr>
+</table></div>
+<p>Nhiều mẫu chỉ có <b>1–2 từ</b> (giống một cuốn từ điển). Điều này quan trọng khi chọn độ đo: BLEU với câu quá ngắn rất "khắt khe", nên LAB dùng thêm chrF. <code>clean_text</code> bỏ <code>\n \t \r</code> và gộp khoảng trắng; các dòng thiếu dữ liệu bị bỏ.</p>
+
+<h4>Bước 2 · Biến cặp câu thành dữ liệu huấn luyện</h4>
 <div class="walk">
 <pre><code><span class="k">def</span> preprocess_function(examples):
     model_inputs = tokenizer(examples["tay"],
@@ -103,12 +121,14 @@ ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</spa
         [(t <span class="k">if</span> t != tokenizer.pad_token_id <span class="k">else</span> -100) <span class="k">for</span> t <span class="k">in</span> seq]
         <span class="k">for</span> seq <span class="k">in</span> model_inputs["labels"]]
     <span class="k">return</span> model_inputs</code></pre>
-<div class="explain"><ul>
-<li><code>text_target=</code> tạo <code>labels</code> cho phía decoder (thay cho cách cũ <code>as_target_tokenizer()</code>).</li>
-<li>−100 là giá trị <code>ignore_index</code> mặc định của <code>CrossEntropyLoss</code>: PAD không bị tính loss.</li>
-<li><code>DataCollatorForSeq2Seq</code> dùng labels để tạo <code>decoder_input_ids</code> (dịch phải một vị trí, thêm token bắt đầu), tức teacher forcing.</li>
+<div class="explain"><p>Với "Noọng Lan đó" → "Em Lan đấy":</p><ul>
+<li><code>input_ids</code>: các mảnh token của câu Tày, đệm PAD cho đủ 128.</li>
+<li><code>labels</code>: các mảnh token của câu Việt, cũng đệm đủ 128; sau đó <b>PAD đổi thành −100</b>, vì "ghế trống" thì không chấm điểm (<code>CrossEntropyLoss</code> bỏ qua −100).</li>
+<li><code>DataCollatorForSeq2Seq</code> tự dịch labels sang phải làm đầu vào decoder: teacher forcing khi train.</li>
 </ul></div>
 </div>
+
+<h4>Bước 3 · Chấm bằng câu dịch thật</h4>
 <div class="walk">
 <pre><code><span class="k">def</span> compute_metrics(eval_preds):
     preds, labels = eval_preds
@@ -116,72 +136,74 @@ ok = looks_like_lucbat_pair(l1, l2)   <span class="c"># 6 và 8 âm tiết?</spa
     labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
     pred_str  = tokenizer.batch_decode(preds,  skip_special_tokens=True)
     label_str = tokenizer.batch_decode(labels, skip_special_tokens=True)
-    bleu = sb.corpus_bleu(pred_str, [label_str]).score
-    chrf = sb.corpus_chrf(pred_str, [label_str]).score
-    <span class="k">return</span> {"sacrebleu": bleu, "chrf": chrf}
+    <span class="k">return</span> {"sacrebleu": sb.corpus_bleu(pred_str, [label_str]).score,
+            "chrf":      sb.corpus_chrf(pred_str, [label_str]).score}
 args = Seq2SeqTrainingArguments(..., predict_with_generate=True,
-          load_best_model_at_end=True,
-          metric_for_best_model="sacrebleu", greater_is_better=True)</code></pre>
+          load_best_model_at_end=True, metric_for_best_model="sacrebleu")</code></pre>
 <div class="explain"><ul>
+<li><code>predict_with_generate=True</code>: lúc đánh giá, mô hình <b>tự dịch</b> bằng <code>generate()</code>, không có teacher forcing. Thiếu tuỳ chọn này thì không có câu dịch thật để chấm BLEU.</li>
 <li>Phải đổi −100 về PAD trước khi decode, vì −100 không phải id hợp lệ.</li>
-<li><b>corpus</b>-BLEU (gộp n-gram cả tập rồi mới tính) khác trung bình sentence-BLEU của LAB 2.</li>
-<li>chrF dựa trên n-gram <b>ký tự</b>, ổn hơn BLEU với câu rất ngắn (nhiều mẫu ở đây chỉ 1–2 từ) và với tiếng Tày nhiều dấu.</li>
-<li><code>predict_with_generate=True</code> là bắt buộc để có câu dịch thật mà tính BLEU.</li>
+<li><b>corpus</b>-BLEU gộp n-gram của cả tập rồi mới tính, khác trung bình BLEU từng câu ở LAB 2.</li>
+<li>Giữ mô hình có BLEU cao nhất; nếu 3 epoch liền không tiến bộ thì dừng sớm (early stopping), chống "học vẹt" trên tập nhỏ.</li>
 </ul></div>
 </div>
+
+<h4>Bước 4 · Thí nghiệm công bằng: chỉ đổi đúng một thứ</h4>
+<p>Giống so ba cách ôn thi cho cùng một học sinh: phải cùng thời gian, cùng tài liệu, chỉ khác cách học. LAB chạy lại 3 lần từ cùng checkpoint, cùng seed, lr 2e-5, batch, số epoch; <b>chỉ đổi optimizer</b>.</p>
 <div class="walk">
-<pre><code>decay    = [p <span class="k">for</span> n,p <span class="k">in</span> named_params <span class="k">if not</span> any(k <span class="k">in</span> n <span class="k">for</span> k <span class="k">in</span>
+<pre><code>decay    = [p <span class="k">for</span> n,p <span class="k">in</span> params <span class="k">if not</span> any(k <span class="k">in</span> n <span class="k">for</span> k <span class="k">in</span>
             ["bias","LayerNorm","layer_norm"])]
-no_decay = [...]   <span class="c"># bias, LayerNorm: weight_decay = 0</span>
+no_decay = [...]                          <span class="c"># bias, LayerNorm: weight_decay = 0</span>
 <span class="k">if</span> name == "Adafactor":
     opt = Adafactor(groups, lr=LR, scale_parameter=False,
                     relative_step=False, warmup_init=False)
 <span class="k">elif</span> name == "RMSprop":
     opt = RMSprop(groups, lr=LR, alpha=0.99, eps=1e-8)
 sched = get_linear_schedule_with_warmup(opt, 0, total_steps)
-<span class="c"># độ ổn định = trung bình |loss_t − loss_(t−1)|</span></code></pre>
+<span class="c"># "ổn định" = trung bình |loss_t − loss_(t−1)|</span></code></pre>
 <div class="explain"><ul>
-<li>Để so sánh công bằng: cùng checkpoint, seed, lr, batch, epoch; <b>chỉ đổi optimizer</b>.</li>
-<li>Adafactor: tắt <code>relative_step</code> để dùng đúng lr 2e-5 như hai cái kia.</li>
-<li>Ba tiêu chí cần trả lời: <b>tốt nhất</b> (BLEU/chrF test cao nhất), <b>hội tụ nhanh nhất</b> (BLEU đạt đỉnh sớm nhất), <b>ổn định nhất</b> (đường loss mượt nhất).</li>
+<li>Adafactor mặc định tự chọn lr; tắt <code>relative_step</code> để dùng đúng 2e-5 như hai optimizer kia, cho công bằng.</li>
+<li>Không áp weight decay cho bias và LayerNorm: đây là các tham số nhỏ dùng để "căn chỉnh", kéo chúng về 0 chỉ có hại.</li>
+<li>Ba câu cần trả lời: optimizer nào cho BLEU/chrF cao nhất; optimizer nào đạt đỉnh sớm nhất (hội tụ nhanh); optimizer nào có đường loss mượt nhất (ổn định). Đáp án phải lấy từ số liệu chạy thật.</li>
 </ul></div>
 </div>
-<details class="qa"><summary>Vì sao dùng mô hình seq2seq (BART) thay vì BERT hay GPT cho dịch Tày → Việt?</summary><div class="ans">Dịch cần <b>hiểu trọn câu nguồn</b> (encoder hai chiều) và <b>sinh câu đích từng token</b> (decoder tự hồi quy), có cross-attention nối hai bên. BERT không sinh được; GPT dùng được nhưng phải nhét câu nguồn vào prompt. BART tiền huấn luyện khử nhiễu nên hợp với ngôn ngữ ít dữ liệu như tiếng Tày.</div></details>
-<details class="qa"><summary>EarlyStoppingCallback(patience=3) và load_best_model_at_end làm gì?</summary><div class="ans">Sau mỗi epoch đánh giá BLEU; 3 lần liên tiếp không cải thiện thì dừng train. Cuối cùng nạp lại checkpoint có BLEU cao nhất (không phải checkpoint cuối). Chống overfit trên tập nhỏ.</div></details>
-<details class="qa"><summary>Vì sao không áp weight decay cho bias và LayerNorm?</summary><div class="ans">Weight decay kéo trọng số về 0 để chống overfit, hợp với ma trận trọng số lớn. Bias và hệ số LayerNorm (γ, β) ít tham số, có vai trò dịch/chuẩn hoá; kéo chúng về 0 làm hại mô hình mà không giúp tổng quát hoá.</div></details>
+<details class="qa"><summary>Vì sao dùng seq2seq (BART) mà không dùng BERT hay GPT để dịch?</summary><div class="ans">Dịch cần vừa hiểu trọn câu nguồn (encoder hai chiều) vừa viết câu đích từng chữ (decoder), nối nhau bằng cross-attention. BERT không viết được; GPT phải nhét câu nguồn vào prompt. BART tiền huấn luyện "sửa văn bản hỏng" nên hợp với kiểu đọc rồi viết lại.</div></details>
+<details class="qa"><summary>early stopping (patience = 3) và load_best_model_at_end làm gì?</summary><div class="ans">Sau mỗi epoch thì chấm BLEU; 3 lần liền không tăng thì dừng. Cuối cùng nạp lại checkpoint BLEU cao nhất chứ không phải checkpoint cuối.</div></details>
+<details class="qa"><summary>Vì sao chrF hợp với LAB này hơn chỉ dùng BLEU?</summary><div class="ans">Nhiều câu chỉ 1–2 từ; BLEU dựa trên cụm từ nên dịch gần đúng cũng dễ ra điểm 0. chrF đếm trùng theo chữ cái nên cho điểm một phần, ví dụ dịch "đây" và đáp án "đấy" vẫn trùng nhiều chữ cái.</div></details>
 </section>
 
 <!-- ============================ LAB 7 ============================ -->
 <section class="topic" id="lab7">
-<h3>LAB 7 · Matrix Factorization và ý tưởng LoRA</h3>
-<div class="tags"><span class="tag lab">Nhánh Lab7-MF</span><span class="tag">Bài giảng 9, 10</span></div>
+<h3>LAB 7 · Phân rã ma trận: hiểu ý tưởng đằng sau LoRA</h3>
+<div class="tags"><span class="tag lab">Nhánh Lab7-MF</span><span class="tag">Bài giảng 0, 9, 10</span></div>
+<div class="story"><b>Tình huống.</b> Một mạng nhận dạng chữ số viết tay: ảnh 20×20 = 400 điểm ảnh, đầu ra 10 khả năng (0–9). Ma trận trọng số W có 400 × 10 = 4 000 số phải học. LAB hỏi: có thể <b>nén</b> W thành hai ma trận mỏng mà vẫn dùng được không? Chỉ cần học 1 230 số thay vì 4 000. Đây là "bài tập thu nhỏ" của LoRA (<a href="#t9">Bài 9</a>).</div>
 <div class="summary-grid">
-  <div><b>Đề</b>Mạng 1 lớp nhận dạng chữ số: ảnh 20×20 = 400 chiều, đầu ra 10 lớp (softmax), nên W có 400×10 = 4000 tham số</div>
-  <div><b>Ý tưởng</b>Thay W bằng A (400×3) · B (3×10): còn 1 230 tham số</div>
-  <div><b>Dữ liệu Excel</b>Sheet <code>Matrix A</code> (ΔA 400×3), <code>Matrix B</code> (ΔB 3×10), <code>input-image</code> (ảnh nhãn 4)</div>
-  <div><b>Kết quả</b>p(nhãn 4): 7,0553% → 20,5899%; loss 2,6514 → 1,5804</div>
+  <div><b>Trước</b>W (400×10) = 4 000 tham số</div>
+  <div><b>Sau</b>A (400×3) · B (3×10) = 1 200 + 30 = 1 230 tham số</div>
+  <div><b>Dữ liệu Excel</b>Sheet <code>Matrix A</code> (ΔA 400×3), <code>Matrix B</code> (ΔB 3×10), <code>input-image</code> (ảnh chữ số 4)</div>
+  <div><b>Kết quả</b>p(đúng là số 4): 7,0553% → 20,5899%; loss 2,6514 → 1,5804</div>
 </div>
+<h4>Lần theo 5 bước</h4>
 <ol class="flow">
-  <li>Sinh W ngẫu nhiên đều trong [−1, 1], kích thước 400×10 (seed 42).</li>
-  <li>Phân rã bằng SVD cắt hạng 3: \(A=U_3\Sigma_3\), \(B=V_3^\top\).</li>
-  <li>Đọc ΔA, ΔB (thay đổi sau khi train) từ Excel: \(A'=A+\Delta A\), \(B'=B+\Delta B\).</li>
-  <li>Dựng lại \(W'=A'B'\) (400×10).</li>
-  <li>Với ảnh x (1×400) nhãn 4: logits = x·W, softmax, loss = −ln p₄; so sánh trước và sau cập nhật.</li>
+  <li><b>Tạo W:</b> số ngẫu nhiên đều trong [−1, 1], kích thước 400×10 (seed 42).</li>
+  <li><b>Nén bằng SVD hạng 3:</b> \(A=U_3\Sigma_3\) (400×3), \(B=V_3^\top\) (3×10). Giống nén ảnh: giữ 3 "thành phần quan trọng nhất".</li>
+  <li><b>"Học":</b> đọc ΔA, ΔB (lượng thay đổi sau khi train, cho sẵn trong Excel): \(A'=A+\Delta A\), \(B'=B+\Delta B\).</li>
+  <li><b>Dựng lại:</b> \(W'=A'B'\), vẫn 400×10. Hàng đầu của W' bắt đầu bằng −0.592, 1.209, 0.442…</li>
+  <li><b>Chấm:</b> ảnh x (1×400) có nhãn 4: logit = x·W (1×10), softmax, loss = −ln p₄. So sánh trước và sau.</li>
 </ol>
 <div class="walk">
 <pre><code><span class="k">def</span> factorize_matrix(matrix, rank):
     U, S, Vt = np.linalg.svd(matrix, full_matrices=False)
-    W = U[:, :rank] @ np.diag(S[:rank])   <span class="c"># 400×3</span>
-    H = Vt[:rank, :]                      <span class="c"># 3×10</span>
+    W = U[:, :rank] @ np.diag(S[:rank])     <span class="c"># 400×3</span>
+    H = Vt[:rank, :]                        <span class="c"># 3×10</span>
     <span class="k">return</span> W, H
 A, B = factorize_matrix(I_original, rank=3)
 A_new = A + A_changes; B_new = B + B_changes
-I_reconstructed = A_new @ B_new            <span class="c"># 400×10</span></code></pre>
+I_reconstructed = A_new @ B_new             <span class="c"># 400×10</span></code></pre>
 <div class="explain"><ul>
-<li>SVD: \(I=U\Sigma V^\top\). Giữ 3 giá trị kỳ dị lớn nhất cho xấp xỉ hạng 3 tốt nhất (định lý Eckart–Young).</li>
-<li>Gộp \(\Sigma\) vào A; B là 3 hàng đầu của \(V^\top\).</li>
-<li>Tham số: 400·3 + 3·10 = 1230, giảm khoảng 3,25 lần so với 4000.</li>
-<li><code>full_matrices=False</code>: SVD rút gọn (U là 400×10), đỡ tốn bộ nhớ.</li>
+<li><b>SVD</b> chẻ ma trận thành "các hướng quan trọng" xếp theo độ quan trọng (giá trị kỳ dị S, giảm dần). Giữ 3 hướng đầu là xấp xỉ hạng 3 <b>tốt nhất có thể</b>.</li>
+<li>Gộp S vào A; B là 3 hàng đầu của Vᵀ.</li>
+<li><code>full_matrices=False</code>: dạng SVD gọn (U chỉ 400×10), đỡ tốn bộ nhớ.</li>
 </ul></div>
 </div>
 <div class="walk">
@@ -194,19 +216,19 @@ X = read_excel('input-image').reshape(1, 400)
 loss_before = CE(softmax(X @ (A @ B)), 4)          <span class="c"># 2.6514</span>
 loss_after  = CE(softmax(X @ (A_new @ B_new)), 4)  <span class="c"># 1.5804</span></code></pre>
 <div class="explain"><ul>
-<li>Trừ max trước khi exp để <b>tránh tràn số</b>; kết quả softmax không đổi.</li>
-<li>Cộng 1e-15 để tránh log(0).</li>
-<li>x có dạng (1, 400), W có dạng (400, 10), nên logits có dạng (1, 10).</li>
-<li>Loss giảm từ 2,65 xuống 1,58 (xác suất đúng tăng gần 3 lần), nên các ΔA, ΔB đúng là "hướng học" giúp nhận ra chữ số 4.</li>
+<li><b>Trừ max trước khi lấy mũ:</b> e^1000 tràn số, nhưng softmax không đổi khi trừ cùng một số (Tự kiểm tra 2 của <a href="#t0">Bài 0</a>), nên trừ max cho an toàn.</li>
+<li>Cộng 1e-15 để không bao giờ lấy log(0).</li>
+<li>Kích thước: (1, 400) · (400, 10) = (1, 10), tức 10 logit cho 10 chữ số.</li>
+<li>Xác suất đúng tăng gần 3 lần (7% lên 21%), loss giảm từ 2.65 xuống 1.58: ΔA, ΔB đúng là "hướng học" có ích.</li>
 </ul></div>
 </div>
-<details class="qa"><summary>LAB 7 có phải đúng là LoRA không? Khác ở đâu?</summary><div class="ans">LAB 7 minh hoạ <b>tham số hoá hạng thấp</b>: thay cả W bằng AB, và cập nhật A, B. LoRA thì <b>giữ nguyên \(W_0\) đã huấn luyện</b> (đóng băng) và chỉ học phần cộng thêm \(\Delta W=BA\) hạng thấp: \(W=W_0+BA\). Nhờ đó kiến thức gốc không bị mất, và có thể tháo/lắp adapter theo tác vụ.</div></details>
-<details class="qa"><summary>Vì sao chọn rank = 3? Rank lớn hơn thì sao?</summary><div class="ans">Rank là siêu tham số đánh đổi: rank nhỏ thì ít tham số nhưng xấp xỉ kém; rank lớn thì sát W hơn nhưng tốn hơn. Rank = 10 = min(400, 10) thì tái tạo W chính xác, và số tham số 400·10 + 10·10 = 4100 lại lớn hơn W gốc.</div></details>
-<details class="qa"><summary>Tính số tham số LoRA cho một lớp 768×768 với r = 4.</summary><div class="ans">\(r(d+k)=4\times(768+768)=6144\), so với \(768^2=589\,824\) khi fine-tune toàn bộ, chỉ khoảng 1,04%.</div></details>
+<details class="qa"><summary>LAB 7 có đúng là LoRA không?</summary><div class="ans">Chưa hẳn. LAB 7 thay <b>cả W</b> bằng AB rồi cập nhật A, B. LoRA <b>giữ nguyên W₀ đã train</b> (đóng băng) và chỉ học phần cộng thêm: W = W₀ + BA. Nhờ vậy không mất kiến thức gốc, và tháo/lắp được theo từng tác vụ.</div></details>
+<details class="qa"><summary>Vì sao chọn rank 3? Lớn hơn thì sao?</summary><div class="ans">Rank là núm vặn đánh đổi: nhỏ thì ít tham số nhưng xấp xỉ kém; lớn thì sát W hơn nhưng tốn hơn. Rank 10 tái tạo W chính xác, nhưng cần 400·10 + 10·10 = 4 100 số, còn nhiều hơn W gốc.</div></details>
+<details class="qa"><summary>Một lớp 768×768 dùng LoRA r = 4 thì học bao nhiêu tham số?</summary><div class="ans">r(d + k) = 4 × 1 536 = 6 144, tức khoảng 1,04% so với 589 824.</div></details>
 </section>
 
 <footer>
-  Tài liệu gốc: nhánh <code>main</code> (thư mục <code>Siles/</code>, <code>Exercises/</code>) và 7 nhánh LAB của repo. Các số liệu Buổi 1–5 khớp với lời giải trong <code>Exercises/</code>. Các bộ tính tương tác dùng đúng ma trận của đề và đã được kiểm tra lại với đáp án.
+  Tài liệu gốc: nhánh <code>main</code> (thư mục <code>Siles/</code>, <code>Exercises/</code>) và 7 nhánh LAB của repo. Các số liệu Buổi 1–5 khớp với lời giải trong <code>Exercises/</code>; các ví dụ dữ liệu trong phần LAB lấy từ file và output của notebook trong từng nhánh. Các bộ tính tương tác dùng đúng ma trận của đề và đã được kiểm tra lại với đáp án.
   <br><a href="quiz.html">→ Sang trang trắc nghiệm &amp; tự luận</a>
 </footer>
 </main>
