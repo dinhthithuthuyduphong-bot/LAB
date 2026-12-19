@@ -67,6 +67,9 @@ $("submitAll").addEventListener("click", () => {
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
+/* ids mc1..mc49 are set above, after the browser tried the #hash: scroll there now */
+if (/^#mc\d+$/.test(location.hash)) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+
 /* ---------- Tự luận ---------- */
 const norm = s => s.toLowerCase().replace(/[\s.;]+/g, " ").split(/[,\s]+/).filter(Boolean).join(",");
 document.querySelectorAll(".essay").forEach(es => {

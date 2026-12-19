@@ -105,7 +105,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13.5px;border-top:1px solid 
 <body>
 <button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">◐ Giao diện</button>
 <div class="topbar"><div class="inner">
-  <a class="btn" href="index.html">← Về trang lý thuyết</a>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Bài giảng &amp; LAB</a><a class="btn" href="checklist.html">Checklist học tập</a></span>
   <div class="score">Trắc nghiệm: <span id="scoreDone">0</span>/<span id="scoreTotal">0</span> đã làm · đúng <span id="scoreRight">0</span></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn primary" type="button" id="submitAll">Nộp tất cả trắc nghiệm</button>
@@ -756,6 +756,9 @@ $("submitAll").addEventListener("click", () => {
     (wrong.length ? `<br>Câu sai (bấm để xem lại): ${wrong.join(", ")}` : (s.done ? "<br>Không sai câu nào." : ""));
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 });
+
+/* ids mc1..mc49 are set above, after the browser tried the #hash: scroll there now */
+if (/^#mc\d+$/.test(location.hash)) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
 
 /* ---------- Tự luận ---------- */
 const norm = s => s.toLowerCase().replace(/[\s.;]+/g, " ").split(/[,\s]+/).filter(Boolean).join(",");
