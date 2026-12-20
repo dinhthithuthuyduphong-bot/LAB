@@ -37,7 +37,7 @@ th{background:var(--soft)}
 .pg{color:var(--muted);font-size:.85em;white-space:nowrap}
 .prt{font-style:italic}
 table.hint td:first-child{min-width:34%}
-@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid}}
+@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid} table.hint tr.grp{break-after:avoid}}
 table.hint tr.grp td{background:var(--soft);font-weight:700;color:var(--accent)}
 @media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
 .toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
@@ -99,7 +99,7 @@ table.t{font-size:12px}
 <b>C · Bài tập tính tay</b><br>
 <a href="#bai6">Bài 6 BERT [CLS]</a> · <a href="#bai7">Bài 7 BK-GPT</a> · <a href="#bai8">Bài 8 Causal mask</a><br>
 <b>D · Bảng tra</b><br>
-<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a>
+<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a> · <a href="#d4">Tra nghĩa dòng code</a> · <a href="#d5">Ứng dụng</a>
 </div>
 
 <h2 id="hint">Gặp dạng câu nào → mở đâu</h2>
@@ -108,11 +108,11 @@ table.t{font-size:12px}
 <tr class="grp"><td colspan="4">Tính tay</td></tr>
 <tr><td>Đếm tần suất ký tự, sinh từ bằng dãy số ngẫu nhiên</td><td><b class="prt">docx Buổi 1</b></td><td><a href="#a1">A1</a><span class="pg" data-id="a1"> tr.2</span>, <a href="#d1">D1</a><span class="pg" data-id="d1"> tr.27</span></td><td>Xếp khoảng cộng dồn theo xác suất giảm dần; mỗi số chọn 1 ký tự, kể cả eos.</td></tr>
 <tr><td>RNN: tính h<sub>t</sub>, softmax, loss; teacher forcing / không</td><td><b class="prt">docx Buổi 2</b></td><td><a href="#a2">A2</a><span class="pg" data-id="a2"> tr.2</span>, <a href="#d2">D2</a><span class="pg" data-id="d2"> tr.27</span></td><td>Loss −LOG(p,2) cộng dồn. Không TF: đưa ký tự vừa đoán làm đầu vào.</td></tr>
-<tr><td>Seq2seq có / không attention, loss vài từ đầu</td><td><b class="prt">docx + sheet Buổi 3</b></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.2</span></td><td>Dot product h<sub>dec</sub>·h<sub>enc</sub> → softmax → vector ngữ cảnh; −LOG₁₀.</td></tr>
+<tr><td>Seq2seq có / không attention, loss vài từ đầu</td><td><b class="prt">docx + sheet Buổi 3</b></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.3</span></td><td>Dot product h<sub>dec</sub>·h<sub>enc</sub> → softmax → vector ngữ cảnh; −LOG₁₀.</td></tr>
 <tr><td>Self-attention: q, k, v, embedding ngữ cảnh z của 1 từ</td><td><b class="prt">docx Buổi 4</b></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"> tr.3</span></td><td>Chia √d<sub>k</sub>; z = Σα·v. Chỉ cần q của từ được hỏi.</td></tr>
 <tr><td>MLM: che 1 từ, tính xác suất / loss từ thật</td><td><b class="prt">docx + sheet Buổi 5</b></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span></td><td>Như Buổi 4 với query = [MASK]; logit = Wy·z; −LN.</td></tr>
 <tr><td>BERT [CLS] phân loại câu (cảm xúc…)</td><td><a href="#bai6">Bài 6</a><span class="pg" data-id="bai6"> tr.18</span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span></td><td>Query = CLS; Output (2×3)·e<sub>CLS</sub> → softmax → −log p(nhãn đúng).</td></tr>
-<tr><td>GPT sinh từ tiếp theo; hard prompt / soft prompt; instruction tuning</td><td><a href="#bai7">Bài 7</a><span class="pg" data-id="bai7"> tr.21</span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"> tr.3</span></td><td>Thêm vị trí chờ sinh; logit = W<sub>O</sub>ᵀz; soft prompt thay thẳng z.</td></tr>
+<tr><td>GPT sinh từ tiếp theo; hard prompt / soft prompt; instruction tuning</td><td><a href="#bai7">Bài 7</a><span class="pg" data-id="bai7"> tr.21</span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"> tr.4</span></td><td>Thêm vị trí chờ sinh; logit = W<sub>O</sub>ᵀz; soft prompt thay thẳng z.</td></tr>
 <tr><td>Causal mask, "last token", sinh nhiều từ liên tiếp</td><td><a href="#bai8">Bài 8</a><span class="pg" data-id="bai8"> tr.24</span></td><td><a href="#a5">A5</a><span class="pg" data-id="a5"> tr.3</span></td><td>Mask tam giác: token chỉ nhìn trái; thay MASK bằng từ vừa sinh.</td></tr>
 <tr><td>LoRA / phân rã ma trận: số tham số, A·B, rank</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td><td><a href="#a9">A9</a><span class="pg" data-id="a9"> tr.4</span></td><td>Tham số = r(d + k) so với d·k; W' = (A+ΔA)(B+ΔB).</td></tr>
 <tr><td>Kích thước ma trận, đếm tham số một lớp</td><td><a href="#a0">A0</a><span class="pg" data-id="a0"> tr.2</span></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"> tr.3</span>, <a href="#a9">A9</a><span class="pg" data-id="a9"> tr.4</span></td><td>Ghi kích thước từng bước: (m×n)(n×p) = m×p.</td></tr>
@@ -120,21 +120,26 @@ table.t{font-size:12px}
 <tr class="grp"><td colspan="4">Hỏi về code LAB</td></tr>
 <tr><td>"Tại sao trong LAB x lại làm …?"</td><td>LAB x → mục <i>Câu hỏi "tại sao"</i></td><td><a href="#d3">D3</a><span class="pg" data-id="d3"> tr.27</span></td><td>Trả lời 3 ý: làm gì → không làm thì sao → lý thuyết nào.</td></tr>
 <tr><td>Điền / viết lại hàm TODO, giải thích một đoạn code</td><td>LAB x → <i>Code chính / TODO</i></td><td></td><td>Nêu input/output và kích thước tensor trước khi viết.</td></tr>
+<tr><td>"Cho đoạn code sau, cho biết ý nghĩa / output / kích thước"</td><td><a href="#d4">D4</a><span class="pg" data-id="d4"> tr.28</span></td><td>LAB x → <i>Code chính</i></td><td>4 ý: input/output → từng dòng → bỏ đi thì sao → lý thuyết nào.</td></tr>
 <tr><td>Gradient bùng nổ / tiêu biến, clip gradient</td><td><a href="#lab1">LAB 1</a><span class="pg" data-id="lab1"> tr.5</span></td><td><a href="#a2">A2</a><span class="pg" data-id="a2"> tr.2</span>, <a href="#d3">bảng lỗi D3</a><span class="pg" data-id="d3"> tr.27</span></td><td>Clip [−5, 5]; LSTM/GRU giữ thông tin xa.</td></tr>
-<tr><td>Encoder–decoder, teacher forcing, attention trong dịch máy</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.2</span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td><td>Nút cổ chai 1 vector → attention; exposure bias.</td></tr>
+<tr><td>Encoder–decoder, teacher forcing, attention trong dịch máy</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.3</span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td><td>Nút cổ chai 1 vector → attention; exposure bias.</td></tr>
 <tr><td>Mask (padding, causal), positional encoding, nn.Transformer</td><td><a href="#lab3">LAB 3 (3a)</a><span class="pg" data-id="lab3"> tr.8</span></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"> tr.3</span>, <a href="#a5">A5</a><span class="pg" data-id="a5"> tr.3</span></td><td>Mask −∞ trước softmax; PE sin/cos.</td></tr>
 <tr><td>Hỏi đáp trích xuất: start/end, văn bản dài, sliding window</td><td><a href="#lab3">LAB 3 (3b)</a><span class="pg" data-id="lab3"> tr.8</span>, <a href="#lab4">LAB 4.2</a><span class="pg" data-id="lab4"> tr.9</span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span></td><td>Loss = (CE<sub>start</sub> + CE<sub>end</sub>)/2; doc_stride.</td></tr>
 <tr><td>Kiểm tra chính tả bằng MLM, ngưỡng xác suất</td><td><a href="#lab4">LAB 4.1</a><span class="pg" data-id="lab4"> tr.9</span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span></td><td>Che từng từ; p &lt; ngưỡng ⇒ nghi lỗi; ngưỡng ↔ precision/recall.</td></tr>
-<tr><td>Thêm special token, pad = eos, resize embedding, sinh thơ</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"> tr.3</span></td><td>Vocab tăng ⇒ resize; collator mlm=False.</td></tr>
+<tr><td>Thêm special token, pad = eos, resize embedding, sinh thơ</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"> tr.4</span></td><td>Vocab tăng ⇒ resize; collator mlm=False.</td></tr>
 <tr><td>Chiến lược sinh: greedy, beam, sampling, temperature, top-p</td><td><a href="#a1">A1</a><span class="pg" data-id="a1"> tr.2</span></td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span>, <a href="#lab3">LAB 3c</a><span class="pg" data-id="lab3"> tr.8</span></td><td>Beam cho dịch; sampling cho sáng tác.</td></tr>
 <tr><td>Fine-tune: lr, warmup, accumulation, early stopping, load_best</td><td><a href="#a8">A8</a><span class="pg" data-id="a8"> tr.4</span></td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td><td>lr nhỏ chống quên; accumulation thay batch lớn.</td></tr>
 <tr><td>So sánh optimizer AdamW / Adafactor / RMSprop</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td><td><a href="#a8">A8</a><span class="pg" data-id="a8"> tr.4</span></td><td>Tiêu chí: tốt nhất, hội tụ nhanh, ổn định (mean |Δloss|).</td></tr>
 <tr class="grp"><td colspan="4">Lý thuyết / so sánh</td></tr>
 <tr><td>So sánh BERT, GPT, BART (encoder / decoder / cả hai)</td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span>–<a href="#a8">A8</a><span class="pg" data-id="a8"> tr.4</span></td><td><a href="#lab4">LAB 4</a><span class="pg" data-id="lab4"> tr.9</span>, <a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td><td>Lập bảng: kiến trúc, mục tiêu pretrain, dùng cho việc gì.</td></tr>
-<tr><td>RNN vs Transformer; vì sao cần attention</td><td><a href="#a2">A2</a><span class="pg" data-id="a2"> tr.2</span>, <a href="#a4">A4</a><span class="pg" data-id="a4"> tr.3</span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.2</span></td><td>Song song hoá, phụ thuộc xa, độ phức tạp O(n²).</td></tr>
+<tr><td>RNN vs Transformer; vì sao cần attention</td><td><a href="#a2">A2</a><span class="pg" data-id="a2"> tr.2</span>, <a href="#a4">A4</a><span class="pg" data-id="a4"> tr.3</span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"> tr.3</span></td><td>Song song hoá, phụ thuộc xa, độ phức tạp O(n²).</td></tr>
 <tr><td>PEFT, LoRA vs fine-tune toàn bộ</td><td><a href="#a9">A9</a><span class="pg" data-id="a9"> tr.4</span></td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td><td>W = W₀ + BA, W₀ đóng băng; B khởi tạo 0.</td></tr>
 <tr><td>RAG: pipeline, vì sao cần, đánh giá</td><td><a href="#a11">A11</a><span class="pg" data-id="a11"> tr.4</span></td><td></td><td>Retrieve → augment prompt → generate; giảm bịa, cập nhật tri thức.</td></tr>
 <tr><td>Đề yêu cầu "đề xuất cải tiến / phân tích kết quả"</td><td><a href="#d3">D3</a><span class="pg" data-id="d3"> tr.27</span></td><td>LAB tương ứng</td><td>Vấn đề (số liệu) → nguyên nhân → 2–3 hướng cụ thể.</td></tr>
+<tr class="grp"><td colspan="4">Ứng dụng</td></tr>
+<tr><td>"Nêu ứng dụng của X", "X dùng vào việc gì trong thực tế"</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"> tr.29</span></td><td>A-mục của X</td><td>Bài toán cụ thể → vì sao hợp → cách làm → hạn chế.</td></tr>
+<tr><td>"Áp dụng vào bài toán Y" / thiết kế hệ thống (chatbot, dịch, phân loại, kiểm lỗi…)</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"> tr.29</span></td><td>LAB gần nhất làm khuôn, <a href="#a11">A11</a><span class="pg" data-id="a11"> tr.4</span></td><td>Dữ liệu → mô hình (enc / dec / enc-dec) → fine-tune → độ đo.</td></tr>
+<tr><td>"Chọn mô hình nào cho bài toán Y, vì sao"</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"> tr.29</span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"> tr.3</span>–<a href="#a8">A8</a><span class="pg" data-id="a8"> tr.4</span></td><td>Hiểu → BERT; sinh → GPT; đọc rồi viết lại → BART/T5.</td></tr>
 </table>
 
 <!-- ================= A. LÝ THUYẾT ================= -->
@@ -1140,6 +1145,68 @@ loss_after  = compute_cross_entropy(compute_stable_softmax(X @ (A_new @ B_new)),
 <tr><td>Bộ nhớ GPU không đủ</td><td>Batch/mô hình lớn</td><td>Gradient accumulation (LAB 5), fp16, Adafactor, LoRA (LAB 7)</td></tr>
 <tr><td>Văn bản dài hơn max_length</td><td>Giới hạn 256/512 token</td><td>Sliding window + doc_stride (LAB 3b), truncation="only_second" (LAB 4.2)</td></tr>
 <tr><td>Sinh lặp, nhàm</td><td>Greedy/beam chọn cực đại</td><td>Sampling, temperature, top-k/top-p, repetition_penalty (LAB 5)</td></tr>
+</table>
+<h3 id="d4">D4 · Tra nghĩa dòng code</h3>
+<p class="note">Câu "cho đoạn code, cho biết ý nghĩa" trả lời 4 ý: <b>(1)</b> input/output và kích thước; <b>(2)</b> từng dòng làm gì; <b>(3)</b> bỏ đi/sửa đi thì sao; <b>(4)</b> thuộc bước nào trong pipeline, dựa trên lý thuyết nào. Chi tiết từng LAB xem mục "Code chính".</p>
+<table class="t hint"><tr><th>Dòng code</th><th>Ý nghĩa</th><th>Ở đâu</th></tr>
+<tr class="grp"><td colspan="3">Vòng huấn luyện chung</td></tr>
+<tr><td><code>optimizer.zero_grad(); loss.backward(); optimizer.step()</code></td><td>Xoá gradient cũ → tính gradient (backprop) → cập nhật W ← W − lr·∇. Thiếu zero_grad thì gradient cộng dồn qua các batch.</td><td><a href="#lab2">LAB 1.2, 2, 3</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>model.train() / model.eval(); with torch.no_grad():</code></td><td>train bật dropout; eval tắt dropout (kết quả ổn định); no_grad không lưu đồ thị tính gradient ⇒ nhanh, ít bộ nhớ khi suy luận.</td><td><a href="#lab2">mọi LAB PyTorch</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>nn.Embedding(V, d)</code></td><td>Bảng V×d; tra hàng theo id = one-hot × W (Buổi 4 e = WE·x). Học cùng mô hình.</td><td><a href="#lab1">LAB 1.2, 2, 3</a><span class="pg" data-id="lab1"> tr.5</span></td></tr>
+<tr><td><code>nn.CrossEntropyLoss(ignore_index=PAD)</code></td><td>= log_softmax + NLLLoss; bỏ qua vị trí PAD khi tính loss trung bình.</td><td><a href="#lab1">LAB 1.2, 3a</a><span class="pg" data-id="lab1"> tr.5</span></td></tr>
+<tr><td><code>F.log_softmax(...) + nn.NLLLoss()</code></td><td>Hai bước của cross-entropy; NLLLoss lấy −log p của nhãn đúng.</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>np.clip(g, -5, 5, out=g)</code></td><td>Kẹp từng phần tử gradient vào [−5, 5] chống bùng nổ (BPTT).</td><td><a href="#lab1">LAB 1.1</a><span class="pg" data-id="lab1"> tr.5</span></td></tr>
+<tr><td><code>np.random.choice(range(V), p=y.ravel())</code></td><td>Lấy mẫu ký tự theo phân phối softmax (không argmax) ⇒ tên sinh ra đa dạng.</td><td><a href="#lab1">LAB 1.1</a><span class="pg" data-id="lab1"> tr.5</span></td></tr>
+<tr class="grp"><td colspan="3">RNN / Seq2seq / Attention</td></tr>
+<tr><td><code>h = tanh(Wax@x + Waa@a_prev + b); y = softmax(Wya@h + by)</code></td><td>Một bước RNN: trộn đầu vào hiện tại với trí nhớ cũ; đoán phân phối ký tự kế.</td><td><a href="#lab1">LAB 1.1</a><span class="pg" data-id="lab1"> tr.5</span></td></tr>
+<tr><td><code>decoder_input = cat([SOS], target[:, :-1])</code></td><td>Teacher forcing: decoder nhận câu đích thật dịch phải 1 (bắt đầu bằng SOS) để đoán token kế.</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>topv, topi = out.topk(1); decoder_input = topi.detach().squeeze(1)</code></td><td>Suy luận greedy: lấy từ xác suất cao nhất làm đầu vào bước sau; detach cắt gradient.</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>tanh(proj_q(q).unsqueeze(-2) + proj_k(k).unsqueeze(-3)); w(·)</code></td><td>Additive (Bahdanau) attention: điểm khớp giữa trạng thái decoder và từng trạng thái encoder (broadcast thành T_q×T_k).</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr><td><code>attn = softmax(logits, dim=-1); out = attn @ value</code></td><td>Chuẩn hoá theo trục key ⇒ trọng số tổng 1; vector ngữ cảnh = tổng có trọng số các value.</td><td><a href="#lab2">LAB 2, 3</a><span class="pg" data-id="lab2"> tr.6</span></td></tr>
+<tr class="grp"><td colspan="3">Transformer</td></tr>
+<tr><td><code>tgt_input = tgt[:-1]; tgt_out = tgt[1:]</code></td><td>Dịch nhãn: decoder đọc token 0..n−1, đoán token 1..n.</td><td><a href="#lab3">LAB 3a</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr><td><code>generate_square_subsequent_mask(sz)</code></td><td>Causal mask tam giác: vị trí i chỉ nhìn ≤ i (chỗ cấm = −inf).</td><td><a href="#lab3">LAB 3a</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr><td><code>src_padding_mask = (src == pad_idx).transpose(0, 1)</code></td><td>True tại PAD ⇒ attention bỏ qua; transpose vì nn.Transformer dùng (S, B) còn mask cần (B, S).</td><td><a href="#lab3">LAB 3a</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr><td><code>pe[:, 0::2] = sin(pos·div); pe[:, 1::2] = cos(pos·div)</code></td><td>Positional encoding: chiều chẵn sin, lẻ cos ⇒ mô hình biết thứ tự (attention vốn không phân biệt thứ tự).</td><td><a href="#lab3">LAB 3a</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr><td><code>start += doc_stride (encode_pair)</code></td><td>Ngữ cảnh dài hơn max_len ⇒ cắt cửa sổ trượt chồng lấn 96 token để đáp án không bị cắt đôi.</td><td><a href="#lab3">LAB 3b</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr class="grp"><td colspan="3">BERT / GPT / BART (HuggingFace)</td></tr>
+<tr><td><code>(input_ids == tokenizer.mask_token_id).nonzero(as_tuple=True)[0]</code></td><td>Tìm vị trí token &lt;mask&gt; trong câu.</td><td><a href="#lab4">LAB 4.1</a><span class="pg" data-id="lab4"> tr.9</span></td></tr>
+<tr><td><code>probs = softmax(logits[0, mask_pos], -1); probs[word_ids]</code></td><td>Phân phối trên cả vocab tại chỗ che; lấy xác suất của từ gốc để chấm từ đó có hợp ngữ cảnh không.</td><td><a href="#lab4">LAB 4.1</a><span class="pg" data-id="lab4"> tr.9</span></td></tr>
+<tr><td><code>torch.topk(probs, k)</code></td><td>k từ có xác suất cao nhất ⇒ danh sách gợi ý sửa.</td><td><a href="#lab4">LAB 4.1</a><span class="pg" data-id="lab4"> tr.9</span></td></tr>
+<tr><td><code>tokenizer(q, ctx, truncation=&quot;only_second&quot;, max_length=256)</code></td><td>Ghép câu hỏi + ngữ cảnh; chỉ cắt ngữ cảnh, giữ nguyên câu hỏi.</td><td><a href="#lab4">LAB 4.2</a><span class="pg" data-id="lab4"> tr.9</span></td></tr>
+<tr><td><code>model(..., start_positions=s, end_positions=e).loss</code></td><td>Đầu QA: 2 bộ phân loại vị trí bắt đầu/kết thúc; loss = trung bình 2 CE.</td><td><a href="#lab4">LAB 3b, 4.2</a><span class="pg" data-id="lab4"> tr.9</span></td></tr>
+<tr><td><code>add_special_tokens(...); resize_token_embeddings(len(tok))</code></td><td>Thêm token điều khiển; mở rộng bảng embedding cho id mới.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+<tr><td><code>tokenizer.pad_token = tokenizer.eos_token</code></td><td>GPT-2 không có PAD ⇒ mượn EOS để ghép batch.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+<tr><td><code>DataCollatorForLanguageModeling(tok, mlm=False)</code></td><td>Causal LM: labels = input_ids (PAD → −100), mô hình tự dịch 1 vị trí.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+<tr><td><code>gradient_accumulation_steps=4</code></td><td>Cộng dồn gradient 4 mini-batch rồi mới cập nhật ⇒ batch hiệu dụng 4 với GPU nhỏ.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+<tr><td><code>generate(do_sample=True, temperature=0.9, top_p=0.95, repetition_penalty=1.15, eos_token_id=…)</code></td><td>Sinh ngẫu nhiên có kiểm soát; dừng khi gặp token kết thúc.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+<tr><td><code>generate(num_beams=5)</code></td><td>Beam search giữ 5 câu tốt nhất mỗi bước ⇒ bản dịch chuẩn hơn greedy.</td><td><a href="#lab3">LAB 3c</a><span class="pg" data-id="lab3"> tr.8</span></td></tr>
+<tr><td><code>tokenizer(src, text_target=tgt); labels PAD → −100</code></td><td>Tạo input_ids nguồn và labels đích; không tính loss trên PAD.</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td></tr>
+<tr><td><code>DataCollatorForSeq2Seq(tokenizer, model=m)</code></td><td>Pad động theo batch; tạo decoder_input_ids = labels dịch phải (teacher forcing).</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td></tr>
+<tr><td><code>predict_with_generate=True</code></td><td>Khi evaluate thì gọi generate ⇒ có câu dịch thật để chấm BLEU.</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td></tr>
+<tr><td><code>np.where(preds != -100, preds, pad_id); batch_decode(skip_special_tokens=True)</code></td><td>Đổi −100 về id hợp lệ rồi giải mã id → chữ, bỏ &lt;s&gt; &lt;/s&gt; &lt;pad&gt;.</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"> tr.14</span></td></tr>
+<tr><td><code>EarlyStoppingCallback(3); load_best_model_at_end=True</code></td><td>Dừng nếu 3 lần đánh giá liền không cải thiện; nạp lại checkpoint tốt nhất.</td><td><a href="#lab6">LAB 5, 6</a><span class="pg" data-id="lab6"> tr.14</span></td></tr>
+<tr class="grp"><td colspan="3">Numpy / ma trận</td></tr>
+<tr><td><code>U, S, Vt = np.linalg.svd(W, full_matrices=False)</code></td><td>Phân rã W = U·diag(S)·Vt, S giảm dần.</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td></tr>
+<tr><td><code>A = U[:, :r] @ np.diag(S[:r]); B = Vt[:r, :]</code></td><td>Giữ r thành phần mạnh nhất ⇒ xấp xỉ hạng r tốt nhất; A d×r, B r×k.</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td></tr>
+<tr><td><code>e = exp(z - z.max()); e / e.sum()</code></td><td>Softmax ổn định số (không tràn exp).</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td></tr>
+<tr><td><code>-np.log(p[0, target] + 1e-15)</code></td><td>Cross-entropy một mẫu; +1e-15 tránh log(0).</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"> tr.16</span></td></tr>
+<tr><td><code>unicodedata.normalize(&quot;NFC&quot;, s)</code></td><td>Đưa chữ có dấu về một dạng mã hoá duy nhất.</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"> tr.12</span></td></tr>
+</table>
+<h3 id="d5">D5 · Ứng dụng thực tế</h3>
+<p class="note">Câu "nêu ứng dụng / áp dụng vào bài toán X" trả lời 4 ý: <b>(1)</b> bài toán thực tế cụ thể; <b>(2)</b> vì sao kỹ thuật này hợp (đặc điểm kiến trúc); <b>(3)</b> cách làm: dữ liệu → mô hình → độ đo, lấy LAB tương ứng làm khuôn; <b>(4)</b> hạn chế và cách khắc phục.</p>
+<table class="t hint"><tr><th>Kỹ thuật</th><th>Gặp ở</th><th>Ứng dụng</th><th>Hạn chế</th></tr>
+<tr><td>LM n-gram / ký tự</td><td>LAB 1, Buổi 1</td><td>Gợi ý gõ phím, tự hoàn thành; sinh tên/từ mới; chấm điểm câu trong nhận dạng tiếng nói, OCR.</td><td>Không nhớ ngữ cảnh xa; gặp từ lạ ⇒ xác suất 0.</td></tr>
+<tr><td>RNN / LSTM</td><td>LAB 1</td><td>Sinh văn bản/nhạc; gán nhãn chuỗi (NER, POS); chuỗi thời gian; nhận dạng tiếng nói.</td><td>Chậm (tuần tự), quên xa.</td></tr>
+<tr><td>Seq2seq + attention</td><td>LAB 2</td><td>Dịch máy, tóm tắt, chatbot, sửa lỗi ngữ pháp; heatmap attention cho thấy từ nào dịch sang từ nào.</td><td>Exposure bias; câu dài vẫn khó với RNN.</td></tr>
+<tr><td>Transformer</td><td>LAB 3</td><td>Nền của mọi LLM; dịch (MarianMT), hỏi đáp; cũng dùng cho ảnh (ViT), tiếng nói.</td><td>O(n²) theo độ dài; cần nhiều dữ liệu khi train từ đầu (3a, 3b điểm thấp).</td></tr>
+<tr><td>BERT / PhoBERT (encoder)</td><td>LAB 4</td><td>Phân loại cảm xúc/bình luận, lọc spam, NER, hỏi đáp trích xuất (tra quy chế, FAQ), kiểm tra chính tả, embedding cho tìm kiếm ngữ nghĩa / retriever RAG.</td><td>Không sinh văn bản tự do; giới hạn 256–512 token.</td></tr>
+<tr><td>GPT (decoder)</td><td>LAB 5, Bài 7–8</td><td>Chatbot, trợ lý viết, sinh code, tóm tắt, sáng tác thơ/truyện; instruction tuning ⇒ làm theo yêu cầu.</td><td>Có thể bịa (hallucination); chi phí suy luận.</td></tr>
+<tr><td>BART / BARTpho (enc-dec)</td><td>LAB 6</td><td>Dịch ngôn ngữ ít tài nguyên (Tày, bảo tồn tiếng dân tộc), tóm tắt tin tức, viết lại câu, sinh tiêu đề.</td><td>Cần dữ liệu song ngữ; BLEU thấp với câu rất ngắn.</td></tr>
+<tr><td>LoRA / phân rã hạng thấp</td><td>LAB 7</td><td>Fine-tune LLM trên GPU nhỏ; mỗi tác vụ/khách hàng một adapter vài MB, lắp/tháo nhanh; nén mô hình.</td><td>Rank nhỏ có thể không đủ cho tác vụ khó.</td></tr>
+<tr><td>Prompt / soft prompt</td><td>Bài 7</td><td>Đổi hành vi mô hình không sửa trọng số; prompt tuning nhiều tác vụ trên một mô hình chung.</td><td>Hard prompt nhạy cách viết; soft prompt khó diễn giải.</td></tr>
+<tr><td>RAG</td><td>A11</td><td>Chatbot trên tài liệu nội bộ/quy chế trường, chăm sóc khách hàng, tra cứu luật, y tế; cập nhật tri thức không cần train lại, có trích nguồn.</td><td>Truy xuất sai ⇒ trả lời sai; giới hạn ngữ cảnh.</td></tr>
+<tr><td>Độ đo</td><td>A10</td><td>PPL: so LM; BLEU/chrF: dịch; EM/F1: QA; ROUGE: tóm tắt; Precision/Recall/F1: phát hiện lỗi chính tả.</td><td>Độ đo tự động không thay được đánh giá người.</td></tr>
 </table>
 </main>
 <script>

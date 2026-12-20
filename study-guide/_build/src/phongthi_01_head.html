@@ -37,7 +37,7 @@ th{background:var(--soft)}
 .pg{color:var(--muted);font-size:.85em;white-space:nowrap}
 .prt{font-style:italic}
 table.hint td:first-child{min-width:34%}
-@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid}}
+@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid} table.hint tr.grp{break-after:avoid}}
 table.hint tr.grp td{background:var(--soft);font-weight:700;color:var(--accent)}
 @media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
 .toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
@@ -99,7 +99,7 @@ table.t{font-size:12px}
 <b>C · Bài tập tính tay</b><br>
 <a href="#bai6">Bài 6 BERT [CLS]</a> · <a href="#bai7">Bài 7 BK-GPT</a> · <a href="#bai8">Bài 8 Causal mask</a><br>
 <b>D · Bảng tra</b><br>
-<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a>
+<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a> · <a href="#d4">Tra nghĩa dòng code</a> · <a href="#d5">Ứng dụng</a>
 </div>
 
 <h2 id="hint">Gặp dạng câu nào → mở đâu</h2>
@@ -120,6 +120,7 @@ table.t{font-size:12px}
 <tr class="grp"><td colspan="4">Hỏi về code LAB</td></tr>
 <tr><td>"Tại sao trong LAB x lại làm …?"</td><td>LAB x → mục <i>Câu hỏi "tại sao"</i></td><td><a href="#d3">D3</a><span class="pg" data-id="d3"></span></td><td>Trả lời 3 ý: làm gì → không làm thì sao → lý thuyết nào.</td></tr>
 <tr><td>Điền / viết lại hàm TODO, giải thích một đoạn code</td><td>LAB x → <i>Code chính / TODO</i></td><td></td><td>Nêu input/output và kích thước tensor trước khi viết.</td></tr>
+<tr><td>"Cho đoạn code sau, cho biết ý nghĩa / output / kích thước"</td><td><a href="#d4">D4</a><span class="pg" data-id="d4"></span></td><td>LAB x → <i>Code chính</i></td><td>4 ý: input/output → từng dòng → bỏ đi thì sao → lý thuyết nào.</td></tr>
 <tr><td>Gradient bùng nổ / tiêu biến, clip gradient</td><td><a href="#lab1">LAB 1</a><span class="pg" data-id="lab1"></span></td><td><a href="#a2">A2</a><span class="pg" data-id="a2"></span>, <a href="#d3">bảng lỗi D3</a><span class="pg" data-id="d3"></span></td><td>Clip [−5, 5]; LSTM/GRU giữ thông tin xa.</td></tr>
 <tr><td>Encoder–decoder, teacher forcing, attention trong dịch máy</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"></span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"></span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td>Nút cổ chai 1 vector → attention; exposure bias.</td></tr>
 <tr><td>Mask (padding, causal), positional encoding, nn.Transformer</td><td><a href="#lab3">LAB 3 (3a)</a><span class="pg" data-id="lab3"></span></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"></span>, <a href="#a5">A5</a><span class="pg" data-id="a5"></span></td><td>Mask −∞ trước softmax; PE sin/cos.</td></tr>
@@ -135,6 +136,10 @@ table.t{font-size:12px}
 <tr><td>PEFT, LoRA vs fine-tune toàn bộ</td><td><a href="#a9">A9</a><span class="pg" data-id="a9"></span></td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"></span></td><td>W = W₀ + BA, W₀ đóng băng; B khởi tạo 0.</td></tr>
 <tr><td>RAG: pipeline, vì sao cần, đánh giá</td><td><a href="#a11">A11</a><span class="pg" data-id="a11"></span></td><td></td><td>Retrieve → augment prompt → generate; giảm bịa, cập nhật tri thức.</td></tr>
 <tr><td>Đề yêu cầu "đề xuất cải tiến / phân tích kết quả"</td><td><a href="#d3">D3</a><span class="pg" data-id="d3"></span></td><td>LAB tương ứng</td><td>Vấn đề (số liệu) → nguyên nhân → 2–3 hướng cụ thể.</td></tr>
+<tr class="grp"><td colspan="4">Ứng dụng</td></tr>
+<tr><td>"Nêu ứng dụng của X", "X dùng vào việc gì trong thực tế"</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"></span></td><td>A-mục của X</td><td>Bài toán cụ thể → vì sao hợp → cách làm → hạn chế.</td></tr>
+<tr><td>"Áp dụng vào bài toán Y" / thiết kế hệ thống (chatbot, dịch, phân loại, kiểm lỗi…)</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"></span></td><td>LAB gần nhất làm khuôn, <a href="#a11">A11</a><span class="pg" data-id="a11"></span></td><td>Dữ liệu → mô hình (enc / dec / enc-dec) → fine-tune → độ đo.</td></tr>
+<tr><td>"Chọn mô hình nào cho bài toán Y, vì sao"</td><td><a href="#d5">D5</a><span class="pg" data-id="d5"></span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span>–<a href="#a8">A8</a><span class="pg" data-id="a8"></span></td><td>Hiểu → BERT; sinh → GPT; đọc rồi viết lại → BART/T5.</td></tr>
 </table>
 
 <!-- ================= A. LÝ THUYẾT ================= -->
