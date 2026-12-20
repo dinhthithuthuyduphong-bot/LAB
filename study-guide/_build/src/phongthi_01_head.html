@@ -34,6 +34,11 @@ table{border-collapse:collapse;margin:5px 0;font-size:13px;max-width:100%}
 th,td{border:1px solid var(--line);padding:2px 6px;vertical-align:top;text-align:left}
 th{background:var(--soft)}
 .tw{overflow-x:auto}
+.pg{color:var(--muted);font-size:.85em;white-space:nowrap}
+.prt{font-style:italic}
+table.hint td:first-child{min-width:34%}
+@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid}}
+table.hint tr.grp td{background:var(--soft);font-weight:700;color:var(--accent)}
 @media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
 .toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
 .toc a{text-decoration:none}
@@ -86,6 +91,7 @@ table.t{font-size:12px}
 <h1>Tài liệu phòng thi · Mô hình ngôn ngữ lớn (CO5317)</h1>
 <p class="note">Đi kèm 5 file đã in giữa kỳ: <i>Buoi_1…5_Giai_Chi_Tiet</i> và sheet Buổi 3, 5 (đã đối chiếu, đáp số đúng nên giữ nguyên). Tài liệu này bổ sung phần còn thiếu: lý thuyết tra nhanh, hiểu bài 7 LAB, lời giải Bài 6–8.</p>
 <div class="toc box">
+<b><a href="#hint">→ Gặp dạng câu nào thì mở đâu</a></b><br>
 <b>A · Lý thuyết tra nhanh</b><br>
 <a href="#a0">A0 Nền tảng</a> · <a href="#a1">A1 LM, sinh chuỗi</a> · <a href="#a2">A2 RNN/LSTM/GRU</a> · <a href="#a3">A3 Seq2seq, attention</a> · <a href="#a4">A4 Transformer</a> · <a href="#a5">A5 Mask</a> · <a href="#a6">A6 BERT</a> · <a href="#a7">A7 GPT</a> · <a href="#a8">A8 BART, fine-tune, optimizer</a> · <a href="#a9">A9 LoRA</a> · <a href="#a10">A10 Độ đo</a> · <a href="#a11">A11 RAG</a><br>
 <b>B · Hiểu bài LAB</b><br>
@@ -95,6 +101,41 @@ table.t{font-size:12px}
 <b>D · Bảng tra</b><br>
 <a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a>
 </div>
+
+<h2 id="hint">Gặp dạng câu nào → mở đâu</h2>
+<p class="note">Đọc đề, dò cột trái tìm dạng gần nhất, rồi mở đúng mục (số trang là trang của bản PDF). <b class="prt">Chữ đậm nghiêng</b> = 5 file docx đã in giữa kỳ.<br><b>Trang LAB:</b> <a href="#lab1">LAB 1</a><span class="pg" data-id="lab1"></span> · <a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"></span> · <a href="#lab3">LAB 3</a><span class="pg" data-id="lab3"></span> · <a href="#lab4">LAB 4</a><span class="pg" data-id="lab4"></span> · <a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span> · <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span> · <a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"></span></p>
+<table class="t hint"><tr><th>Dạng câu hỏi</th><th>Mở ngay</th><th>Mở thêm</th><th>Nhớ nhanh</th></tr>
+<tr class="grp"><td colspan="4">Tính tay</td></tr>
+<tr><td>Đếm tần suất ký tự, sinh từ bằng dãy số ngẫu nhiên</td><td><b class="prt">docx Buổi 1</b></td><td><a href="#a1">A1</a><span class="pg" data-id="a1"></span>, <a href="#d1">D1</a><span class="pg" data-id="d1"></span></td><td>Xếp khoảng cộng dồn theo xác suất giảm dần; mỗi số chọn 1 ký tự, kể cả eos.</td></tr>
+<tr><td>RNN: tính h<sub>t</sub>, softmax, loss; teacher forcing / không</td><td><b class="prt">docx Buổi 2</b></td><td><a href="#a2">A2</a><span class="pg" data-id="a2"></span>, <a href="#d2">D2</a><span class="pg" data-id="d2"></span></td><td>Loss −LOG(p,2) cộng dồn. Không TF: đưa ký tự vừa đoán làm đầu vào.</td></tr>
+<tr><td>Seq2seq có / không attention, loss vài từ đầu</td><td><b class="prt">docx + sheet Buổi 3</b></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"></span></td><td>Dot product h<sub>dec</sub>·h<sub>enc</sub> → softmax → vector ngữ cảnh; −LOG₁₀.</td></tr>
+<tr><td>Self-attention: q, k, v, embedding ngữ cảnh z của 1 từ</td><td><b class="prt">docx Buổi 4</b></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"></span></td><td>Chia √d<sub>k</sub>; z = Σα·v. Chỉ cần q của từ được hỏi.</td></tr>
+<tr><td>MLM: che 1 từ, tính xác suất / loss từ thật</td><td><b class="prt">docx + sheet Buổi 5</b></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span></td><td>Như Buổi 4 với query = [MASK]; logit = Wy·z; −LN.</td></tr>
+<tr><td>BERT [CLS] phân loại câu (cảm xúc…)</td><td><a href="#bai6">Bài 6</a><span class="pg" data-id="bai6"></span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span></td><td>Query = CLS; Output (2×3)·e<sub>CLS</sub> → softmax → −log p(nhãn đúng).</td></tr>
+<tr><td>GPT sinh từ tiếp theo; hard prompt / soft prompt; instruction tuning</td><td><a href="#bai7">Bài 7</a><span class="pg" data-id="bai7"></span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"></span></td><td>Thêm vị trí chờ sinh; logit = W<sub>O</sub>ᵀz; soft prompt thay thẳng z.</td></tr>
+<tr><td>Causal mask, "last token", sinh nhiều từ liên tiếp</td><td><a href="#bai8">Bài 8</a><span class="pg" data-id="bai8"></span></td><td><a href="#a5">A5</a><span class="pg" data-id="a5"></span></td><td>Mask tam giác: token chỉ nhìn trái; thay MASK bằng từ vừa sinh.</td></tr>
+<tr><td>LoRA / phân rã ma trận: số tham số, A·B, rank</td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"></span></td><td><a href="#a9">A9</a><span class="pg" data-id="a9"></span></td><td>Tham số = r(d + k) so với d·k; W' = (A+ΔA)(B+ΔB).</td></tr>
+<tr><td>Kích thước ma trận, đếm tham số một lớp</td><td><a href="#a0">A0</a><span class="pg" data-id="a0"></span></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"></span>, <a href="#a9">A9</a><span class="pg" data-id="a9"></span></td><td>Ghi kích thước từng bước: (m×n)(n×p) = m×p.</td></tr>
+<tr><td>Perplexity, BLEU, chrF, EM / F1</td><td><a href="#a10">A10</a><span class="pg" data-id="a10"></span></td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td>PPL = e<sup>loss ln</sup>; BLEU = BP·exp(Σ¼ ln p<sub>n</sub>).</td></tr>
+<tr class="grp"><td colspan="4">Hỏi về code LAB</td></tr>
+<tr><td>"Tại sao trong LAB x lại làm …?"</td><td>LAB x → mục <i>Câu hỏi "tại sao"</i></td><td><a href="#d3">D3</a><span class="pg" data-id="d3"></span></td><td>Trả lời 3 ý: làm gì → không làm thì sao → lý thuyết nào.</td></tr>
+<tr><td>Điền / viết lại hàm TODO, giải thích một đoạn code</td><td>LAB x → <i>Code chính / TODO</i></td><td></td><td>Nêu input/output và kích thước tensor trước khi viết.</td></tr>
+<tr><td>Gradient bùng nổ / tiêu biến, clip gradient</td><td><a href="#lab1">LAB 1</a><span class="pg" data-id="lab1"></span></td><td><a href="#a2">A2</a><span class="pg" data-id="a2"></span>, <a href="#d3">bảng lỗi D3</a><span class="pg" data-id="d3"></span></td><td>Clip [−5, 5]; LSTM/GRU giữ thông tin xa.</td></tr>
+<tr><td>Encoder–decoder, teacher forcing, attention trong dịch máy</td><td><a href="#lab2">LAB 2</a><span class="pg" data-id="lab2"></span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"></span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td>Nút cổ chai 1 vector → attention; exposure bias.</td></tr>
+<tr><td>Mask (padding, causal), positional encoding, nn.Transformer</td><td><a href="#lab3">LAB 3 (3a)</a><span class="pg" data-id="lab3"></span></td><td><a href="#a4">A4</a><span class="pg" data-id="a4"></span>, <a href="#a5">A5</a><span class="pg" data-id="a5"></span></td><td>Mask −∞ trước softmax; PE sin/cos.</td></tr>
+<tr><td>Hỏi đáp trích xuất: start/end, văn bản dài, sliding window</td><td><a href="#lab3">LAB 3 (3b)</a><span class="pg" data-id="lab3"></span>, <a href="#lab4">LAB 4.2</a><span class="pg" data-id="lab4"></span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span></td><td>Loss = (CE<sub>start</sub> + CE<sub>end</sub>)/2; doc_stride.</td></tr>
+<tr><td>Kiểm tra chính tả bằng MLM, ngưỡng xác suất</td><td><a href="#lab4">LAB 4.1</a><span class="pg" data-id="lab4"></span></td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span></td><td>Che từng từ; p &lt; ngưỡng ⇒ nghi lỗi; ngưỡng ↔ precision/recall.</td></tr>
+<tr><td>Thêm special token, pad = eos, resize embedding, sinh thơ</td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span></td><td><a href="#a7">A7</a><span class="pg" data-id="a7"></span></td><td>Vocab tăng ⇒ resize; collator mlm=False.</td></tr>
+<tr><td>Chiến lược sinh: greedy, beam, sampling, temperature, top-p</td><td><a href="#a1">A1</a><span class="pg" data-id="a1"></span></td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span>, <a href="#lab3">LAB 3c</a><span class="pg" data-id="lab3"></span></td><td>Beam cho dịch; sampling cho sáng tác.</td></tr>
+<tr><td>Fine-tune: lr, warmup, accumulation, early stopping, load_best</td><td><a href="#a8">A8</a><span class="pg" data-id="a8"></span></td><td><a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td>lr nhỏ chống quên; accumulation thay batch lớn.</td></tr>
+<tr><td>So sánh optimizer AdamW / Adafactor / RMSprop</td><td><a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td><a href="#a8">A8</a><span class="pg" data-id="a8"></span></td><td>Tiêu chí: tốt nhất, hội tụ nhanh, ổn định (mean |Δloss|).</td></tr>
+<tr class="grp"><td colspan="4">Lý thuyết / so sánh</td></tr>
+<tr><td>So sánh BERT, GPT, BART (encoder / decoder / cả hai)</td><td><a href="#a6">A6</a><span class="pg" data-id="a6"></span>–<a href="#a8">A8</a><span class="pg" data-id="a8"></span></td><td><a href="#lab4">LAB 4</a><span class="pg" data-id="lab4"></span>, <a href="#lab5">LAB 5</a><span class="pg" data-id="lab5"></span>, <a href="#lab6">LAB 6</a><span class="pg" data-id="lab6"></span></td><td>Lập bảng: kiến trúc, mục tiêu pretrain, dùng cho việc gì.</td></tr>
+<tr><td>RNN vs Transformer; vì sao cần attention</td><td><a href="#a2">A2</a><span class="pg" data-id="a2"></span>, <a href="#a4">A4</a><span class="pg" data-id="a4"></span></td><td><a href="#a3">A3</a><span class="pg" data-id="a3"></span></td><td>Song song hoá, phụ thuộc xa, độ phức tạp O(n²).</td></tr>
+<tr><td>PEFT, LoRA vs fine-tune toàn bộ</td><td><a href="#a9">A9</a><span class="pg" data-id="a9"></span></td><td><a href="#lab7">LAB 7</a><span class="pg" data-id="lab7"></span></td><td>W = W₀ + BA, W₀ đóng băng; B khởi tạo 0.</td></tr>
+<tr><td>RAG: pipeline, vì sao cần, đánh giá</td><td><a href="#a11">A11</a><span class="pg" data-id="a11"></span></td><td></td><td>Retrieve → augment prompt → generate; giảm bịa, cập nhật tri thức.</td></tr>
+<tr><td>Đề yêu cầu "đề xuất cải tiến / phân tích kết quả"</td><td><a href="#d3">D3</a><span class="pg" data-id="d3"></span></td><td>LAB tương ứng</td><td>Vấn đề (số liệu) → nguyên nhân → 2–3 hướng cụ thể.</td></tr>
+</table>
 
 <!-- ================= A. LÝ THUYẾT ================= -->
 <h2 id="a">A · Lý thuyết tra nhanh</h2>
