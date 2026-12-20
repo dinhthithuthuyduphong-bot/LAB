@@ -123,7 +123,8 @@ const C = [
     [LT, "Bài 0.4–0.5 · Softmax và cross-entropy", "index.html#t0", "tự tính softmax của [3, 1, 0.2] và giải thích vì sao dự báo \"10% mưa\" bị phạt nặng khi trời mưa."],
     [LT, "Bài 0.6 · Gradient descent", "index.html#t0", "làm lại tay 3 bước của ví dụ (w − 3)² và nói được ba dòng zero_grad / backward / step làm gì."],
     [LT, "Bài 10.1 · Ba cơ số log (log₂, ln, log₁₀)", "index.html#t10", "đổi được −log p giữa ba cơ số và nhớ Buổi 2 dùng log₂, Buổi 3 dùng log₁₀, Buổi 5 và PyTorch dùng ln."],
-    [KT, "Làm 3 câu \"Tự kiểm tra\" cuối Bài 0", "index.html#t0", "trả lời đúng cả 3 câu trước khi mở đáp án."]
+    [KT, "Làm 3 câu \"Tự kiểm tra\" cuối Bài 0", "index.html#t0", "trả lời đúng cả 3 câu trước khi mở đáp án."],
+    [KT, "Ôn tập Cụm 0: trắc nghiệm câu 1–6", "quiz.html#qc0", "đúng ít nhất 5/6."]
  ]},
  { id: "c1", name: "Cụm 1 · Mô hình ngôn ngữ và sinh chuỗi",
    why: "Hiểu mô hình ngôn ngữ làm gì (đoán từ tiếp theo) và cách lấy mẫu để sinh văn bản. Mọi mô hình phía sau (RNN, GPT…) đều là cách đoán tốt hơn.",
@@ -132,8 +133,8 @@ const C = [
     [LT, "Bài 1.1–1.3 · Mô hình ngôn ngữ, quy tắc chuỗi, n-gram", "index.html#t1", "tính được P(câu) bằng tích các xác suất có điều kiện và nêu 2 hạn chế của n-gram."],
     [LT, "Bài 1.4–1.5 · Sinh văn bản: greedy, lấy mẫu, temperature, top-k, top-p, beam", "index.html#t1", "chia thước 0–100 để chọn token từ một số ngẫu nhiên, và dùng bộ tính softmax/temperature để giải thích T &lt; 1 và T &gt; 1."],
     [BT, "Buổi 1 · LM đếm tiền tố, sinh 3 từ đầu", "index.html#ex1", "tự lập cây tiền tố và ra đúng ello, helo, hello mà không nhìn lời giải (đối chiếu bằng bộ tính)."],
-    [KT, "Trắc nghiệm câu 1–6 (nhóm A)", "quiz.html#mc1", "đúng ít nhất 5/6."],
-    [KT, "Tự luận bài 1 (LM đếm tiền tố)", "quiz.html#tl1", "ra đúng ang, em, anh và 11 số đã dùng."]
+    [KT, "Ôn tập Cụm 1: trắc nghiệm câu 7–12", "quiz.html#qc1", "đúng ít nhất 5/6."],
+    [KT, "Ôn tập Cụm 1: tự luận bài 1 (LM đếm tiền tố)", "quiz.html#tl1", "ra đúng ang, em, anh và 11 số đã dùng."]
  ]},
  { id: "c2", name: "Cụm 2 · RNN",
    why: "Mô hình nơ-ron đầu tiên có trí nhớ: một bước RNN là nhân ma trận + tanh + softmax. Teacher forcing ở đây sẽ dùng lại trong Seq2seq, Transformer, BART.",
@@ -145,7 +146,7 @@ const C = [
     [BT, "Buổi 2 · RNN teacher và non-teacher forcing", "index.html#ex2", "tự tính ra 4.993867 và 5.009183 (dùng Excel hoặc bộ tính để đối chiếu từng bước)."],
     [LAB, "LAB 1.1 · RNN numpy sinh tên khủng long", "index.html#lab1", "giải thích X/Y của \"Aachenosaurus\", hàm clip, hàm sample và dòng dy[Y[t]] -= 1."],
     [LAB, "LAB 1.2 · LSTM PyTorch học họ người Đức", "index.html#lab1", "lần lại được \"aaalex$\" từ tokenize, pad trái đến X/y, kích thước tensor qua từng lớp, và vai trò của ignore_index."],
-    [KT, "Trắc nghiệm câu 7–15 (nhóm B) và tự luận bài 2", "quiz.html#mc7", "đúng ít nhất 7/9 câu trắc nghiệm và ra 5.239009 / 5.256251 ở bài 2."]
+    [KT, "Ôn tập Cụm 2: trắc nghiệm câu 13–21 và tự luận bài 2", "quiz.html#qc2", "đúng ít nhất 7/9 câu trắc nghiệm và ra 5.239009 / 5.256251 ở bài 2."]
  ]},
  { id: "c3", name: "Cụm 3 · Seq2seq và attention",
    why: "Ghép hai RNN thành encoder–decoder để dịch, rồi thêm attention để decoder nhìn lại câu nguồn. Attention ở đây là tiền thân trực tiếp của self-attention trong Transformer.",
@@ -156,7 +157,7 @@ const C = [
     [LT, "Bài 10.3 · BLEU và token accuracy (dùng ở LAB 2)", "index.html#t10", "tự tính BLEU unigram có brevity penalty cho ví dụ \"the cat the cat\"."],
     [BT, "Buổi 3 · Loss 2 từ đầu, không và có attention", "index.html#ex3", "ra 1.936460 và 1.445374 (log₁₀) và giải thích vì sao attention giúp từ thứ hai."],
     [LAB, "LAB 2 · Seq2seq GRU dịch Anh → Catalan, có và không có attention", "index.html#lab2", "giải thích bảng decoder_input/nhãn, broadcasting trong AdditiveAttention, và khác biệt giữa train và evaluate."],
-    [KT, "Trắc nghiệm câu 16–21 (nhóm C), tự luận bài 3 và bài 11", "quiz.html#mc16", "đúng ít nhất 5/6; bài 3 ra α₃ = 0.449078; trả lời được 5 ý đọc code của bài 11."]
+    [KT, "Ôn tập Cụm 3: trắc nghiệm câu 22–27, tự luận bài 3 và bài 4", "quiz.html#qc3", "đúng ít nhất 5/6; bài 3 ra α₃ = 0.449078; trả lời được 5 ý đọc code LAB 2 của bài 4."]
  ]},
  { id: "c4", name: "Cụm 4 · Transformer, self-attention và mask",
    why: "Bỏ RNN, để mọi từ nhìn nhau trực tiếp bằng Q, K, V. Mask quyết định ai được nhìn ai; GPT và decoder của mọi mô hình phía sau đều cần causal mask.",
@@ -167,7 +168,7 @@ const C = [
     [LT, "Bài 5 · Causal mask, padding mask, [MASK] khác attention mask", "index.html#t5", "vẽ được ma trận mask cho \"A B C [PAD] [PAD]\" (đối chiếu bằng bộ tính) và giải thích vì sao đặt điểm = 0 không phải là che."],
     [BT, "Buổi 4 · Embedding ngữ cảnh của \"Tôi\" trong 3 câu", "index.html#ex4", "ra đúng 3 vector z(Tôi), và biết bước nào 3 câu bắt đầu khác nhau."],
     [LAB, "LAB 3a · nn.Transformer dịch máy (transpose, dịch nhãn, causal và padding mask)", "index.html#lab3", "giải thích tgt[:-1] / tgt[1:], vì sao phải transpose(0,1), và điều gì xảy ra nếu bỏ tgt_mask."],
-    [KT, "Trắc nghiệm câu 22–28 (nhóm D, phần Transformer và mask); tự luận bài 4 và bài 9", "quiz.html#mc22", "đúng ít nhất 6/7; bài 4 ra z(bạn), bài 9 ra α(We) = 0.436702."]
+    [KT, "Ôn tập Cụm 4: trắc nghiệm câu 28–34, tự luận bài 5 và bài 6", "quiz.html#qc4", "đúng ít nhất 6/7; bài 5 ra z(bạn), bài 6 ra α(We) = 0.436702."]
  ]},
  { id: "c5", name: "Cụm 5 · BERT: hiểu văn bản",
    why: "BERT là chồng encoder Transformer, học bằng trò điền chỗ trống (MLM), rồi tinh chỉnh cho phân loại ([CLS]) và hỏi đáp (start/end). Cả ba LAB của cụm đều dùng hai đầu ra này.",
@@ -181,7 +182,7 @@ const C = [
     [LAB, "LAB 3b · Transformer encoder tự xây cho QA tiếng Việt (UIT-ViQuAD)", "index.html#lab3", "giải thích cửa sổ trượt với doc_stride = 96, nhãn (0, 0), và cách chọn cửa sổ tốt nhất."],
     [LAB, "LAB 4.1 · PhoBERT kiểm tra chính tả bằng MLM", "index.html#lab4", "lần lại câu \"đồ án\" và giải thích ngưỡng ảnh hưởng precision/recall thế nào."],
     [LAB, "LAB 4.2 · Fine-tune PhoBERT cho hỏi đáp", "index.html#lab4", "giải thích truncation=\"only_second\", cách đếm token để tìm start_position, và vì sao predict thực ra chỉ có một cửa sổ."],
-    [KT, "Trắc nghiệm câu 29–36; tự luận bài 5, 6 và 12 (phần a–d)", "quiz.html#mc29", "đúng ít nhất 7/8; bài 5 ra 6.892772, bài 6 ra 0.821289."]
+    [KT, "Ôn tập Cụm 5: trắc nghiệm câu 35–42, tự luận bài 7 và bài 8", "quiz.html#qc5", "đúng ít nhất 7/8; bài 7 ra 6.892772, bài 8 ra 0.821289."]
  ]},
  { id: "c6", name: "Cụm 6 · GPT: sinh văn bản",
    why: "GPT là chồng decoder Transformer có causal mask, học đoán từ tiếp theo. Cụm này ráp Cụm 1 (lấy mẫu), Cụm 4 (causal mask) và bài tính tay kiểu Buổi 5.",
@@ -192,7 +193,7 @@ const C = [
     [BT, "Bài 7 · BK-GPT: loss từ đầu, từ thứ hai, soft prompt", "index.html#ex7", "ra 0.9223, 0.7828, 0.9055 (log₁₀) và nói được vì sao q của MASK = 0 làm trọng số chia đều."],
     [BT, "Bài 8 · BK-GPT v2 với causal mask và token cuối", "index.html#ex8", "ra 0.823919 cho câu 1, và giải thích vì sao z = (tổng v của token thật)/6."],
     [LAB, "LAB 5 · GPT-2 sinh thơ lục bát Truyện Kiều", "index.html#lab5", "giải thích ghép cặp 6–8, token &lt;KIEU&gt;&lt;LB&gt;, resize_token_embeddings, mlm=False, và các tham số generate."],
-    [KT, "Trắc nghiệm câu 37–39 và 43; tự luận bài 7, bài 10 và bài 12 (phần e)", "quiz.html#mc37", "đúng ít nhất 3/4; bài 7 ra 0.823919 và 0.905476; bài 10 ra PPL 2.990698."]
+    [KT, "Ôn tập Cụm 6: trắc nghiệm câu 43–46, tự luận bài 9, 10 và 11", "quiz.html#qc6", "đúng ít nhất 3/4; bài 9 ra 0.823919 và 0.905476; bài 10 ra PPL 2.990698; bài 11 trả lời được 5 ý đọc code LAB 4.1 và LAB 5."]
  ]},
  { id: "c7", name: "Cụm 7 · Mô hình encoder–decoder tiền huấn luyện (BART) và fine-tune",
    why: "Ghép encoder kiểu BERT với decoder kiểu GPT để dịch, rồi fine-tune mô hình có sẵn thay vì train từ đầu như LAB 2 và LAB 3a.",
@@ -202,7 +203,7 @@ const C = [
     [LT, "Bài 10.3 · chrF", "index.html#t10", "giải thích vì sao chrF hợp với câu rất ngắn hơn BLEU."],
     [LAB, "LAB 3c · Fine-tune MarianMT Anh → Việt (bài tập có TODO)", "index.html#lab3", "điền được các TODO (tokenizer, DataLoader, from_pretrained) và giải thích warmup + beam search."],
     [LAB, "LAB 6 · BARTpho dịch Tày → Việt, so sánh AdamW, Adafactor, RMSprop", "index.html#lab6", "lần lại cặp \"Noọng Lan đó\" → \"Em Lan đấy\" qua preprocess_function, và giải thích vì sao thí nghiệm optimizer là công bằng."],
-    [KT, "Trắc nghiệm câu 40–42", "quiz.html#mc40", "đúng 3/3."]
+    [KT, "Ôn tập Cụm 7: trắc nghiệm câu 47–49", "quiz.html#qc7", "đúng 3/3."]
  ]},
  { id: "c8", name: "Cụm 8 · Tinh chỉnh tiết kiệm: phân rã ma trận và LoRA",
    why: "Khi mô hình quá lớn để fine-tune toàn bộ, chỉ học một phần nhỏ. Cần hiểu fine-tune là gì (Cụm 5–7) thì mới thấy vì sao cần tiết kiệm.",
@@ -210,7 +211,7 @@ const C = [
    items: [
     [LT, "Bài 9 · PEFT, ma trận hạng thấp, SVD, LoRA", "index.html#t9", "tính số tham số LoRA cho d = k = 4096, r = 8 và giải thích vì sao gộp W₀ + BA không làm chậm."],
     [LAB, "LAB 7 · Phân rã W 400×10 thành A·B, cập nhật bằng ΔA, ΔB", "index.html#lab7", "giải thích 4000 → 1230 tham số, loss 2.65 → 1.58, và LAB 7 khác LoRA ở đâu."],
-    [KT, "Trắc nghiệm câu 44–46; tự luận bài 8", "quiz.html#mc44", "đúng 3/3; bài 8 ra 65 536 tham số và h = [0, −1]."]
+    [KT, "Ôn tập Cụm 8: trắc nghiệm câu 50–52, tự luận bài 12", "quiz.html#qc8", "đúng 3/3; bài 12 ra 65 536 tham số và h = [0, −1]."]
  ]},
  { id: "c9", name: "Cụm 9 · Đánh giá tổng hợp và RAG",
    why: "Ghép mọi thứ: tìm kiếm bằng embedding và BM25 (Cụm 0, 5), sinh câu trả lời bằng LLM (Cụm 6), chấm bằng các độ đo. Đây cũng là nội dung bài tập lớn.",
@@ -218,8 +219,8 @@ const C = [
    items: [
     [LT, "Bài 10 (đọc lại toàn bài) · Cross-entropy, perplexity, Jaccard, Token Overlap, BLEU, ROUGE-L, cosine", "index.html#t10", "tự tính đủ 5 độ đo cho ví dụ \"the cat the cat\", và nói được vì sao Token Overlap không phạt câu dài."],
     [LT, "Bài 11 · RAG: đường ống, chỗ hay hỏng, chunking, hybrid, rerank, đánh giá", "index.html#t11", "tính Precision@K, Recall@K, MRR cho ví dụ và giải thích vì sao văn bản luật cần BM25."],
-    [KT, "Trắc nghiệm câu 47–49", "quiz.html#mc47", "đúng 3/3."],
-    [KT, "Ôn tổng: bấm \"Làm lại\" ở trang trắc nghiệm và làm hết 49 câu không xem đáp án", "quiz.html", "đạt từ 42/49 trở lên; câu nào sai thì quay lại đúng cụm của câu đó."]
+    [KT, "Ôn tập Cụm 9: trắc nghiệm câu 53–55", "quiz.html#qc9", "đúng 3/3."],
+    [KT, "Ôn tổng: bấm \"Làm lại\" ở trang trắc nghiệm và làm hết 55 câu không xem đáp án", "quiz.html", "đạt từ 47/55 trở lên; câu nào sai thì quay lại đúng cụm của câu đó."]
  ]}
 ];
 const KEY = "llm-checklist-v1";

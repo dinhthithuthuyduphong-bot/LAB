@@ -47,7 +47,7 @@ function grade(q, needChoice){
   v.textContent = pick === ans ? "✔ Đúng" : `✘ Sai. Đáp án đúng: ${L[ans]}`;
   q.querySelector(".sol").hidden = false;
   q.dataset.done = "1"; q.dataset.right = pick === ans ? "1" : "0";
-  updateScore();
+  updateScore(); updateCluster(q.closest(".qcluster"));
   return true;
 }
 function updateScore(){
@@ -55,19 +55,50 @@ function updateScore(){
   $("scoreDone").textContent = done.length; $("scoreRight").textContent = right.length;
   return { done: done.length, right: right.length };
 }
+/* ---------- Theo cụm ---------- */
+const clusters = [...document.querySelectorAll(".qcluster")];
+const qno = q => qs.indexOf(q) + 1;
+function updateCluster(sec){
+  if (!sec) return;
+  const cq = [...sec.querySelectorAll(".q")], done = cq.filter(q => q.dataset.done);
+  const right = done.filter(q => q.dataset.right === "1").length;
+  sec.querySelector(".cscore").textContent = done.length ? `Đã làm ${done.length}/${cq.length} · đúng ${right}` : `${cq.length} câu`;
+  const chip = document.querySelector(`#cjump a[href="#${sec.id}"]`);
+  if (chip) chip.classList.toggle("all", done.length === cq.length && right === cq.length);
+}
+const jump = $("cjump");
+clusters.forEach(sec => {
+  const n = sec.querySelectorAll(".q").length;
+  jump.insertAdjacentHTML("beforeend", `<a href="#${sec.id}" title="${sec.querySelector("h2").textContent}">Cụm ${sec.dataset.cluster.slice(1)} · ${n} câu</a>`);
+  updateCluster(sec);
+  sec.querySelector(".csubmit").addEventListener("click", () => {
+    const cq = [...sec.querySelectorAll(".q")];
+    let skipped = 0;
+    cq.forEach(q => { if (!grade(q, false)) skipped++; });
+    const done = cq.filter(q => q.dataset.done), right = done.filter(q => q.dataset.right === "1");
+    const wrong = done.filter(q => q.dataset.right === "0").map(q => `<a href="#${q.id}">${qno(q)}</a>`);
+    const box = sec.querySelector(".csummary"); box.hidden = false;
+    box.innerHTML = `<b>Cụm ${sec.dataset.cluster.slice(1)}:</b> đúng ${right.length}/${cq.length}` +
+      (skipped ? ` · còn ${skipped} câu chưa chọn đáp án` : "") +
+      (wrong.length ? `<br>Câu sai (bấm để xem lại): ${wrong.join(", ")}. Nên đọc lại bài giảng của cụm này trước khi sang cụm sau.` : (done.length === cq.length ? "<br>Không sai câu nào. Có thể sang cụm tiếp theo." : ""));
+  });
+});
+
 $("submitAll").addEventListener("click", () => {
   let skipped = 0;
   qs.forEach(q => { if (!grade(q, false)) skipped++; });
   const s = updateScore(), box = $("mcqSummary");
   box.hidden = false;
-  const wrong = qs.filter(q => q.dataset.right === "0").map(q => `<a href="#${q.id}">${qs.indexOf(q) + 1}</a>`);
+  clusters.forEach(updateCluster);
+  const wrong = qs.filter(q => q.dataset.right === "0").map(q => `<a href="#${q.id}">${qno(q)}</a>`);
   box.innerHTML = `<b>Kết quả trắc nghiệm:</b> đúng ${s.right}/${s.done} câu đã làm` +
     (skipped ? ` · còn ${skipped} câu chưa chọn đáp án` : "") +
-    (wrong.length ? `<br>Câu sai (bấm để xem lại): ${wrong.join(", ")}` : (s.done ? "<br>Không sai câu nào." : ""));
+    (wrong.length ? `<br>Câu sai (bấm để xem lại): ${wrong.join(", ")}` : (s.done ? "<br>Không sai câu nào." : "")) +
+    "<br>Theo cụm: " + clusters.map(sec => { const cq = [...sec.querySelectorAll(".q")]; return `<a href="#${sec.id}">Cụm ${sec.dataset.cluster.slice(1)}</a> ${cq.filter(q => q.dataset.right === "1").length}/${cq.length}`; }).join(" · ");
   box.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
-/* ids mc1..mc49 are set above, after the browser tried the #hash: scroll there now */
+/* ids mc1..mc55 are set above, after the browser tried the #hash: scroll there now */
 if (/^#mc\d+$/.test(location.hash)) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
 
 /* ---------- Tự luận ---------- */
@@ -104,6 +135,7 @@ $("resetAll").addEventListener("click", () => {
     es.querySelector(".sol").hidden = true; es.querySelector(".hide").hidden = true;
     es.querySelectorAll("textarea, .checks input").forEach(i => { i.value = ""; i.classList.remove("good", "bad"); });
   });
+  document.querySelectorAll(".csummary").forEach(b => b.hidden = true); clusters.forEach(updateCluster);
   $("mcqSummary").hidden = true; updateScore(); window.scrollTo({ top: 0, behavior: "smooth" });
 });
 })();
