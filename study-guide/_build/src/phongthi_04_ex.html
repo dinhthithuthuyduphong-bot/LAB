@@ -1,0 +1,291 @@
+
+<!-- ================= C. BÀI TẬP ================= -->
+<h2 id="c" class="pb">C · Bài tập tính tay (trình bày như lời giải đã in)</h2>
+<p class="note">Buổi 1–5 đã có trong 5 file docx bạn in (đã kiểm tra: đáp số đúng), nên ở đây chỉ soạn thêm <b>Bài 6, 7, 8</b> theo đúng khuôn: Dữ liệu đề bài → Phần 1 Quy chuẩn → Phần 2 Lời giải từng bước, mỗi phép nhân khai triển "cột j: … = …". Các giả định (đề không ghi rõ) được nêu ngay đầu mỗi bài; đi thi nếu đề khác giả định thì ghi rõ giả định của mình rồi làm theo cùng các bước. Bảng đáp số tổng hợp ở mục D1.</p>
+<section class="ex" id="bai6">
+<h3>BÀI 6 – BERT: PHÂN LOẠI CẢM XÚC BẰNG VECTOR [CLS]</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Câu đầu vào: "Tôi thích bạn". Ma trận WE, WQ, WK, WV giống Buổi 4 (đề chỉ chép WQ, WK, WV; WE là ảnh, lấy đúng WE của Buổi 4).</p>
+<div class="mats"><table class="m"><caption>WE (hàng cần dùng)</caption><tr><th>Tôi</th><td>0.5</td><td>0.54</td><td>0.26</td><td>0.33</td></tr><tr><th>thích</th><td>0.16</td><td>0.37</td><td>0.78</td><td>0.26</td></tr><tr><th>bạn</th><td>0.47</td><td>0.88</td><td>0.8</td><td>0.26</td></tr></table><table class="m"><caption>WQ (4×3)</caption><tr><td>0.76</td><td>0.37</td><td>0.47</td></tr><tr><td>0.61</td><td>0.24</td><td>0.8</td></tr><tr><td>0.4</td><td>0.98</td><td>0.12</td></tr><tr><td>0.7</td><td>0.37</td><td>0.16</td></tr></table><table class="m"><caption>WK (4×3)</caption><tr><td>0.45</td><td>0.54</td><td>0.22</td></tr><tr><td>0.43</td><td>0.66</td><td>0.36</td></tr><tr><td>0.86</td><td>0.72</td><td>0.22</td></tr><tr><td>0.64</td><td>0.46</td><td>0.35</td></tr></table><table class="m"><caption>WV (4×3)</caption><tr><td>0.5</td><td>0.4</td><td>0.42</td></tr><tr><td>0.33</td><td>0.29</td><td>0.8</td></tr><tr><td>0.04</td><td>0.67</td><td>0.09</td></tr><tr><td>0.8</td><td>0.81</td><td>0.05</td></tr></table><table class="m"><caption>Ma trận output (2×3)</caption><tr><th>hàng 1</th><td>0.4</td><td>0.35</td><td>0.17</td></tr><tr><th>hàng 2</th><td>0.13</td><td>0.21</td><td>0.9</td></tr></table></div>
+<p><b>Câu hỏi:</b> (1) Padding câu input với một vector CLS = [1, 1, 1, 1]. Tính vector embedding e<sub>CLS</sub> của CLS. (2) Đưa e<sub>CLS</sub> qua ma trận output để tính sentiment. Câu được gán nhãn <b>positive</b>, hãy tính loss.</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>1.1. Tư duy cốt lõi.</b> Đây là cách fine-tune BERT cho phân loại câu: thêm token [CLS] vào đầu câu. Qua self-attention, [CLS] "nhìn" mọi từ trong câu nên vector ngữ cảnh của nó tóm tắt cả câu. Bài làm y hệt Buổi 4 nhưng với 4 token (CLS, Tôi, thích, bạn) và <b>query là CLS</b>. Sau đó nhân với ma trận output 2×3 ra 2 điểm (positive, negative), softmax, loss = −log p(positive).</p>
+<p><b>1.2. Quy ước (ghi rõ khi làm bài).</b></p><ul><li>"Vector CLS = [1,1,1,1]" có 4 số, đúng bằng số chiều embedding, nên hiểu là <b>embedding x<sub>CLS</sub> = [1, 1, 1, 1]</b> (không phải one-hot 5 chiều).</li><li>Đề không nói hàng nào là positive: chọn <b>hàng 1 = positive, hàng 2 = negative</b> (thứ tự liệt kê thông thường). Cuối bài có ghi kết quả nếu chọn ngược lại.</li><li>Chia √d<sub>K</sub> với d<sub>K</sub> = 3. Softmax chỉ trên 4 token của câu đã đệm.</li><li>Loss dùng −LN (ghi thêm −LOG₁₀).</li></ul>
+<h4>Phần 2: Lời giải</h4>
+<h5>Bước 1 – Embedding X (4 token × 4)</h5>
+<ul class="calc"><li>X_CLS = [1, 1, 1, 1]</li><li>X_Tôi = [0.5, 0.54, 0.26, 0.33]</li><li>X_thích = [0.16, 0.37, 0.78, 0.26]</li><li>X_bạn = [0.47, 0.88, 0.8, 0.26]</li></ul>
+<h5>Bước 2 – q, k, v của CLS</h5><p>Vì e = [1, 1, 1, 1] nên e × W chính là <b>tổng từng cột</b> của W.</p>
+<p class="sub"><b>Q_CLS</b> = e_CLS × WQ</p><ul class="calc">
+<li>cột 1: 1×0.76 + 1×0.61 + 1×0.4 + 1×0.7 = 2.4700</li>
+<li>cột 2: 1×0.37 + 1×0.24 + 1×0.98 + 1×0.37 = 1.9600</li>
+<li>cột 3: 1×0.47 + 1×0.8 + 1×0.12 + 1×0.16 = 1.5500</li>
+</ul><p class='res'>Q_CLS = [2.4700, 1.9600, 1.5500]</p>
+<p class="sub"><b>K_CLS</b> = e_CLS × WK</p><ul class="calc">
+<li>cột 1: 1×0.45 + 1×0.43 + 1×0.86 + 1×0.64 = 2.3800</li>
+<li>cột 2: 1×0.54 + 1×0.66 + 1×0.72 + 1×0.46 = 2.3800</li>
+<li>cột 3: 1×0.22 + 1×0.36 + 1×0.22 + 1×0.35 = 1.1500</li>
+</ul><p class='res'>K_CLS = [2.3800, 2.3800, 1.1500]</p>
+<p class="sub"><b>V_CLS</b> = e_CLS × WV</p><ul class="calc">
+<li>cột 1: 1×0.5 + 1×0.33 + 1×0.04 + 1×0.8 = 1.6700</li>
+<li>cột 2: 1×0.4 + 1×0.29 + 1×0.67 + 1×0.81 = 2.1700</li>
+<li>cột 3: 1×0.42 + 1×0.8 + 1×0.09 + 1×0.05 = 1.3600</li>
+</ul><p class='res'>V_CLS = [1.6700, 2.1700, 1.3600]</p>
+<h5>Bước 3 – k, v của Tôi, thích, bạn (giống Buổi 4)</h5>
+<p class="sub"><b>K_Tôi</b> = e_Tôi × WK</p><ul class="calc">
+<li>cột 1: 0.5×0.45 + 0.54×0.43 + 0.26×0.86 + 0.33×0.64 = 0.8920</li>
+<li>cột 2: 0.5×0.54 + 0.54×0.66 + 0.26×0.72 + 0.33×0.46 = 0.9654</li>
+<li>cột 3: 0.5×0.22 + 0.54×0.36 + 0.26×0.22 + 0.33×0.35 = 0.4771</li>
+</ul><p class='res'>K_Tôi = [0.8920, 0.9654, 0.4771]</p>
+<p class="sub"><b>V_Tôi</b> = e_Tôi × WV</p><ul class="calc">
+<li>cột 1: 0.5×0.5 + 0.54×0.33 + 0.26×0.04 + 0.33×0.8 = 0.7026</li>
+<li>cột 2: 0.5×0.4 + 0.54×0.29 + 0.26×0.67 + 0.33×0.81 = 0.7981</li>
+<li>cột 3: 0.5×0.42 + 0.54×0.8 + 0.26×0.09 + 0.33×0.05 = 0.6819</li>
+</ul><p class='res'>V_Tôi = [0.7026, 0.7981, 0.6819]</p>
+<p class="sub"><b>K_thích</b> = e_thích × WK</p><ul class="calc">
+<li>cột 1: 0.16×0.45 + 0.37×0.43 + 0.78×0.86 + 0.26×0.64 = 1.0683</li>
+<li>cột 2: 0.16×0.54 + 0.37×0.66 + 0.78×0.72 + 0.26×0.46 = 1.0118</li>
+<li>cột 3: 0.16×0.22 + 0.37×0.36 + 0.78×0.22 + 0.26×0.35 = 0.4310</li>
+</ul><p class='res'>K_thích = [1.0683, 1.0118, 0.4310]</p>
+<p class="sub"><b>V_thích</b> = e_thích × WV</p><ul class="calc">
+<li>cột 1: 0.16×0.5 + 0.37×0.33 + 0.78×0.04 + 0.26×0.8 = 0.4413</li>
+<li>cột 2: 0.16×0.4 + 0.37×0.29 + 0.78×0.67 + 0.26×0.81 = 0.9045</li>
+<li>cột 3: 0.16×0.42 + 0.37×0.8 + 0.78×0.09 + 0.26×0.05 = 0.4464</li>
+</ul><p class='res'>V_thích = [0.4413, 0.9045, 0.4464]</p>
+<p class="sub"><b>K_bạn</b> = e_bạn × WK</p><ul class="calc">
+<li>cột 1: 0.47×0.45 + 0.88×0.43 + 0.8×0.86 + 0.26×0.64 = 1.4443</li>
+<li>cột 2: 0.47×0.54 + 0.88×0.66 + 0.8×0.72 + 0.26×0.46 = 1.5302</li>
+<li>cột 3: 0.47×0.22 + 0.88×0.36 + 0.8×0.22 + 0.26×0.35 = 0.6872</li>
+</ul><p class='res'>K_bạn = [1.4443, 1.5302, 0.6872]</p>
+<p class="sub"><b>V_bạn</b> = e_bạn × WV</p><ul class="calc">
+<li>cột 1: 0.47×0.5 + 0.88×0.33 + 0.8×0.04 + 0.26×0.8 = 0.7654</li>
+<li>cột 2: 0.47×0.4 + 0.88×0.29 + 0.8×0.67 + 0.26×0.81 = 1.1898</li>
+<li>cột 3: 0.47×0.42 + 0.88×0.8 + 0.8×0.09 + 0.26×0.05 = 0.9864</li>
+</ul><p class='res'>V_bạn = [0.7654, 1.1898, 0.9864]</p>
+<p class="note">Chỉ cần K và V của các từ (Q của chúng không dùng vì đề chỉ hỏi vector của CLS).</p>
+<h5>Bước 4 – Điểm q<sub>CLS</sub> · k và chia √3</h5><ul class="calc">
+<li>q_CLS·k_CLS = 2.4700×2.3800 + 1.9600×2.3800 + 1.5500×1.1500 = 12.325900; chia sqrt(3) → 7.116362</li>
+<li>q_CLS·k_Tôi = 2.4700×0.8920 + 1.9600×0.9654 + 1.5500×0.4771 = 4.834929; chia sqrt(3) → 2.791448</li>
+<li>q_CLS·k_thích = 2.4700×1.0683 + 1.9600×1.0118 + 1.5500×0.4310 = 5.289879; chia sqrt(3) → 3.054113</li>
+<li>q_CLS·k_bạn = 2.4700×1.4443 + 1.9600×1.5302 + 1.5500×0.6872 = 7.631773; chia sqrt(3) → 4.406206</li>
+</ul>
+<h5>Bước 5 – Softmax (attention score)</h5><ul class="calc"><li>EXP = [1231.960009, 16.304605, 21.202372, 81.957941], tổng = 1351.424926</li><li>α = [0.911601, 0.012065, 0.015689, 0.060646]</li></ul>
+<h5>Bước 6 – e<sub>CLS</sub> = Σ α · v</h5><ul class="calc">
+<li>cột 1: 0.911601×1.6700 + 0.012065×0.7026 + 0.015689×0.4413 + 0.060646×0.7654 = 1.584192</li>
+<li>cột 2: 0.911601×2.1700 + 0.012065×0.7981 + 0.015689×0.9045 + 0.060646×1.1898 = 2.074149</li>
+<li>cột 3: 0.911601×1.3600 + 0.012065×0.6819 + 0.015689×0.4464 + 0.060646×0.9864 = 1.314828</li>
+</ul><p class='res'>e_CLS = [1.584192, 2.074149, 1.314828]</p>
+<h5>Bước 7 – Logit = Output × e<sub>CLS</sub>, softmax, loss</h5><ul class="calc">
+<li>positive (hàng 1) = 0.4×1.584192 + 0.35×2.074149 + 0.17×1.314828 = 1.583150</li>
+<li>negative (hàng 2) = 0.13×1.584192 + 0.21×2.074149 + 0.9×1.314828 = 1.824862</li>
+<li>EXP = [4.870272, 6.201938], tổng = 11.072209</li><li>p(positive) = 4.870272 / 11.072209 = 0.439864; p(negative) = 0.560136</li></ul>
+<p class='ans'>Đáp số: e_CLS = [1.584192, 2.074149, 1.314828]; loss = −LN(0.439864) = <b>0.821289</b> (−LOG₁₀ = 0.356681). Mô hình đang nghiêng về negative (0.560136) nên huấn luyện sẽ chỉnh lại. Nếu chọn hàng 2 = positive: loss = −LN(0.560136) = 0.579577.</p>
+<table class="t"><tr><th>Key</th><th>q·k/√3</th><th>EXP</th><th>α</th><th>α·v</th></tr>
+<tr><td>CLS</td><td>7.116362</td><td>1231.960009</td><td>0.911601</td><td>[1.522373, 1.978174, 1.239777]</td></tr>
+<tr><td>Tôi</td><td>2.791448</td><td>16.304605</td><td>0.012065</td><td>[0.008477, 0.009629, 0.008227]</td></tr>
+<tr><td>thích</td><td>3.054113</td><td>21.202372</td><td>0.015689</td><td>[0.006924, 0.014191, 0.007004]</td></tr>
+<tr><td>bạn</td><td>4.406206</td><td>81.957941</td><td>0.060646</td><td>[0.046418, 0.072156, 0.059821]</td></tr>
+<tr><td>Tổng</td><td></td><td>1351.424926</td><td>1</td><td>[1.584192, 2.074149, 1.314828]</td></tr></table>
+</section>
+<section class="ex pb" id="bai7">
+<h3>BÀI 7 – BK-GPT: INSTRUCTION TUNING, HARD PROMPT VÀ SOFT PROMPT</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Train BK-GPT dạng instruction-tuning để khi nhận prompt "Hello" thì trả lời "It's me you're looking for?". Từ điển 6 token theo thứ tự: Hello, It's, me, you're, looking, for.</p>
+<div class="mats"><table class="m"><caption>WE (6×4)</caption><tr><th>Hello</th><td>0.95</td><td>0.93</td><td>0.87</td><td>0.26</td></tr><tr><th>It's</th><td>0.56</td><td>0.32</td><td>0.41</td><td>0.47</td></tr><tr><th>me</th><td>1</td><td>0.12</td><td>0.32</td><td>0.48</td></tr><tr><th>you're</th><td>0.38</td><td>0.87</td><td>0.47</td><td>0.84</td></tr><tr><th>looking</th><td>0.91</td><td>0.89</td><td>0.9</td><td>0.44</td></tr><tr><th>for</th><td>0.52</td><td>0.66</td><td>0.41</td><td>0.69</td></tr></table><table class="m"><caption>WQ (4×3)</caption><tr><td>0.76</td><td>0.37</td><td>0.47</td></tr><tr><td>0.61</td><td>0.24</td><td>0.8</td></tr><tr><td>0.4</td><td>0.98</td><td>0.12</td></tr><tr><td>0.7</td><td>0.37</td><td>0.16</td></tr></table><table class="m"><caption>WK (4×3)</caption><tr><td>0.45</td><td>0.54</td><td>0.22</td></tr><tr><td>0.43</td><td>0.66</td><td>0.36</td></tr><tr><td>0.86</td><td>0.72</td><td>0.22</td></tr><tr><td>0.64</td><td>0.46</td><td>0.35</td></tr></table><table class="m"><caption>WV (4×3)</caption><tr><td>0.5</td><td>0.4</td><td>0.42</td></tr><tr><td>0.33</td><td>0.29</td><td>0.8</td></tr><tr><td>0.04</td><td>0.67</td><td>0.09</td></tr><tr><td>0.8</td><td>0.81</td><td>0.05</td></tr></table><table class="m"><caption>Output matrix W_O (3×6)</caption><tr><th></th><th>Hello</th><th>It's</th><th>me</th><th>you're</th><th>looking</th><th>for</th></tr><tr><td>0.06</td><td>0.72</td><td>0.73</td><td>0.58</td><td>0.59</td><td>0.15</td></tr><tr><td>0.95</td><td>0</td><td>0.06</td><td>0.18</td><td>0.62</td><td>0.64</td></tr><tr><td>0.96</td><td>0.45</td><td>0.91</td><td>0.62</td><td>0.18</td><td>0.95</td></tr></table></div>
+<p><b>Câu hỏi:</b> (1) Tính loss của từ đầu tiên được xuất ra ngay sau khi nhận Input. (2) Tính loss của từ thứ hai. (3) Tính lại loss câu 1 nếu hệ thống xử lý một vector soft prompt thay cho chuỗi hard prompt: [0.29, 0.33, 0.88].</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>1.1. Tư duy cốt lõi.</b> GPT sinh từ tiếp theo bằng vị trí "đang chờ sinh". Bài giải mẫu (Siles/7_Exercises_GPT_Explaination, là bài làm của một học viên, không phải đáp án chính thức) thêm một token MASK sau input làm chỗ sinh từ. Vị trí MASK dùng self-attention nhìn các token trước nó và chính nó, được vector z; logit = W_Oᵀ · z (6 số, mỗi số cho một token); softmax; loss = −log p(token đúng).</p>
+<p><b>1.2. Quy ước (theo bài giải mẫu).</b></p><ul><li>MASK = <b>vector 0</b> ⇒ e = q = k = v = 0. Khác Buổi 5 (Thầy dùng toàn 1). Ghi rõ quy ước khi làm bài.</li><li>Vì q<sub>MASK</sub> = 0 nên mọi điểm q·k = 0 ⇒ softmax chia đều. Không cần tính Q của các token khác.</li><li>Bài giải mẫu ghi "−ln" nhưng số 0.9223 thực ra là <b>−LOG₁₀</b>. Ở đây ghi −LOG₁₀ (kèm −LN).</li><li>Logit của token j = Σ<sub>i</sub> z<sub>i</sub> × W_O[i][j] (lấy <b>cột j</b> của W_O).</li></ul>
+<h4>Phần 2: Lời giải</h4>
+<h5>Bước 1 – v của Hello và It's (V = e × WV)</h5>
+<p class="sub"><b>V_Hello</b> = e_Hello × WV</p><ul class="calc">
+<li>cột 1: 0.95×0.5 + 0.93×0.33 + 0.87×0.04 + 0.26×0.8 = 1.0247</li>
+<li>cột 2: 0.95×0.4 + 0.93×0.29 + 0.87×0.67 + 0.26×0.81 = 1.4432</li>
+<li>cột 3: 0.95×0.42 + 0.93×0.8 + 0.87×0.09 + 0.26×0.05 = 1.2343</li>
+</ul><p class='res'>V_Hello = [1.0247, 1.4432, 1.2343]</p>
+<p class="sub"><b>V_It's</b> = e_It's × WV</p><ul class="calc">
+<li>cột 1: 0.56×0.5 + 0.32×0.33 + 0.41×0.04 + 0.47×0.8 = 0.7780</li>
+<li>cột 2: 0.56×0.4 + 0.32×0.29 + 0.41×0.67 + 0.47×0.81 = 0.9722</li>
+<li>cột 3: 0.56×0.42 + 0.32×0.8 + 0.41×0.09 + 0.47×0.05 = 0.5516</li>
+</ul><p class='res'>V_It's = [0.7780, 0.9722, 0.5516]</p>
+<p class="sub"><b>V_me</b> = e_me × WV</p><ul class="calc">
+<li>cột 1: 1×0.5 + 0.12×0.33 + 0.32×0.04 + 0.48×0.8 = 0.9364</li>
+<li>cột 2: 1×0.4 + 0.12×0.29 + 0.32×0.67 + 0.48×0.81 = 1.0380</li>
+<li>cột 3: 1×0.42 + 0.12×0.8 + 0.32×0.09 + 0.48×0.05 = 0.5688</li>
+</ul><p class='res'>V_me = [0.9364, 1.0380, 0.5688]</p>
+<p class="note">Bài giải mẫu có tính cả q, k của Hello (q = [1.8193, 1.5235, 1.3365]; chép nhầm q₃ thành 1.5235), nhưng vì q<sub>MASK</sub> = 0 nên các số này không ảnh hưởng kết quả.</p>
+<h5>Câu 1 – Input "Hello", từ cần sinh: "It's"</h5>
+<ul class="calc"><li>Chuỗi: Hello, MASK. q_MASK = 0 ⇒ điểm = [q_MASK·k_Hello, q_MASK·k_MASK] = [0, 0].</li><li>Softmax([0, 0]) = [0.5, 0.5].</li>
+<li>z = 0.5 × v_Hello + 0.5 × v_MASK(=0):</li>
+<li>cột 1: 0.5×1.0247 + 0.5×0 = 0.512350</li>
+<li>cột 2: 0.5×1.4432 + 0.5×0 = 0.721600</li>
+<li>cột 3: 0.5×1.2343 + 0.5×0 = 0.617150</li>
+</ul><p class='res'>z = [0.512350, 0.721600, 0.617150]</p>
+<h5>Logit = W_Oᵀ · z, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.512350×0.06 + 0.721600×0.95 + 0.617150×0.96 = 1.308725</li>
+<li>logit(It's) = 0.512350×0.72 + 0.721600×0 + 0.617150×0.45 = 0.646610</li>
+<li>logit(me) = 0.512350×0.73 + 0.721600×0.06 + 0.617150×0.91 = 0.978918</li>
+<li>logit(you're) = 0.512350×0.58 + 0.721600×0.18 + 0.617150×0.62 = 0.809684</li>
+<li>logit(looking) = 0.512350×0.59 + 0.721600×0.62 + 0.617150×0.18 = 0.860765</li>
+<li>logit(for) = 0.512350×0.15 + 0.721600×0.64 + 0.617150×0.95 = 1.124969</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.308725</td><td>3.701451</td><td>0.231857</td><td>0</td></tr>
+<tr><td>It's</td><td>0.646610</td><td>1.909057</td><td>0.119582</td><td>1</td></tr>
+<tr><td>me</td><td>0.978918</td><td>2.661575</td><td>0.166720</td><td>0</td></tr>
+<tr><td>you're</td><td>0.809684</td><td>2.247198</td><td>0.140763</td><td>0</td></tr>
+<tr><td>looking</td><td>0.860765</td><td>2.364970</td><td>0.148141</td><td>0</td></tr>
+<tr><td>for</td><td>1.124969</td><td>3.080121</td><td>0.192937</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>15.964373</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 1.909057 / 15.964373 = 0.119582; loss = −LOG₁₀(0.119582) = <b>0.922333</b> (−LN = 2.123750). Mô hình đoán "Hello" nên sai.</p>
+<h5>Câu 2 – Input "Hello It's", từ cần sinh: "me"</h5>
+<ul class="calc"><li>Chuỗi: Hello, It's, MASK. q_MASK = 0 ⇒ điểm [0, 0, 0] ⇒ α = [1/3, 1/3, 1/3].</li><li>z = (v_Hello + v_It's + 0) / 3:</li>
+<li>cột 1: (1.0247 + 0.7780 + 0) / 3 = 0.600900</li>
+<li>cột 2: (1.4432 + 0.9722 + 0) / 3 = 0.805133</li>
+<li>cột 3: (1.2343 + 0.5516 + 0) / 3 = 0.595300</li>
+</ul><p class='res'>z = [0.600900, 0.805133, 0.595300]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.600900×0.06 + 0.805133×0.95 + 0.595300×0.96 = 1.372419</li>
+<li>logit(It's) = 0.600900×0.72 + 0.805133×0 + 0.595300×0.45 = 0.700533</li>
+<li>logit(me) = 0.600900×0.73 + 0.805133×0.06 + 0.595300×0.91 = 1.028688</li>
+<li>logit(you're) = 0.600900×0.58 + 0.805133×0.18 + 0.595300×0.62 = 0.862532</li>
+<li>logit(looking) = 0.600900×0.59 + 0.805133×0.62 + 0.595300×0.18 = 0.960868</li>
+<li>logit(for) = 0.600900×0.15 + 0.805133×0.64 + 0.595300×0.95 = 1.170955</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.372419</td><td>3.944881</td><td>0.232527</td><td>0</td></tr>
+<tr><td>It's</td><td>0.700533</td><td>2.014826</td><td>0.118762</td><td>0</td></tr>
+<tr><td>me</td><td>1.028688</td><td>2.797393</td><td>0.164889</td><td>1</td></tr>
+<tr><td>you're</td><td>0.862532</td><td>2.369152</td><td>0.139647</td><td>0</td></tr>
+<tr><td>looking</td><td>0.960868</td><td>2.613964</td><td>0.154077</td><td>0</td></tr>
+<tr><td>for</td><td>1.170955</td><td>3.225072</td><td>0.190098</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>16.965288</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(me) = 2.797393 / 16.965288 = 0.164889; loss = −LOG₁₀(0.164889) = <b>0.782808</b> (−LN = 1.802481). Khớp đáp số 0.7828 của bài giải mẫu. Mô hình đoán "Hello".</p>
+<h5>Câu 3 – Soft prompt [0.29, 0.33, 0.88] thay cho hard prompt</h5>
+<p>Soft prompt là vector học được, đưa thẳng vào mô hình (không ứng với từ nào). Theo bài giải mẫu, dùng trực tiếp làm z: z = [0.29, 0.33, 0.88].</p>
+<h5>Logit = W_Oᵀ · soft prompt, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.290000×0.06 + 0.330000×0.95 + 0.880000×0.96 = 1.175700</li>
+<li>logit(It's) = 0.290000×0.72 + 0.330000×0 + 0.880000×0.45 = 0.604800</li>
+<li>logit(me) = 0.290000×0.73 + 0.330000×0.06 + 0.880000×0.91 = 1.032300</li>
+<li>logit(you're) = 0.290000×0.58 + 0.330000×0.18 + 0.880000×0.62 = 0.773200</li>
+<li>logit(looking) = 0.290000×0.59 + 0.330000×0.62 + 0.880000×0.18 = 0.534100</li>
+<li>logit(for) = 0.290000×0.15 + 0.330000×0.64 + 0.880000×0.95 = 1.090700</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.175700</td><td>3.240410</td><td>0.220020</td><td>0</td></tr>
+<tr><td>It's</td><td>0.604800</td><td>1.830886</td><td>0.124315</td><td>1</td></tr>
+<tr><td>me</td><td>1.032300</td><td>2.807516</td><td>0.190627</td><td>0</td></tr>
+<tr><td>you're</td><td>0.773200</td><td>2.166689</td><td>0.147116</td><td>0</td></tr>
+<tr><td>looking</td><td>0.534100</td><td>1.705912</td><td>0.115830</td><td>0</td></tr>
+<tr><td>for</td><td>1.090700</td><td>2.976357</td><td>0.202091</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>14.727770</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 0.124315; loss = −LOG₁₀(0.124315) = <b>0.905476</b> (−LN = 2.084935), thấp hơn 0.922333 của hard prompt: soft prompt được tối ưu bằng gradient nên có thể tốt hơn chuỗi chữ do người viết.</p>
+</section>
+<section class="ex pb" id="bai8">
+<h3>BÀI 8 – BK-GPT v2: CAUSAL MASK VÀ "LAST TOKEN"</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Cùng ma trận với Bài 7 (WE 6×4, WQ, WK, WV 4×3, W_O 3×6). Cặp input – output: Hello – It's me you're looking for.</p>
+<p><b>Câu hỏi:</b> (1) Vòng đầu, che toàn bộ output: <i>Hello – MASK MASK MASK MASK MASK</i>. Tính attention vector của <b>token cuối</b>, dùng nó sinh từ đầu tiên và tính loss. (2) Tính loss của từ thứ hai và thứ ba (sau khi đã sinh từ đầu), vẫn dùng token cuối như câu 1, <b>áp causal mask</b>. (3) Tính lại câu 1 nếu dùng soft prompt [0.29, 0.33, 0.88]. (4) Làm lại câu 1 và câu 3 nếu cặp input–output là &lt;Hello. It's&gt; – &lt;me you're looking for&gt;.</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>Bài này chưa có lời giải trên lớp.</b> Giả thiết (ghi vào bài làm):</p><ul><li>MASK = vector 0 (giống bài giải mẫu Bài 7) ⇒ q = k = v = 0.</li><li>Mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó; độ dài chuỗi luôn là 6.</li><li>Loss −LOG₁₀ (kèm −LN).</li></ul>
+<p><b>Tư duy cốt lõi.</b> Causal mask: vị trí i chỉ nhìn các vị trí j ≤ i. Token cuối (vị trí 6) được nhìn <b>cả 6 vị trí</b>, nên mask không loại cột nào ở hàng này. Token cuối là MASK ⇒ q = 0 ⇒ mọi điểm = 0 ⇒ trọng số chia đều <b>1/6</b>. MASK có v = 0 nên chỉ token thật đóng góp: <b>z = (tổng v của token thật) / 6</b>. Causal mask thật sự "làm việc" ở các hàng phía trước (chỉ nhìn bên trái), nhưng đề chỉ cần hàng của token cuối.</p>
+<h4>Phần 2: Lời giải</h4>
+<p>Dùng lại v từ Bài 7: v_Hello = [1.0247, 1.4432, 1.2343], v_It's = [0.7780, 0.9722, 0.5516], v_me = [0.9364, 1.0380, 0.5688].</p>
+<h5>Câu 1 – Hello MASK×5, từ cần sinh: "It's"</h5><ul class='calc'><li>Chuỗi: Hello MASK MASK MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247) / 6 = 0.170783</li>
+<li>cột 2: (1.4432) / 6 = 0.240533</li>
+<li>cột 3: (1.2343) / 6 = 0.205717</li>
+</ul><p class='res'>z = [0.170783, 0.240533, 0.205717]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.170783×0.06 + 0.240533×0.95 + 0.205717×0.96 = 0.436242</li>
+<li>logit(It's) = 0.170783×0.72 + 0.240533×0 + 0.205717×0.45 = 0.215536</li>
+<li>logit(me) = 0.170783×0.73 + 0.240533×0.06 + 0.205717×0.91 = 0.326306</li>
+<li>logit(you're) = 0.170783×0.58 + 0.240533×0.18 + 0.205717×0.62 = 0.269895</li>
+<li>logit(looking) = 0.170783×0.59 + 0.240533×0.62 + 0.205717×0.18 = 0.286922</li>
+<li>logit(for) = 0.170783×0.15 + 0.240533×0.64 + 0.205717×0.95 = 0.374990</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.436242</td><td>1.546883</td><td>0.187039</td><td>0</td></tr>
+<tr><td>It's</td><td>0.215536</td><td>1.240527</td><td>0.149997</td><td>1</td></tr>
+<tr><td>me</td><td>0.326306</td><td>1.385839</td><td>0.167567</td><td>0</td></tr>
+<tr><td>you're</td><td>0.269895</td><td>1.309826</td><td>0.158376</td><td>0</td></tr>
+<tr><td>looking</td><td>0.286922</td><td>1.332320</td><td>0.161096</td><td>0</td></tr>
+<tr><td>for</td><td>0.374990</td><td>1.454976</td><td>0.175926</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>8.270372</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 0.149997; loss = −LOG₁₀ = <b>0.823919</b> (−LN = 1.897143). Mô hình đoán "Hello".</p>
+<h5>Câu 2 – từ thứ hai: Hello It's MASK×4, cần sinh "me"</h5><ul class='calc'><li>Chuỗi: Hello It's MASK MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247 + 0.7780) / 6 = 0.300450</li>
+<li>cột 2: (1.4432 + 0.9722) / 6 = 0.402567</li>
+<li>cột 3: (1.2343 + 0.5516) / 6 = 0.297650</li>
+</ul><p class='res'>z = [0.300450, 0.402567, 0.297650]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.300450×0.06 + 0.402567×0.95 + 0.297650×0.96 = 0.686209</li>
+<li>logit(It's) = 0.300450×0.72 + 0.402567×0 + 0.297650×0.45 = 0.350267</li>
+<li>logit(me) = 0.300450×0.73 + 0.402567×0.06 + 0.297650×0.91 = 0.514344</li>
+<li>logit(you're) = 0.300450×0.58 + 0.402567×0.18 + 0.297650×0.62 = 0.431266</li>
+<li>logit(looking) = 0.300450×0.59 + 0.402567×0.62 + 0.297650×0.18 = 0.480434</li>
+<li>logit(for) = 0.300450×0.15 + 0.402567×0.64 + 0.297650×0.95 = 0.585478</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.686209</td><td>1.986172</td><td>0.198023</td><td>0</td></tr>
+<tr><td>It's</td><td>0.350267</td><td>1.419446</td><td>0.141520</td><td>0</td></tr>
+<tr><td>me</td><td>0.514344</td><td>1.672541</td><td>0.166754</td><td>1</td></tr>
+<tr><td>you're</td><td>0.431266</td><td>1.539205</td><td>0.153460</td><td>0</td></tr>
+<tr><td>looking</td><td>0.480434</td><td>1.616776</td><td>0.161194</td><td>0</td></tr>
+<tr><td>for</td><td>0.585478</td><td>1.795849</td><td>0.179048</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>10.029988</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(me) = 0.166754; loss = −LOG₁₀ = <b>0.777924</b> (−LN = 1.791235). Mô hình đoán "Hello".</p>
+<h5>Câu 2 – từ thứ ba: Hello It's me MASK×3, cần sinh "you're"</h5><ul class='calc'><li>Chuỗi: Hello It's me MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247 + 0.7780 + 0.9364) / 6 = 0.456517</li>
+<li>cột 2: (1.4432 + 0.9722 + 1.0380) / 6 = 0.575567</li>
+<li>cột 3: (1.2343 + 0.5516 + 0.5688) / 6 = 0.392450</li>
+</ul><p class='res'>z = [0.456517, 0.575567, 0.392450]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.456517×0.06 + 0.575567×0.95 + 0.392450×0.96 = 0.950931</li>
+<li>logit(It's) = 0.456517×0.72 + 0.575567×0 + 0.392450×0.45 = 0.505294</li>
+<li>logit(me) = 0.456517×0.73 + 0.575567×0.06 + 0.392450×0.91 = 0.724921</li>
+<li>logit(you're) = 0.456517×0.58 + 0.575567×0.18 + 0.392450×0.62 = 0.611701</li>
+<li>logit(looking) = 0.456517×0.59 + 0.575567×0.62 + 0.392450×0.18 = 0.696837</li>
+<li>logit(for) = 0.456517×0.15 + 0.575567×0.64 + 0.392450×0.95 = 0.809668</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.950931</td><td>2.588119</td><td>0.208580</td><td>0</td></tr>
+<tr><td>It's</td><td>0.505294</td><td>1.657474</td><td>0.133578</td><td>0</td></tr>
+<tr><td>me</td><td>0.724921</td><td>2.064567</td><td>0.166386</td><td>0</td></tr>
+<tr><td>you're</td><td>0.611701</td><td>1.843564</td><td>0.148575</td><td>1</td></tr>
+<tr><td>looking</td><td>0.696837</td><td>2.007394</td><td>0.161779</td><td>0</td></tr>
+<tr><td>for</td><td>0.809668</td><td>2.247161</td><td>0.181102</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>12.408279</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(you're) = 0.148575; loss = −LOG₁₀ = <b>0.828053</b> (−LN = 1.906663). Mô hình đoán "Hello".</p>
+<h5>Câu 3 – Soft prompt [0.29, 0.33, 0.88], cần sinh "It's"</h5><p>Giống Bài 7 câu 3 (dùng thẳng soft prompt làm z).</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.290000×0.06 + 0.330000×0.95 + 0.880000×0.96 = 1.175700</li>
+<li>logit(It's) = 0.290000×0.72 + 0.330000×0 + 0.880000×0.45 = 0.604800</li>
+<li>logit(me) = 0.290000×0.73 + 0.330000×0.06 + 0.880000×0.91 = 1.032300</li>
+<li>logit(you're) = 0.290000×0.58 + 0.330000×0.18 + 0.880000×0.62 = 0.773200</li>
+<li>logit(looking) = 0.290000×0.59 + 0.330000×0.62 + 0.880000×0.18 = 0.534100</li>
+<li>logit(for) = 0.290000×0.15 + 0.330000×0.64 + 0.880000×0.95 = 1.090700</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.175700</td><td>3.240410</td><td>0.220020</td><td>0</td></tr>
+<tr><td>It's</td><td>0.604800</td><td>1.830886</td><td>0.124315</td><td>1</td></tr>
+<tr><td>me</td><td>1.032300</td><td>2.807516</td><td>0.190627</td><td>0</td></tr>
+<tr><td>you're</td><td>0.773200</td><td>2.166689</td><td>0.147116</td><td>0</td></tr>
+<tr><td>looking</td><td>0.534100</td><td>1.705912</td><td>0.115830</td><td>0</td></tr>
+<tr><td>for</td><td>1.090700</td><td>2.976357</td><td>0.202091</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>14.727770</td><td>1</td><td></td></tr></table>
+<p class='ans'>loss = −LOG₁₀(0.124315) = <b>0.905476</b>.</p>
+<h5>Câu 4 – Cặp mới &lt;Hello. It's&gt; – &lt;me you're looking for&gt;</h5>
+<p><b>Làm lại câu 1:</b> input có 2 token, output 4 từ ⇒ chuỗi Hello It's MASK×4, từ cần sinh đầu tiên là "me". Đây đúng là phép tính "từ thứ hai" ở câu 2 ⇒ cùng z và cùng loss.</p>
+<p class='ans'>loss = <b>0.777924</b>.</p>
+<p><b>Làm lại câu 3:</b> soft prompt thay cho cả input, nhưng từ cần sinh giờ là "me" (đọc p(me) ở cùng bảng softmax của soft prompt).</p>
+<p class='ans'>p(me) = 2.807516 / 14.727770 = 0.190627; loss = −LOG₁₀ = <b>0.719815</b> (−LN = 1.657435).</p>
+<h5>Bảng tổng hợp Bài 8</h5><table class="t"><tr><th>Câu</th><th>Chuỗi đầu vào</th><th>z</th><th>Từ cần đoán</th><th>p</th><th>Loss −LOG₁₀</th><th>Loss −LN</th></tr>
+<tr><td>1</td><td>Hello MASK×5</td><td>[0.170783, 0.240533, 0.205717]</td><td>It's</td><td>0.149997</td><td>0.823919</td><td>1.897143</td></tr>
+<tr><td>2 · từ 2</td><td>Hello It's MASK×4</td><td>[0.300450, 0.402567, 0.297650]</td><td>me</td><td>0.166754</td><td>0.777924</td><td>1.791235</td></tr>
+<tr><td>2 · từ 3</td><td>Hello It's me MASK×3</td><td>[0.456517, 0.575567, 0.392450]</td><td>you're</td><td>0.148575</td><td>0.828053</td><td>1.906663</td></tr>
+<tr><td>3</td><td>soft prompt</td><td>[0.290000, 0.330000, 0.880000]</td><td>It's</td><td>0.124315</td><td>0.905476</td><td>2.084935</td></tr>
+<tr><td>4 · câu 1</td><td>Hello It's MASK×4</td><td>[0.300450, 0.402567, 0.297650]</td><td>me</td><td>0.166754</td><td>0.777924</td><td>1.791235</td></tr>
+<tr><td>4 · câu 3</td><td>soft prompt</td><td>[0.290000, 0.330000, 0.880000]</td><td>me</td><td>0.190627</td><td>0.719815</td><td>1.657435</td></tr>
+</table>
+<p class='note'><b>Nhận xét để viết vào bài:</b> so với Bài 7 (z = v/2, loss 0.922333), thêm 4 MASK làm z nhỏ đi 3 lần, các logit gần nhau hơn, phân bố phẳng hơn nên loss lại thấp hơn. Không phải mô hình "hiểu" tốt hơn: phân bố gần đều thì không từ nào bị phạt nặng. Ở mọi bước mô hình vẫn đoán "Hello" (chưa train).</p>
+</section>

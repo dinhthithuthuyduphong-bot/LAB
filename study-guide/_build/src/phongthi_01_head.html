@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài liệu phòng thi LLM</title>
+<meta name="description" content="Tài liệu in mang vào phòng thi cuối kỳ môn Mô hình ngôn ngữ lớn: lý thuyết tra nhanh, hiểu bài 7 LAB (code, TODO, câu hỏi tại sao), lời giải chi tiết bài tập 6–8, bảng tra Buổi 1–5.">
+<style>
+:root{--text:#111;--muted:#555;--line:#c9c9c9;--soft:#f3f3f1;--accent:#1f4e8c;--bg:#fafaf8;--surface:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}}
+:root[data-theme="dark"]{--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 "DejaVu Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:920px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar a,.bar button{font:inherit;font-size:13.5px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);text-decoration:none;cursor:pointer}
+.bar a.pdf{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.bar .sp{flex:1}
+main{max-width:920px;margin:0 auto;padding:12px 16px 60px;background:var(--surface)}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:18px;margin:22px 0 6px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent)}
+h3{font-size:15.5px;margin:14px 0 4px}
+h4{font-size:14px;margin:10px 0 3px}
+h5{font-size:13.5px;margin:8px 0 2px;font-style:italic}
+p{margin:4px 0}
+ul,ol{margin:3px 0;padding-left:20px}
+li{margin:1px 0}
+a{color:var(--accent)}
+code,pre{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.88em;background:var(--soft);padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-size:12px;line-height:1.38;background:var(--soft);border-left:3px solid var(--accent);padding:6px 8px;margin:5px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;margin:5px 0;font-size:13px;max-width:100%}
+th,td{border:1px solid var(--line);padding:2px 6px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+.tw{overflow-x:auto}
+@media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
+.toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
+.toc a{text-decoration:none}
+.box{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:1px 10px;font-size:13.5px}
+.kv b{white-space:nowrap}
+.qa{margin:3px 0 3px;padding-left:0;list-style:none}
+.qa li{margin:3px 0;padding-left:14px;text-indent:-14px}
+.qa li b:first-child{color:var(--accent)}
+.f{background:var(--soft);padding:2px 8px;margin:4px 0;border-radius:4px;overflow-x:auto}
+.note{font-size:13px;color:var(--muted)}
+.ans{border-left:3px solid #2f7d4f;padding:3px 8px;margin:6px 0;background:var(--soft)}
+.res{font-weight:600;margin:2px 0 6px}
+.sub{margin:6px 0 0}
+ul.calc{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12px;list-style:none;padding-left:8px;margin:2px 0}
+ul.calc li{margin:0}
+.mats{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}
+table.m{font-size:12px}
+table.m caption{font-weight:600;text-align:left;font-size:12.5px}
+table.t{font-size:12px}
+.pb{break-before:page}
+.theme{position:fixed;right:14px;bottom:14px;z-index:6;font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:640px){.toc{columns:1}.kv{grid-template-columns:minmax(0,1fr)}.kv b{white-space:normal}}
+@page{size:A4;margin:11mm 10mm 12mm 10mm}
+@media print{
+  :root{--text:#000;--muted:#333;--line:#999;--soft:#f2f2f2;--accent:#1f4e8c;--bg:#fff;--surface:#fff}
+  .bar,.theme,.noprint{display:none!important}
+  body{font-size:9.6pt;line-height:1.32;background:#fff}
+  main{max-width:none;padding:0}
+  h1{font-size:15pt} h2{font-size:12.5pt;margin:10px 0 4px} h3{font-size:10.8pt;margin:8px 0 2px} h4{font-size:10pt;margin:6px 0 2px} h5{font-size:9.8pt;margin:5px 0 1px}
+  pre{font-size:7.9pt;line-height:1.25;padding:3px 6px;break-inside:avoid}
+  table{font-size:8.6pt} table.m,table.t{font-size:8pt}
+  ul.calc{font-size:8pt}
+  .box,.f,table{break-inside:avoid}
+  h2,h3,h4,h5{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a href="index.html">← Bài giảng</a>
+  <a href="tongon.html">Tổng ôn</a>
+  <span class="sp"></span>
+  <a class="pdf" href="phongthi.pdf" download>⬇ Tải PDF để in (nhẹ)</a>
+  <button type="button" onclick="window.print()">In trực tiếp</button>
+</div></div>
+<button class="theme" id="themeToggle" type="button">◐ Giao diện</button>
+<main>
+<h1>Tài liệu phòng thi · Mô hình ngôn ngữ lớn (CO5317)</h1>
+<p class="note">Đi kèm 5 file đã in giữa kỳ: <i>Buoi_1…5_Giai_Chi_Tiet</i> và sheet Buổi 3, 5 (đã đối chiếu, đáp số đúng nên giữ nguyên). Tài liệu này bổ sung phần còn thiếu: lý thuyết tra nhanh, hiểu bài 7 LAB, lời giải Bài 6–8.</p>
+<div class="toc box">
+<b>A · Lý thuyết tra nhanh</b><br>
+<a href="#a0">A0 Nền tảng</a> · <a href="#a1">A1 LM, sinh chuỗi</a> · <a href="#a2">A2 RNN/LSTM/GRU</a> · <a href="#a3">A3 Seq2seq, attention</a> · <a href="#a4">A4 Transformer</a> · <a href="#a5">A5 Mask</a> · <a href="#a6">A6 BERT</a> · <a href="#a7">A7 GPT</a> · <a href="#a8">A8 BART, fine-tune, optimizer</a> · <a href="#a9">A9 LoRA</a> · <a href="#a10">A10 Độ đo</a> · <a href="#a11">A11 RAG</a><br>
+<b>B · Hiểu bài LAB</b><br>
+<a href="#lab1">LAB 1 RNN</a> · <a href="#lab2">LAB 2 Seq2seq</a> · <a href="#lab3">LAB 3 Transformer</a> · <a href="#lab4">LAB 4 PhoBERT</a> · <a href="#lab5">LAB 5 GPT-2</a> · <a href="#lab6">LAB 6 BARTpho</a> · <a href="#lab7">LAB 7 SVD/LoRA</a><br>
+<b>C · Bài tập tính tay</b><br>
+<a href="#bai6">Bài 6 BERT [CLS]</a> · <a href="#bai7">Bài 7 BK-GPT</a> · <a href="#bai8">Bài 8 Causal mask</a><br>
+<b>D · Bảng tra</b><br>
+<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a>
+</div>
+
+<!-- ================= A. LÝ THUYẾT ================= -->
+<h2 id="a">A · Lý thuyết tra nhanh</h2>
+
+<h3 id="a0">A0 · Nền tảng toán</h3>
+<div class="f">\[ a\cdot b=\textstyle\sum_i a_ib_i,\quad \cos=\frac{a\cdot b}{\lVert a\rVert\lVert b\rVert},\quad \operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\quad \mathcal L=-\log p_{\text{đúng}},\quad w\leftarrow w-\eta\frac{\partial\mathcal L}{\partial w} \]</div>
+<ul class="qa">
+<li><b>One-hot × W</b> = lấy 1 cột/hàng của W ⇒ <code>nn.Embedding</code> chỉ là bảng tra. Kích thước (m×n)·(n) = m.</li>
+<li><b>Softmax</b> không đổi khi cộng cùng hằng số ⇒ trừ max cho ổn định số (LAB 7); điểm bằng nhau ⇒ chia đều.</li>
+<li><b>Cross-entropy</b> chỉ dùng xác suất của đáp án đúng; tự tin mà sai bị phạt nặng (p = 0.1 ⇒ 2.303 nat).</li>
+<li><b>Cơ số log:</b> Buổi 2 log₂ · Buổi 3, Bài 7–8 log₁₀ · Buổi 5, Bài 6, PyTorch ln. \(\log_2p=\ln p/\ln2\).</li>
+<li><b>PyTorch</b> <code>zero_grad()</code> (xoá grad cũ) → <code>backward()</code> (tính grad) → <code>step()</code> (cập nhật). <code>CrossEntropyLoss</code> nhận <b>logit</b>; <code>NLLLoss</code> nhận <b>log_softmax</b>.</li>
+</ul>
+
+<h3 id="a1">A1 · Mô hình ngôn ngữ và sinh chuỗi</h3>
+<div class="f">\[ P(w_1..w_n)=\prod_t P(w_t\mid w_{<t}),\qquad P_{\text{bigram}}=\frac{C(w_{t-1},w_t)}{C(w_{t-1})},\qquad p_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}} \]</div>
+<ul class="qa">
+<li><b>LM</b> = mô hình cho xác suất từ tiếp theo khi biết ngữ cảnh. Sinh tự hồi quy: đoán → chọn → nối → lặp tới EOS.</li>
+<li><b>n-gram yếu vì:</b> chưa gặp ⇒ xác suất 0 (vá bằng smoothing \((C+1)/(N+V)\)); không nhớ xa.</li>
+<li><b>Greedy</b> an toàn nhưng lặp; <b>sampling</b> đa dạng; <b>T</b> &lt; 1 nhọn (gần greedy), T &gt; 1 phẳng (liều); <b>top-k</b> giữ k từ; <b>top-p</b> giữ ít từ nhất có tổng ≥ p (linh hoạt hơn top-k); <b>beam search</b> giữ B câu tốt nhất (dịch máy); <b>repetition penalty</b> giảm lặp.</li>
+<li><b>Exposure bias:</b> train luôn được nhắc đúng (teacher forcing), sinh thật thì dùng chữ tự đoán ⇒ lỗi tích luỹ.</li>
+</ul>
+
+<h3 id="a2">A2 · RNN, LSTM, GRU</h3>
+<div class="f">\[ h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b),\quad \hat y_t=\operatorname{softmax}(W_{hy}h_t),\quad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} \]</div>
+<ul class="qa">
+<li><b>Vì sao RNN:</b> câu dài ngắn khác nhau; một bộ trọng số dùng chung cho mọi bước; h<sub>t</sub> là "trí nhớ" tóm tắt phần đã đọc.</li>
+<li><b>Teacher forcing:</b> đầu vào bước sau = chữ thật (train nhanh, ổn định). <b>Non-teacher:</b> = chữ vừa đoán. Nhãn luôn là chữ thật.</li>
+<li><b>Vanishing / exploding gradient:</b> BPTT nhân lặp cùng hệ số (0.5²⁰ ≈ 10⁻⁶; 1.5²⁰ ≈ 3325). <b>Clipping</b> chữa bùng nổ, <b>không</b> chữa tắt dần ⇒ cần LSTM/GRU.</li>
+<li><b>GRU</b> 2 cổng (update Γ<sub>u</sub>, reset Γ<sub>r</sub>); <b>LSTM</b> 3 cổng (forget, update/input, output) + ô nhớ c<sub>t</sub>, \(h_t=\Gamma_o\odot\tanh c_t\). Cổng ≈ 0 ⇒ giữ trí nhớ cũ, gradient đi qua không bị nhân nhỏ.</li>
+<li><b>Kiểu bài toán:</b> many-to-one (phân loại), one-to-many (sinh nhạc), many-to-many cùng độ dài (Buổi 2, LAB 1), khác độ dài (dịch, seq2seq).</li>
+</ul>
+
+<h3 id="a3">A3 · Seq2seq và attention</h3>
+<div class="f">\[ e_i=s\cdot h_i,\qquad \alpha=\operatorname{softmax}(e),\qquad c=\textstyle\sum_i\alpha_ih_i,\qquad \hat y=\operatorname{softmax}(W[s;c]);\qquad \text{additive: } w^\top\tanh(W_qs+W_kh_i+b) \]</div>
+<ul class="qa">
+<li><b>Encoder</b> đọc câu nguồn → h<sub>1..n</sub>; <b>decoder</b> khởi động từ h<sub>n</sub> (context vector), sinh từng từ tới EOS.</li>
+<li><b>Nút thắt cổ chai:</b> không attention thì cả câu nén vào 1 vector ⇒ câu dài mất thông tin. Attention cho decoder nhìn lại mọi h<sub>i</sub> ở mỗi bước.</li>
+<li><b>Q / K / V:</b> query = trạng thái decoder; key = value = các h<sub>i</sub> của encoder. Ghép [s; c] ⇒ ma trận ra có số cột gấp đôi (Buổi 3: 6×3 → 6×6).</li>
+<li><b>Dot (Luong)</b> rẻ, cần cùng số chiều; <b>additive (Bahdanau, LAB 2)</b> dùng mạng nhỏ, cho phép khác chiều; <b>scaled dot</b> dùng trong Transformer.</li>
+<li><b>Heatmap α</b> cho thấy "căn chỉnh" từ nguồn–đích (gần đường chéo khi trật tự giống nhau).</li>
+</ul>
+
+<h3 id="a4">A4 · Transformer và self-attention</h3>
+<div class="f">\[ q=eW_Q,\ k=eW_K,\ v=eW_V,\qquad \operatorname{Attention}=\operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V,\qquad PE_{(pos,2i)}=\sin\frac{pos}{10000^{2i/d}},\ PE_{(pos,2i+1)}=\cos\frac{pos}{10000^{2i/d}} \]</div>
+<ul class="qa">
+<li><b>Vì sao thay RNN:</b> mọi token tính song song (nhanh, tận dụng GPU), mọi cặp nối trực tiếp (không "tam sao thất bản").</li>
+<li><b>Chia √d<sub>k</sub>:</b> tích vô hướng lớn theo d<sub>k</sub> ⇒ softmax bão hoà, gradient ≈ 0.</li>
+<li><b>Positional encoding:</b> attention không biết thứ tự ("chó cắn người" = "người cắn chó") ⇒ cộng vector vị trí.</li>
+<li><b>Multi-head:</b> nhiều bộ W<sub>Q,K,V</sub> học các quan hệ khác nhau; \(d_k=d_{model}/h\) (LAB 3: 256/8 = 32); nối các head rồi Linear.</li>
+<li><b>Khối:</b> attention → Add &amp; LayerNorm (residual giữ thông tin gốc, gradient đi tắt) → FFN 2 lớp → Add &amp; Norm. Decoder có thêm masked self-attention và <b>cross-attention</b> (Q từ decoder, K/V từ encoder = memory).</li>
+<li><b>Embedding theo ngữ cảnh:</b> cùng từ, câu khác ⇒ z khác (Buổi 4: "Tôi" ở 3 câu).</li>
+</ul>
+
+<h3 id="a5">A5 · Attention mask</h3>
+<div class="f">\[ \text{score}'_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}+M_{ij},\qquad M_{ij}=0\ (\text{được nhìn}),\ -\infty\ (\text{bị cấm}) \]</div>
+<ul class="qa">
+<li><b>Causal mask:</b> i chỉ nhìn j ≤ i ⇒ không "nhìn trộm đáp án" khi train song song (GPT, decoder). <b>Padding mask:</b> không nhìn [PAD]. Cấm nếu vi phạm một trong hai.</li>
+<li><b>Đặt điểm = 0 không phải là che</b> (e⁰ = 1). Hằng số: gốc −∞, BERT −10000, GPT-1 −1e9, GPT-2 −1e10.</li>
+<li><b>[MASK] token ≠ attention mask:</b> [MASK] che nội dung nhưng vẫn tham gia attention; attention mask cấm nhìn (trọng số 0).</li>
+<li><b>Quy ước code:</b> PyTorch <code>key_padding_mask</code> True = che; HuggingFace <code>attention_mask</code> 1 = token thật ⇒ đổi bằng <code>attention_mask == 0</code>. <code>generate_square_subsequent_mask(n)</code>: 0 ở/dưới đường chéo, −∞ phía trên.</li>
+</ul>
+
+<h3 id="a6">A6 · BERT (encoder-only)</h3>
+<div class="f">\[ \mathcal L_{MLM}=-\textstyle\sum_{i\in\text{che}}\log P(x_i\mid\text{câu đã che}),\qquad \mathcal L_{QA}=\mathrm{CE}(\text{start})+\mathrm{CE}(\text{end}) \]</div>
+<ul class="qa">
+<li><b>Bidirectional:</b> nhìn hai phía ⇒ hiểu ngữ cảnh tốt; <b>không</b> cần causal mask (đáp án đã bị che nội dung); không trực tiếp sinh câu.</li>
+<li><b>MLM 15%</b>, trong đó 80% → [MASK], 10% → từ ngẫu nhiên, 10% giữ nguyên ⇒ để mô hình không chỉ giỏi khi thấy [MASK] (lúc fine-tune không có [MASK]). Loss chỉ ở vị trí che.</li>
+<li><b>Đầu vào:</b> <code>[CLS] A [SEP] B [SEP]</code>; embedding = token + vị trí + segment. WordPiece (BERT) / BPE (PhoBERT, đuôi @@) ⇒ không có từ "lạ".</li>
+<li><b>Fine-tune:</b> phân loại bằng vector [CLS] (tóm tắt cả câu nhờ self-attention); QA trích đoạn: mỗi token 2 điểm start/end; chính tả: dùng thẳng đầu MLM.</li>
+<li><b>Pre-train + fine-tune:</b> học "hiểu tiếng" một lần trên dữ liệu không nhãn, rồi tinh chỉnh nhanh với ít dữ liệu có nhãn.</li>
+</ul>
+
+<h3 id="a7">A7 · GPT (decoder-only)</h3>
+<div class="f">\[ \mathcal L=-\textstyle\sum_t\log P(x_t\mid x_1..x_{t-1}),\qquad \mathrm{PPL}=e^{\overline{\mathcal L}} \]</div>
+<ul class="qa">
+<li><b>Causal LM:</b> một câu n từ ⇒ n−1 bài đoán từ kế, học trong một lượt nhờ causal mask.</li>
+<li><b>Pre-training</b> (hàng trăm tỉ từ) → <b>fine-tuning</b> (nghìn–vạn từ) → <b>instruction tuning</b> (cặp chỉ dẫn → đáp ứng).</li>
+<li><b>Hard prompt</b> = token thật; <b>soft prompt</b> = vector học bằng gradient, mô hình đóng băng (PEFT, rất rẻ).</li>
+<li><b>HF:</b> <code>labels = input_ids</code>, mô hình tự lệch 1 vị trí; PAD → −100. GPT-2 không có PAD ⇒ <code>pad_token = eos_token</code>.</li>
+<li><b>So sánh:</b> encoder-only (BERT) hiểu; decoder-only (GPT) viết tiếp; encoder–decoder (BART, T5, Marian) đọc rồi viết lại (dịch, tóm tắt).</li>
+</ul>
+
+<h3 id="a8">A8 · BART, fine-tune seq2seq, optimizer</h3>
+<ul class="qa">
+<li><b>BART</b> = encoder hai chiều + decoder tự hồi quy; tiền huấn luyện <b>denoising</b>: che token, xoá token, che đoạn (infilling), đảo câu → khôi phục văn bản gốc. BARTpho: bản tiếng Việt.</li>
+<li><b>Fine-tune:</b> <code>tokenizer(src, text_target=tgt)</code> → labels; PAD trong labels → −100 (CE bỏ qua); <code>DataCollatorForSeq2Seq</code> dịch labels sang phải làm đầu vào decoder (teacher forcing); <code>predict_with_generate=True</code> để chấm BLEU trên câu tự sinh.</li>
+<li><b>RMSprop</b> \(w\leftarrow w-\eta g/(\sqrt v+\epsilon)\), v = TB trượt g² (bước ngắn chỗ gồ ghề). <b>AdamW</b> thêm quán tính m + weight decay tách riêng. <b>Adafactor</b> lưu thống kê theo hàng/cột ⇒ tiết kiệm bộ nhớ (hay dùng T5/BART).</li>
+<li><b>Thí nghiệm công bằng:</b> cùng checkpoint, seed, lr, batch, epoch; chỉ đổi đúng một yếu tố.</li>
+<li><b>Warmup + scheduler:</b> lr tăng dần lúc đầu (tránh phá trọng số tiền huấn luyện), rồi giảm dần. <b>Early stopping:</b> dừng khi metric không tăng (chống overfit).</li>
+</ul>
+
+<h3 id="a9">A9 · PEFT, LoRA, phân rã ma trận</h3>
+<div class="f">\[ W=W_0+\frac{\alpha}{r}BA,\ B\in\mathbb R^{d\times r},A\in\mathbb R^{r\times k};\qquad \#\text{tham số}=r(d+k)\ \text{thay vì}\ dk;\qquad W\approx U_r\Sigma_rV_r^\top \]</div>
+<ul class="qa">
+<li><b>Full fine-tune đắt:</b> GPU lớn, mỗi tác vụ một bản sao, dễ quên kiến thức cũ (catastrophic forgetting). PEFT cập nhật &lt; 1% tham số.</li>
+<li><b>Họ PEFT:</b> Adapter (lớp nhỏ chèn giữa, tăng độ trễ), Prompt/Prefix tuning, BitFit (chỉ bias), LoRA (không tăng độ trễ sau khi gộp), QLoRA (LoRA trên mô hình 4-bit).</li>
+<li><b>LoRA:</b> A ngẫu nhiên, B = 0 ⇒ ΔW = 0 lúc đầu; học xong gộp vào W₀; đổi tác vụ thì thay cặp (A, B). Ví dụ 4096×4096, r = 8: 65 536 so với 16 777 216; 768×768, r = 4: 6 144 (≈1,04%).</li>
+<li><b>Vì sao hạng thấp được:</b> phần thay đổi ΔW khi fine-tune thường có cấu trúc đơn giản (hạng thấp).</li>
+</ul>
+
+<h3 id="a10">A10 · Loss và độ đo</h3>
+<div class="f">\[ \mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\textstyle\sum_n w_n\log p_n\Big),\ \mathrm{BP}=\min(1,e^{1-r/c});\quad F_1=\frac{2PR}{P+R};\quad J=\frac{|A\cap B|}{|A\cup B|};\quad \mathrm{MRR}=\frac1{|Q|}\sum\frac1{\text{rank}} \]</div>
+<ul class="qa">
+<li><b>Perplexity</b> = e^loss: "phân vân giữa bao nhiêu từ"; chỉ so được khi cùng tokenizer.</li>
+<li><b>BLEU</b> đo precision n-gram + phạt câu ngắn (BP); câu ngắn dễ ra 0 ⇒ dùng smoothing (LAB 2) hoặc thêm <b>chrF</b> (trùng theo ký tự, LAB 6). sacreBLEU/corpus BLEU gộp n-gram cả tập.</li>
+<li><b>EM</b> khớp hoàn toàn; <b>F1</b> theo token chung ("Thủ tướng" vs "chức Thủ tướng": EM 0, F1 0.8). <b>ROUGE-L</b> theo LCS.</li>
+<li><b>Token accuracy</b> (LAB 2) so từng vị trí ⇒ lệch 1 từ là sai hết phần sau; BLEU khoan dung hơn.</li>
+<li><b>Precision@k / Recall@k / MRR</b> đánh giá phần tìm kiếm của RAG.</li>
+</ul>
+
+<h3 id="a11">A11 · RAG</h3>
+<ul class="qa">
+<li><b>Vì sao:</b> kiến thức LLM đóng băng, bịa đặt (hallucination), không biết dữ liệu riêng ⇒ "thi mở sách".</li>
+<li><b>Pipeline:</b> chunk → embedding → vector DB (FAISS) → tìm top-k (cosine) → ghép prompt (ngữ cảnh + câu hỏi + "không có thì nói không biết") → LLM sinh, trích nguồn.</li>
+<li><b>Hỏng ở:</b> precision thấp, recall thấp, bịa đặt, lạc đề. <b>Cải tiến:</b> chunking theo cấu trúc, hybrid (dense + BM25 cho mã số), reranking (bi-encoder lọc → cross-encoder xếp lại), HyDE, metadata filter, fine-tune, agent.</li>
+</ul>

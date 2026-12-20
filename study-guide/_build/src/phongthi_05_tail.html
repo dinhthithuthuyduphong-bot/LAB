@@ -1,0 +1,72 @@
+
+<!-- ================= D. TRA CỨU ================= -->
+<h2 id="d" class="pb">D · Bảng tra khi làm bài</h2>
+
+<h3 id="d1">D1 · Quy ước và đáp số các bài trên lớp</h3>
+<p class="note">Mỗi buổi Thầy dùng log khác nhau: <b>đọc đề / file Excel xem dùng LOG(p,2), LOG(p) hay LN(p)</b>. Không chắc thì ghi cả hai.</p>
+<table class="t">
+<tr><th>Bài</th><th>Nội dung</th><th>Quy ước then chốt</th><th>Đáp số</th></tr>
+<tr><td>Buổi 1</td><td>LM ký tự: đếm tần suất, sinh bằng số ngẫu nhiên</td><td>Corpus 42 từ; p(ký tự | toàn bộ tiền tố); xếp khoảng cộng dồn theo xác suất <b>giảm dần</b>; mỗi số (0–100) chọn 1 ký tự, kể cả eos</td><td>3 từ đầu: <b>ello, helo, hello</b> (16 số đầu)</td></tr>
+<tr><td>Buổi 2</td><td>RNN "hello": teacher forcing (TF) và không TF</td><td>h<sub>t</sub> = tanh(Wxh·x + Whh·h<sub>t−1</sub> + b); one-hot h, e, l, o; loss = <b>−LOG(p,2)</b>, cộng dồn</td><td>TF: 2.285440 + 2.708427 = <b>4.993867</b>; không TF: 2.285440 + 2.723743 = <b>5.009183</b></td></tr>
+<tr><td>Buổi 3</td><td>Seq2seq không/có attention, loss 2 từ đầu</td><td>Loss = <b>−LOG(p)</b> (log₁₀); attention: dot product h<sub>dec</sub>·h<sub>enc</sub> → softmax → vector ngữ cảnh</td><td>Không attn: 0.815568 + 1.120891 = <b>1.936460</b> (avg 0.968230); có attn: 1.016722 + 0.428653 = <b>1.445374</b> (avg 0.722687)</td></tr>
+<tr><td>Buổi 4</td><td>Self-attention: z của "Tôi"</td><td>e = hàng của WE; q = WQᵀe, k, v tương tự; Norm_Sc = q·k/√3; softmax; z = Σα·v</td><td>z(Tôi) câu 1 = [<b>0.660384</b>, 1.013781, 0.761776]; câu 2 = [<b>0.802231</b>, 1.150033, 0.813874]; câu 3 bắt đầu <b>0.838882</b></td></tr>
+<tr><td>Buổi 5</td><td>MLM: loss khi che "like"</td><td>Thay từ bằng [MASK] → self-attention như Buổi 4 → logit = Wy·z → softmax; loss <b>−LN</b></td><td>p(like) = 0.000801; loss = <b>7.129062</b></td></tr>
+<tr><td>Bài 6</td><td>BERT [CLS] phân loại cảm xúc</td><td>CLS embedding = [1,1,1,1]; query = CLS; hàng 1 output = positive; −LN</td><td>e<sub>CLS</sub> = [1.584192, 2.074149, 1.314828]; loss = <b>0.821289</b> (nếu hàng 2 = positive: 0.579577)</td></tr>
+<tr><td>Bài 7</td><td>GPT: hard prompt và soft prompt</td><td>Thêm MASK (vector 0) làm chỗ sinh; logit = W<sub>O</sub>ᵀz; −LOG₁₀</td><td>Câu 1: <b>0.922333</b>; câu 2: <b>0.782808</b>; soft prompt: <b>0.905476</b></td></tr>
+<tr><td>Bài 8</td><td>GPT causal mask, last token</td><td>Độ dài luôn 6 (MASK = 0); z của token cuối = Σv/6</td><td>0.823919; 0.777924; 0.828053; soft prompt: 0.905476 (It's), 0.719815 (me)</td></tr>
+</table>
+
+<h3 id="d2">D2 · Công thức Excel hay dùng</h3>
+<table class="t">
+<tr><th>Việc</th><th>Công thức</th><th>Ghi chú</th></tr>
+<tr><td>Nhân ma trận</td><td><code>=MMULT(A1:C4, F1:F3)</code></td><td>Chọn trước vùng kết quả đúng kích thước, gõ xong bấm <b>Ctrl+Shift+Enter</b> (Excel cũ). Số cột A = số hàng B.</td></tr>
+<tr><td>Chuyển vị</td><td><code>=TRANSPOSE(A1:C4)</code>, <code>=MMULT(TRANSPOSE(WQ), e)</code></td><td>Buổi 4: q = WQᵀ·e (WQ 4×3, e 4×1 ⇒ q 3×1).</td></tr>
+<tr><td>Tích vô hướng</td><td><code>=SUMPRODUCT(A1:A3, B1:B3)</code></td><td>q·k không cần MMULT.</td></tr>
+<tr><td>tanh, mũ</td><td><code>=TANH(x)</code>, <code>=EXP(x)</code></td><td>RNN dùng tanh; softmax dùng EXP.</td></tr>
+<tr><td>Softmax</td><td><code>=EXP(B2)/SUM(EXP($B$2:$B$5))</code></td><td>Hoặc làm cột EXP rồi <code>=C2/SUM($C$2:$C$5)</code>. Tổng cột phải = 1.</td></tr>
+<tr><td>Chia √d<sub>k</sub></td><td><code>=B2/SQRT(3)</code></td><td>d<sub>k</sub> = số chiều key.</td></tr>
+<tr><td>Loss</td><td><code>=-LOG(p,2)</code> · <code>=-LOG(p)</code> · <code>=-LN(p)</code></td><td>Lần lượt: bit (Buổi 2), log₁₀ (Buổi 3, 7, 8), ln (Buổi 5, 6). Đổi: ln p = 2.302585·log₁₀ p = 0.693147·log₂ p.</td></tr>
+<tr><td>Argmax</td><td><code>=INDEX(A2:A7, MATCH(MAX(D2:D7), D2:D7, 0))</code></td><td>Từ được đoán.</td></tr>
+<tr><td>Perplexity</td><td><code>=EXP(AVERAGE(loss_ln))</code> hoặc <code>=2^AVERAGE(loss_bit)</code></td><td>Loss phải cùng cơ số với phép mũ.</td></tr>
+</table>
+
+<h3 id="d3">D3 · Khung trả lời câu tự luận</h3>
+<div class="box">
+<p><b>Câu "Tại sao làm X trong lab?"</b> trả lời 3 ý:</p>
+<ol>
+<li><b>X làm gì</b> (1 câu, nêu đúng tên hàm/tham số, kích thước nếu có).</li>
+<li><b>Nếu không làm X thì sao</b> (lỗi gì, kết quả sai thế nào: tràn số, lệch chỉ số, tính loss trên PAD, overfit…).</li>
+<li><b>Liên hệ lý thuyết</b> (công thức hoặc khái niệm ở mục A) + ví dụ số từ lab nếu nhớ.</li>
+</ol>
+<p><b>Câu "So sánh A và B"</b>: lập bảng 3–4 tiêu chí (kiến trúc / mục tiêu train / dùng cho việc gì / ưu nhược), kết bằng một câu "chọn A khi…, B khi…".</p>
+<p><b>Câu tính toán</b>: (1) chép dữ liệu và kích thước; (2) nêu quy ước (log cơ số mấy, có chia √d<sub>k</sub> không, giả định nếu đề thiếu); (3) làm từng bước, khai triển ít nhất một phép nhân đầy đủ; (4) bảng tổng hợp; (5) đáp số + một câu nhận xét (mô hình đoán đúng không, loss cao/thấp nghĩa là gì).</p>
+<p><b>Câu "Cải tiến"</b>: nêu vấn đề quan sát được (số liệu) → nguyên nhân → 2–3 hướng cụ thể (dữ liệu, mô hình, siêu tham số, decoding, độ đo).</p>
+</div>
+<h4>Bảng "lỗi kinh điển ⇒ cách xử lý" (dùng được cho nhiều lab)</h4>
+<table class="t">
+<tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý trong lab</th></tr>
+<tr><td>Gradient bùng nổ</td><td>Nhân Whh nhiều lần qua thời gian (BPTT)</td><td>Clip gradient (LAB 1: [−5, 5]; PyTorch clip_grad_norm_)</td></tr>
+<tr><td>Gradient tiêu biến, quên xa</td><td>tanh/sigmoid bão hoà, chuỗi dài</td><td>LSTM/GRU, attention, Transformer</td></tr>
+<tr><td>Nút cổ chai seq2seq</td><td>Cả câu nén vào 1 vector</td><td>Attention (LAB 2): mỗi bước giải mã nhìn lại mọi trạng thái encoder</td></tr>
+<tr><td>Loss tính cả PAD</td><td>Độn cho đủ độ dài batch</td><td>ignore_index / labels = −100 (LAB 1.2, 5, 6), padding mask (LAB 3)</td></tr>
+<tr><td>Nhìn trộm tương lai</td><td>Decoder thấy token sau</td><td>Causal mask tam giác (LAB 3, GPT LAB 5)</td></tr>
+<tr><td>Tràn số softmax / log(0)</td><td>e<sup>lớn</sup>, p = 0</td><td>Trừ max; + 1e-15 (LAB 7)</td></tr>
+<tr><td>Overfit tập nhỏ</td><td>Ít dữ liệu, train lâu</td><td>Early stopping, load_best, weight decay, dropout, lr nhỏ</td></tr>
+<tr><td>Bộ nhớ GPU không đủ</td><td>Batch/mô hình lớn</td><td>Gradient accumulation (LAB 5), fp16, Adafactor, LoRA (LAB 7)</td></tr>
+<tr><td>Văn bản dài hơn max_length</td><td>Giới hạn 256/512 token</td><td>Sliding window + doc_stride (LAB 3b), truncation="only_second" (LAB 4.2)</td></tr>
+<tr><td>Sinh lặp, nhàm</td><td>Greedy/beam chọn cực đại</td><td>Sampling, temperature, top-k/top-p, repetition_penalty (LAB 5)</td></tr>
+</table>
+</main>
+<script>
+const rootEl = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) rootEl.setAttribute("data-theme", t); } catch (e) {}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = rootEl.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark"; rootEl.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+const pr = document.getElementById("printBtn");
+if (pr) pr.addEventListener("click", () => window.print());
+</script>
+</body>
+</html>

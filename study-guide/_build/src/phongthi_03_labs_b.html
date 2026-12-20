@@ -1,0 +1,225 @@
+
+<!-- ---------------- LAB 5 ---------------- -->
+<h3 id="lab5" class="pb">LAB 5 · GPT-2 sáng tác thơ lục bát (Truyện Kiều)</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Fine-tune GPT-2 tiếng Việt để sinh một cặp lục bát (6–8 âm tiết) theo giọng Truyện Kiều.</span>
+<b>Mô hình</b><span><code>NlpHUST/gpt2-vietnamese</code>, decoder-only, causal LM (đoán token tiếp theo, chỉ nhìn bên trái).</span>
+<b>Dữ liệu</b><span><code>truyenkieu.txt</code> 3 257 dòng → 1 626 cặp → chia 95/5: 1 544 train / 82 val (seed cố định).</span>
+<b>Train</b><span>lr 5e-5, cosine, warmup 100, batch 1 × gradient accumulation 4 (≈ batch 4), eval mỗi epoch, giữ checkpoint eval_loss thấp nhất.</span>
+<b>Chấm</b><span>Perplexity = exp(eval_loss); tỉ lệ cặp sinh ra đúng 6–8 trên 10 lời mồi.</span>
+</div>
+<h4>Luồng chạy</h4>
+<ol>
+<li><b>Làm sạch</b> từng dòng (<code>normalize_line</code>): NFC → chữ thường → bỏ dấu câu (regex <code>[^\wÀ-ỹ\s'-]+</code> → " ") → gộp khoảng trắng. "Trăm năm trong cõi người ta , " → "trăm năm trong cõi người ta".</li>
+<li><b>Đếm âm tiết</b> = <code>len(line.split())</code>; <code>looks_like_lucbat_pair</code>: 6−tol ≤ s1 ≤ 6+tol và 8−tol ≤ s2 ≤ 8+tol (tol = 0).</li>
+<li><b>Ghép cặp</b> (<code>make_couplet_samples</code>): đi 2 dòng một; cặp lệch nhịp thì bỏ 1 dòng (i += 1) để bắt nhịp lại; cặp đúng thì i += 2.</li>
+<li><b>Định dạng mẫu</b>: <code>&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;</code> + eos khi tokenize.</li>
+<li><b>Thêm token</b> → resize embedding → tokenize (max_length 128) → Trainer với collator causal → generate → extract_couplet → đếm âm tiết.</li>
+</ol>
+<h4>Code chính (phần TODO đã điền)</h4>
+<pre>def make_couplet_samples(lines, strict=True):
+    samples, i = [], 0
+    while i &lt; len(lines) - 1:
+        l1, l2 = lines[i], lines[i+1]
+        if strict and not looks_like_lucbat_pair(l1, l2):
+            i += 1; continue                    # lệch nhịp: bỏ 1 dòng
+        samples.append(f"&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;")
+        i += 2
+    return samples
+
+def setup_model_and_tokenizer():
+    tokenizer = AutoTokenizer.from_pretrained("NlpHUST/gpt2-vietnamese")
+    tokenizer.add_special_tokens({"additional_special_tokens": ["&lt;KIEU&gt;","&lt;LB&gt;","&lt;/LB&gt;"]})
+    tokenizer.pad_token = tokenizer.eos_token          # GPT-2 không có PAD
+    model = AutoModelForCausalLM.from_pretrained("NlpHUST/gpt2-vietnamese")
+    model.resize_token_embeddings(len(tokenizer))      # thêm hàng cho token mới
+    model.config.pad_token_id = tokenizer.pad_token_id
+    return model, tokenizer
+
+def tokenize_batch(batch):
+    texts = [t + tokenizer.eos_token for t in batch["text"]]
+    return tokenizer(texts, truncation=True, max_length=128)
+
+collator = DataCollatorForLanguageModeling(tokenizer, mlm=False)  # labels = input_ids, PAD → -100
+args = TrainingArguments(learning_rate=5e-5, lr_scheduler_type="cosine", warmup_steps=100,
+        per_device_train_batch_size=1, gradient_accumulation_steps=4,
+        eval_strategy="epoch", save_strategy="epoch",
+        load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False)
+metrics = trainer.evaluate(); ppl = math.exp(metrics["eval_loss"])
+
+out = model.generate(**tokenizer("&lt;KIEU&gt;&lt;LB&gt;\n" + normalize_line("trăm năm"), return_tensors="pt"),
+        max_new_tokens=60, do_sample=True, temperature=0.9, top_p=0.95,
+        repetition_penalty=1.15, pad_token_id=tokenizer.pad_token_id,
+        eos_token_id=tokenizer.convert_tokens_to_ids("&lt;/LB&gt;"))   # viết xong 1 cặp là dừng
+
+def extract_couplet(text):
+    body = text.split("&lt;LB&gt;",1)[-1].split("&lt;/LB&gt;",1)[0].replace(tokenizer.eos_token,"")
+    lines = [ln.strip() for ln in body.strip().split("\n") if ln.strip()]
+    return (lines[0] if lines else ""), (lines[1] if len(lines) &gt; 1 else "")</pre>
+<p class="note">Output trong notebook: cặp "gỡ mối cho qua duyên tình / biết người biết mặt biết nết rồi mới đi" ra 6–9 ✘; cặp "rằng anh hãy nói đôi lời / cũng tại mình anh mới có vậy thôi" ra 6–8 ✔. Tỉ lệ = số ✔ / 10.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao chuẩn hoá NFC?</b> Chữ có dấu có 2 cách mã hoá (dựng sẵn / tổ hợp); không đưa về một dạng thì cùng chữ thành 2 token khác nhau, đếm sai và học sai.</li>
+<li><b>Vì sao bỏ dấu câu trước khi đếm?</b> Dấu "," tách riêng bị split() đếm thành 1 âm tiết ⇒ 6 thành 7.</li>
+<li><b>Vì sao mỗi mẫu là một cặp chứ không phải một dòng?</b> Để mô hình học nhịp 6–8 và vần lưng (chữ 6 câu lục vần chữ 6 câu bát: "ta"–"là").</li>
+<li><b>Vì sao lệch nhịp chỉ bỏ 1 dòng?</b> Bỏ 2 dòng có thể làm lệch toàn bộ phần sau (dòng lục rơi vào vị trí dòng bát). Bỏ 1 dòng thì tự bắt nhịp lại.</li>
+<li><b>Vì sao thêm &lt;KIEU&gt;, &lt;LB&gt;, &lt;/LB&gt;?</b> Đánh dấu bắt đầu/kết thúc ⇒ lúc sinh chỉ cần mồi "&lt;KIEU&gt;&lt;LB&gt;" và dừng khi gặp &lt;/LB&gt;. Thêm làm special token để tokenizer không chẻ thành mảnh "&lt;", "K", …</li>
+<li><b>Vì sao phải resize_token_embeddings?</b> Vocab tăng 3 ⇒ bảng embedding (và đầu ra LM, dùng chung trọng số) cần thêm 3 hàng; không resize thì id mới vượt chỉ số ⇒ lỗi index.</li>
+<li><b>Vì sao pad_token = eos_token?</b> GPT-2 không có PAD mà ghép batch cần một id để độn; collator đổi PAD thành −100 nên không bị tính loss.</li>
+<li><b>Vì sao thêm eos cuối mỗi mẫu?</b> Dạy mô hình biết lúc kết thúc, không sinh lan man.</li>
+<li><b>mlm=False nghĩa là gì?</b> Causal LM: labels = input_ids, mô hình tự dịch nhãn 1 vị trí (dự đoán token t+1 từ ≤ t). mlm=True là kiểu BERT che 15%.</li>
+<li><b>Vì sao batch 1 × accumulation 4?</b> GPU nhỏ không chứa 4 mẫu một lần ⇒ chạy 4 lần, cộng dồn gradient rồi mới cập nhật 1 lần, tương đương batch 4 về gradient.</li>
+<li><b>Vì sao warmup + cosine?</b> Đầu train gradient còn lớn/nhiễu, tăng lr từ từ tránh phá trọng số pretrained; cuối giảm lr để hội tụ mịn.</li>
+<li><b>Vì sao lr nhỏ (5e-5)?</b> Fine-tune: chỉ chỉnh nhẹ mô hình đã biết tiếng Việt; lr lớn ⇒ quên kiến thức cũ (catastrophic forgetting).</li>
+<li><b>Vì sao load_best theo eval_loss?</b> Tập nhỏ (1 544) dễ overfit; checkpoint cuối chưa chắc tốt nhất.</li>
+<li><b>Perplexity = exp(loss) nghĩa là gì?</b> Loss ln trung bình mỗi token; PPL 20 ⇔ mỗi bước phân vân như chọn đều trong 20 token. Thấp hơn tốt hơn; chỉ so khi cùng tokenizer.</li>
+<li><b>Vì sao do_sample chứ không greedy?</b> Greedy/beam cho thơ lặp, nhàm. Sampling T = 0.9 (làm phân phối nhọn hơn chút) + top-p 0.95 (cắt đuôi token vô lý) ⇒ sáng tạo mà vẫn mạch lạc.</li>
+<li><b>repetition_penalty 1.15?</b> Giảm logit các token đã xuất hiện ⇒ bớt lặp từ.</li>
+<li><b>eos_token_id = id &lt;/LB&gt;?</b> Dừng ngay khi xong một cặp thay vì sinh tới max_new_tokens.</li>
+<li><b>Vì sao vẫn có cặp sai 6–8?</b> Mô hình học xác suất, không có ràng buộc cứng về số âm tiết; tokenizer BPE không trùng với âm tiết. Cải thiện: train thêm, lọc/sinh lại nhiều lần chọn cặp đúng, constrained decoding.</li>
+<li><b>split() có luôn đúng?</b> Đúng với tiếng Việt viết chuẩn sau chuẩn hoá; sai nếu có số, ký hiệu, hoặc văn bản đã tách từ bằng "_".</li>
+<li><b>GPT khác BERT (LAB 4)?</b> GPT: mask nhân quả, đoán token tiếp ⇒ sinh văn bản. BERT: hai chiều, điền chỗ trống ⇒ hiểu tốt, không sinh tuần tự được.</li>
+</ul>
+
+<!-- ---------------- LAB 6 ---------------- -->
+<h3 id="lab6" class="pb">LAB 6 · BARTpho dịch Tày → Việt và so sánh optimizer</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Dịch máy tiếng Tày (ít tài nguyên) → tiếng Việt bằng seq2seq pretrained; so sánh AdamW, Adafactor, RMSprop.</span>
+<b>Mô hình</b><span><code>FiveC/BartTay</code> qua <code>AutoModelForSeq2SeqLM</code> (họ BART/BARTpho: encoder 2 chiều + decoder tự hồi quy, nối bằng cross-attention).</span>
+<b>Dữ liệu</b><span><code>train.xlsx</code>, <code>test.xlsx</code>, cột <code>tay</code>, <code>viet</code>; ≈ 4.9k cặp train; nhiều mẫu chỉ 1–2 từ ("Bó" → "giếng").</span>
+<b>Train</b><span>Seq2SeqTrainer, lr 2e-5, batch 16, 5 epoch, weight decay 0.01, early stopping patience 3, load_best theo sacrebleu.</span>
+<b>Chấm</b><span>sacreBLEU (corpus) và chrF.</span>
+</div>
+<h4>Luồng chạy</h4>
+<ol>
+<li>Đọc Excel → <code>clean_text</code> (bỏ \n \t \r, gộp khoảng trắng, strip) → bỏ dòng rỗng/thiếu → Dataset.</li>
+<li><code>preprocess_function</code>: tokenize nguồn + đích (<code>text_target</code>), max 128, pad max_length; PAD trong labels → −100.</li>
+<li><code>DataCollatorForSeq2Seq</code>: tạo <code>decoder_input_ids</code> = labels dịch phải (teacher forcing).</li>
+<li>Train; mỗi epoch evaluate bằng <code>generate</code> (predict_with_generate) → decode → BLEU, chrF.</li>
+<li>Thí nghiệm: chạy lại 3 lần từ cùng checkpoint, cùng seed và siêu tham số, chỉ đổi optimizer → bảng kết quả + đồ thị train loss, eval loss, eval BLEU.</li>
+</ol>
+<h4>Code chính</h4>
+<pre>def preprocess_function(examples):
+    mi = tokenizer(examples["tay"], text_target=examples["viet"],
+                   max_length=128, truncation=True, padding="max_length")
+    mi["labels"] = [[(t if t != tokenizer.pad_token_id else -100) for t in seq]
+                    for seq in mi["labels"]]
+    return mi
+
+def compute_metrics(eval_preds):
+    preds, labels = eval_preds
+    if isinstance(preds, tuple): preds = preds[0]
+    preds  = np.where(preds  != -100, preds,  tokenizer.pad_token_id)
+    labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
+    p = tokenizer.batch_decode(preds,  skip_special_tokens=True)
+    l = tokenizer.batch_decode(labels, skip_special_tokens=True)
+    p, l = postprocess_text(p, l)                      # strip; l thành [[ref], …]
+    return {"sacrebleu": sacrebleu.corpus_bleu(p, [l]).score,
+            "chrf":      sacrebleu.corpus_chrf(p, [l]).score}
+
+args = Seq2SeqTrainingArguments(output_dir=..., eval_strategy="epoch", save_strategy="epoch",
+        learning_rate=2e-5, per_device_train_batch_size=16, num_train_epochs=5,
+        weight_decay=0.01, predict_with_generate=True,
+        load_best_model_at_end=True, metric_for_best_model="sacrebleu", greater_is_better=True)
+trainer = Seq2SeqTrainer(model, args, train_dataset=..., eval_dataset=..., data_collator=collator,
+        compute_metrics=compute_metrics, callbacks=[EarlyStoppingCallback(early_stopping_patience=3)])
+
+def make_optimizer(name, model, num_training_steps):
+    if name == "AdamW": return None                    # để Trainer tự tạo AdamW mặc định
+    decay    = [p for n,p in model.named_parameters() if not any(k in n for k in ["bias","LayerNorm","layer_norm"])]
+    no_decay = [p for n,p in model.named_parameters() if     any(k in n for k in ["bias","LayerNorm","layer_norm"])]
+    groups = [{"params": decay, "weight_decay": 0.01}, {"params": no_decay, "weight_decay": 0.0}]
+    if name == "Adafactor":
+        opt = Adafactor(groups, lr=LR, scale_parameter=False, relative_step=False, warmup_init=False)
+    elif name == "RMSprop":
+        opt = RMSprop(groups, lr=LR, alpha=0.99, eps=1e-8)
+    sched = get_linear_schedule_with_warmup(opt, 0, num_training_steps)
+    return opt, sched
+# steps = ceil(len(train)/(batch·accum)) · epochs ; Seq2SeqTrainer(..., optimizers=(opt, sched))
+# ổn định: train_loss_std = mean |loss_t − loss_{t−1}|</pre>
+<h4>Trả lời 3 câu phân tích (cách lập luận)</h4>
+<table class="t">
+<tr><th>Câu hỏi</th><th>Nhìn vào đâu</th><th>Kỳ vọng lý thuyết (số thật lấy từ bảng chạy)</th></tr>
+<tr><td>Tốt nhất</td><td>BLEU/chrF test trong <code>results_df</code></td><td>AdamW thường tốt nhất với fine-tune Transformer (moment 1 + 2, weight decay tách rời).</td></tr>
+<tr><td>Hội tụ nhanh nhất</td><td>Epoch mà eval BLEU chạm đỉnh / eval loss giảm sâu nhất</td><td>AdamW/RMSprop có bước thích nghi theo từng tham số ⇒ thường nhanh; Adafactor (lr cố định 2e-5, không moment) có thể chậm hơn.</td></tr>
+<tr><td>Ổn định nhất</td><td>train_loss_std nhỏ nhất, BLEU không tụt giữa các epoch</td><td>AdamW có momentum làm mượt; RMSprop không momentum ⇒ loss dao động hơn.</td></tr>
+</table>
+<p class="note">Notebook không in sẵn số; khi thi nêu: tiêu chí đo + kết luận theo số đã chạy + giải thích bằng đặc điểm optimizer bên dưới.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao dùng seq2seq (BART) để dịch?</b> Cần hiểu trọn câu nguồn (encoder 2 chiều) và sinh từng token đích (decoder), nối bằng cross-attention. BERT không sinh; GPT phải nhét nguồn vào prompt. BART pretrain kiểu khử nhiễu (đọc văn bản hỏng rồi viết lại) ⇒ hợp dịch.</li>
+<li><b>Vì sao fine-tune mà không train từ đầu?</b> Tày ít dữ liệu (~4.9k cặp); mô hình pretrained đã biết tiếng Việt và cấu trúc câu ⇒ transfer learning.</li>
+<li><b>text_target làm gì?</b> Tokenize câu đích bằng chế độ target, trả về <code>labels</code>.</li>
+<li><b>Vì sao PAD → −100?</b> CrossEntropyLoss có ignore_index = −100 ⇒ không tính loss trên vị trí độn; nếu không, mô hình học sinh PAD và loss bị pha loãng.</li>
+<li><b>Vì sao trong compute_metrics phải đổi −100 về PAD?</b> −100 không phải id hợp lệ; batch_decode sẽ lỗi.</li>
+<li><b>predict_with_generate=True?</b> Khi evaluate, mô hình tự dịch bằng generate (không teacher forcing) ⇒ mới có câu thật để chấm BLEU. Thiếu nó, preds là logits.</li>
+<li><b>Teacher forcing là gì, ở đâu?</b> Lúc train decoder nhận câu đích đúng dịch phải 1 vị trí (collator tạo decoder_input_ids). Nhanh, ổn định nhưng gây exposure bias khi suy luận.</li>
+<li><b>Vì sao dùng thêm chrF?</b> Nhiều câu 1–2 từ: BLEU (n-gram tới 4) dễ ra 0 dù gần đúng; chrF so theo n-gram ký tự ⇒ cho điểm một phần ("đây" vs "đấy"), hợp tiếng ít tài nguyên.</li>
+<li><b>corpus_bleu khác trung bình BLEU từng câu?</b> Gộp số n-gram khớp và độ dài của cả tập rồi mới tính precision, BP ⇒ ổn định hơn, không bị câu ngắn kéo về 0.</li>
+<li><b>Early stopping + load_best?</b> 3 epoch liền BLEU không tăng thì dừng; cuối nạp checkpoint BLEU cao nhất ⇒ chống overfit tập nhỏ.</li>
+<li><b>Vì sao lr 2e-5 nhỏ?</b> Tránh phá kiến thức pretrained.</li>
+<li><b>Vì sao không weight decay cho bias, LayerNorm?</b> Đây là tham số dịch/căn tỉ lệ, ít, không gây overfit; kéo về 0 làm hỏng chuẩn hoá (LayerNorm γ về 0 là tắt tín hiệu). Đây cũng là quy ước của AdamW trong HF.</li>
+<li><b>Adafactor: vì sao tắt relative_step, scale_parameter?</b> Mặc định Adafactor tự tính lr theo bước; tắt để dùng đúng lr 2e-5 như hai optimizer kia ⇒ so sánh công bằng.</li>
+<li><b>Đặc điểm 3 optimizer.</b> AdamW: moment 1 (momentum) + moment 2 (chia √v), weight decay tách khỏi gradient. RMSprop: chỉ trung bình bình phương gradient (alpha 0.99), không momentum. Adafactor: xấp xỉ moment 2 bằng tích hàng × cột (factored) ⇒ tiết kiệm bộ nhớ, thường không moment 1 ⇒ có thể kém ổn định.</li>
+<li><b>Vì sao chạy lại cùng checkpoint + seed?</b> Thí nghiệm có kiểm soát: chỉ đổi 1 biến (optimizer) thì khác biệt mới quy được cho optimizer.</li>
+<li><b>Thước đo ổn định mean |Δloss|?</b> Đường loss càng răng cưa thì trung bình độ chênh giữa hai lần log liên tiếp càng lớn.</li>
+<li><b>Linear schedule warmup 0?</b> lr giảm tuyến tính từ 2e-5 về 0 qua tổng số bước; cùng lịch cho mọi optimizer.</li>
+</ul>
+
+<!-- ---------------- LAB 7 ---------------- -->
+<h3 id="lab7" class="pb">LAB 7 · Phân rã ma trận (ý tưởng LoRA)</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Thay W (400×10) của một lớp phân loại chữ số bằng tích A·B hạng thấp, "học" ΔA, ΔB cho sẵn rồi so loss trước/sau.</span>
+<b>Kích thước</b><span>W 400×10 = 4 000 số. A 400×3 + B 3×10 = 1 200 + 30 = 1 230 số (≈ 30.75%).</span>
+<b>Dữ liệu</b><span>Excel: sheet Matrix A (ΔA 400×3), Matrix B (ΔB 3×10), input-image (ảnh 20×20 = 400 pixel, nhãn 4).</span>
+<b>Kết quả</b><span>p(4): 7.0553% → 20.5899%; loss: 2.6514 → 1.5804. Hàng đầu W' bắt đầu −0.592, 1.209, 0.442…</span>
+</div>
+<h4>Luồng chạy (5 bước)</h4>
+<ol>
+<li>W = uniform[−1, 1], 400×10, <code>np.random.seed(42)</code>.</li>
+<li>SVD rút gọn: \(W=U\Sigma V^\top\); giữ 3 giá trị kỳ dị lớn nhất: \(A=U_{:,:3}\,\text{diag}(\Sigma_{:3})\) (400×3), \(B=V^\top_{:3,:}\) (3×10).</li>
+<li>Cập nhật: \(A'=A+\Delta A\), \(B'=B+\Delta B\) (ΔA, ΔB đọc từ Excel, đóng vai "kết quả train").</li>
+<li>Dựng lại \(W'=A'B'\) (400×10).</li>
+<li>x (1×400) → logits = x·W (1×10) → softmax ổn định → loss = −ln p<sub>4</sub>; so (A·B) với (A'·B').</li>
+</ol>
+<h4>Code chính</h4>
+<pre>np.random.seed(42)
+I_original = np.random.uniform(-1, 1, (400, 10))
+
+def factorize_matrix(matrix, rank):
+    U, S, Vt = np.linalg.svd(matrix, full_matrices=False)   # U 400×10, S (10,), Vt 10×10
+    W = U[:, :rank] @ np.diag(S[:rank])                     # 400×3  (gộp S vào A)
+    H = Vt[:rank, :]                                        # 3×10
+    return W, H
+
+A, B = factorize_matrix(I_original, rank=3)
+A_changes = pd.read_excel(xlsx, sheet_name="Matrix A", header=None).to_numpy()   # 400×3
+B_changes = pd.read_excel(xlsx, sheet_name="Matrix B", header=None).to_numpy()   # 3×10
+A_new, B_new = A + A_changes, B + B_changes
+I_reconstructed = A_new @ B_new                                          # 400×10
+
+def compute_stable_softmax(logits):
+    e = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+def compute_cross_entropy(probs, target):
+    return -np.log(probs[0, target] + 1e-15)
+
+X = pd.read_excel(xlsx, sheet_name="input-image", header=None).to_numpy().reshape(1, 400)
+loss_before = compute_cross_entropy(compute_stable_softmax(X @ (A @ B)), 4)          # 2.6514
+loss_after  = compute_cross_entropy(compute_stable_softmax(X @ (A_new @ B_new)), 4)  # 1.5804</pre>
+<p class="note">Kiểm tra số: −ln 0.070553 = 2.6514 ✔; −ln 0.205899 = 1.5804 ✔.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao dùng SVD để khởi tạo A, B?</b> Định lý Eckart–Young: cắt SVD hạng r là xấp xỉ hạng r tốt nhất (sai số Frobenius nhỏ nhất). Giá trị kỳ dị xếp giảm ⇒ giữ r hướng quan trọng nhất.</li>
+<li><b>Vì sao gộp Σ vào A?</b> Để W ≈ A·B chỉ còn 2 ma trận; gộp vào A hay B (hoặc √Σ mỗi bên) đều cho cùng tích.</li>
+<li><b>full_matrices=False?</b> SVD gọn: U 400×10 thay vì 400×400 ⇒ đỡ bộ nhớ, đủ dùng.</li>
+<li><b>Vì sao trừ max trong softmax?</b> e<sup>lớn</sup> tràn số; softmax(z − c) = softmax(z) nên trừ max an toàn mà không đổi kết quả.</li>
+<li><b>Vì sao +1e-15 trong log?</b> Tránh log(0) = −∞ khi xác suất tràn dưới.</li>
+<li><b>Kích thước:</b> (1×400)·(400×10) = 1×10 logit cho 10 chữ số; A·B: (400×3)(3×10) = 400×10.</li>
+<li><b>Ý nghĩa kết quả?</b> p đúng tăng ~3 lần, loss giảm 2.65 → 1.58 ⇒ chỉ chỉnh 1 230 số (ΔA, ΔB) vẫn cải thiện mô hình đáng kể.</li>
+<li><b>Số tham số:</b> r(d + k) = 3(400 + 10) = 1 230 so với d·k = 4 000. Có lợi khi r(d + k) &lt; d·k.</li>
+<li><b>Chọn rank thế nào?</b> Nhỏ: ít tham số, xấp xỉ kém. Lớn: sát W hơn, tốn hơn. Rank 10 tái tạo W chính xác nhưng cần 400·10 + 10·10 = 4 100 &gt; 4 000 ⇒ vô ích.</li>
+<li><b>LAB 7 có phải LoRA thật?</b> Chưa hẳn. LAB 7 thay hẳn W bằng A·B rồi cập nhật A, B. LoRA giữ W₀ đóng băng, học phần cộng thêm: \(W=W_0+\frac{\alpha}{r}BA\), B khởi tạo 0 (lúc đầu ΔW = 0), A ngẫu nhiên. Ưu điểm LoRA: không mất kiến thức gốc, gộp vào W khi suy luận (không thêm độ trễ), mỗi tác vụ chỉ lưu A, B nhỏ.</li>
+<li><b>Vì sao cập nhật hạng thấp đủ tốt?</b> Giả thuyết: thay đổi trọng số khi fine-tune có "hạng nội tại" thấp, chỉ cần vài hướng.</li>
+<li><b>Ví dụ LoRA thật:</b> lớp 768×768, r = 4: r(d + k) = 4·1 536 = 6 144 số ≈ 1.04% của 589 824.</li>
+</ul>

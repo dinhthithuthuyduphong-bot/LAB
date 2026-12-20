@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài liệu phòng thi LLM</title>
+<meta name="description" content="Tài liệu in mang vào phòng thi cuối kỳ môn Mô hình ngôn ngữ lớn: lý thuyết tra nhanh, hiểu bài 7 LAB (code, TODO, câu hỏi tại sao), lời giải chi tiết bài tập 6–8, bảng tra Buổi 1–5.">
+<style>
+:root{--text:#111;--muted:#555;--line:#c9c9c9;--soft:#f3f3f1;--accent:#1f4e8c;--bg:#fafaf8;--surface:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}}
+:root[data-theme="dark"]{--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 "DejaVu Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:920px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar a,.bar button{font:inherit;font-size:13.5px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);text-decoration:none;cursor:pointer}
+.bar a.pdf{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.bar .sp{flex:1}
+main{max-width:920px;margin:0 auto;padding:12px 16px 60px;background:var(--surface)}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:18px;margin:22px 0 6px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent)}
+h3{font-size:15.5px;margin:14px 0 4px}
+h4{font-size:14px;margin:10px 0 3px}
+h5{font-size:13.5px;margin:8px 0 2px;font-style:italic}
+p{margin:4px 0}
+ul,ol{margin:3px 0;padding-left:20px}
+li{margin:1px 0}
+a{color:var(--accent)}
+code,pre{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.88em;background:var(--soft);padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-size:12px;line-height:1.38;background:var(--soft);border-left:3px solid var(--accent);padding:6px 8px;margin:5px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;margin:5px 0;font-size:13px;max-width:100%}
+th,td{border:1px solid var(--line);padding:2px 6px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+.tw{overflow-x:auto}
+@media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
+.toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
+.toc a{text-decoration:none}
+.box{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:1px 10px;font-size:13.5px}
+.kv b{white-space:nowrap}
+.qa{margin:3px 0 3px;padding-left:0;list-style:none}
+.qa li{margin:3px 0;padding-left:14px;text-indent:-14px}
+.qa li b:first-child{color:var(--accent)}
+.f{background:var(--soft);padding:2px 8px;margin:4px 0;border-radius:4px;overflow-x:auto}
+.note{font-size:13px;color:var(--muted)}
+.ans{border-left:3px solid #2f7d4f;padding:3px 8px;margin:6px 0;background:var(--soft)}
+.res{font-weight:600;margin:2px 0 6px}
+.sub{margin:6px 0 0}
+ul.calc{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12px;list-style:none;padding-left:8px;margin:2px 0}
+ul.calc li{margin:0}
+.mats{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}
+table.m{font-size:12px}
+table.m caption{font-weight:600;text-align:left;font-size:12.5px}
+table.t{font-size:12px}
+.pb{break-before:page}
+.theme{position:fixed;right:14px;bottom:14px;z-index:6;font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:640px){.toc{columns:1}.kv{grid-template-columns:minmax(0,1fr)}.kv b{white-space:normal}}
+@page{size:A4;margin:11mm 10mm 12mm 10mm}
+@media print{
+  :root{--text:#000;--muted:#333;--line:#999;--soft:#f2f2f2;--accent:#1f4e8c;--bg:#fff;--surface:#fff}
+  .bar,.theme,.noprint{display:none!important}
+  body{font-size:9.6pt;line-height:1.32;background:#fff}
+  main{max-width:none;padding:0}
+  h1{font-size:15pt} h2{font-size:12.5pt;margin:10px 0 4px} h3{font-size:10.8pt;margin:8px 0 2px} h4{font-size:10pt;margin:6px 0 2px} h5{font-size:9.8pt;margin:5px 0 1px}
+  pre{font-size:7.9pt;line-height:1.25;padding:3px 6px;break-inside:avoid}
+  table{font-size:8.6pt} table.m,table.t{font-size:8pt}
+  ul.calc{font-size:8pt}
+  .box,.f,table{break-inside:avoid}
+  h2,h3,h4,h5{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a href="index.html">← Bài giảng</a>
+  <a href="tongon.html">Tổng ôn</a>
+  <span class="sp"></span>
+  <a class="pdf" href="phongthi.pdf" download>⬇ Tải PDF để in (nhẹ)</a>
+  <button type="button" onclick="window.print()">In trực tiếp</button>
+</div></div>
+<button class="theme" id="themeToggle" type="button">◐ Giao diện</button>
+<main>
+<h1>Tài liệu phòng thi · Mô hình ngôn ngữ lớn (CO5317)</h1>
+<p class="note">Đi kèm 5 file đã in giữa kỳ: <i>Buoi_1…5_Giai_Chi_Tiet</i> và sheet Buổi 3, 5 (đã đối chiếu, đáp số đúng nên giữ nguyên). Tài liệu này bổ sung phần còn thiếu: lý thuyết tra nhanh, hiểu bài 7 LAB, lời giải Bài 6–8.</p>
+<div class="toc box">
+<b>A · Lý thuyết tra nhanh</b><br>
+<a href="#a0">A0 Nền tảng</a> · <a href="#a1">A1 LM, sinh chuỗi</a> · <a href="#a2">A2 RNN/LSTM/GRU</a> · <a href="#a3">A3 Seq2seq, attention</a> · <a href="#a4">A4 Transformer</a> · <a href="#a5">A5 Mask</a> · <a href="#a6">A6 BERT</a> · <a href="#a7">A7 GPT</a> · <a href="#a8">A8 BART, fine-tune, optimizer</a> · <a href="#a9">A9 LoRA</a> · <a href="#a10">A10 Độ đo</a> · <a href="#a11">A11 RAG</a><br>
+<b>B · Hiểu bài LAB</b><br>
+<a href="#lab1">LAB 1 RNN</a> · <a href="#lab2">LAB 2 Seq2seq</a> · <a href="#lab3">LAB 3 Transformer</a> · <a href="#lab4">LAB 4 PhoBERT</a> · <a href="#lab5">LAB 5 GPT-2</a> · <a href="#lab6">LAB 6 BARTpho</a> · <a href="#lab7">LAB 7 SVD/LoRA</a><br>
+<b>C · Bài tập tính tay</b><br>
+<a href="#bai6">Bài 6 BERT [CLS]</a> · <a href="#bai7">Bài 7 BK-GPT</a> · <a href="#bai8">Bài 8 Causal mask</a><br>
+<b>D · Bảng tra</b><br>
+<a href="#d1">Quy ước + đáp số Buổi 1–5</a> · <a href="#d2">Excel</a> · <a href="#d3">Khung trả lời tự luận</a>
+</div>
+
+<!-- ================= A. LÝ THUYẾT ================= -->
+<h2 id="a">A · Lý thuyết tra nhanh</h2>
+
+<h3 id="a0">A0 · Nền tảng toán</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>b</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="1em"/><mi>cos</mi><mo>⁡</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mo>⋅</mo><mi>b</mi></mrow><mrow><mo stretchy="false">∥</mo><mi>a</mi><mo stretchy="false">∥</mo><mo stretchy="false">∥</mo><mi>b</mi><mo stretchy="false">∥</mo></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><msub><mo stretchy="false">)</mo><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><msub><mo>∑</mo><mi>j</mi></msub><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mtext>đ</mtext><mover accent="true"><mtext>u</mtext><mo>ˊ</mo></mover><mtext>ng</mtext></mrow></msub><mo separator="true">,</mo><mspace width="1em"/><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex"> a\cdot b=\textstyle\sum_i a_ib_i,\quad \cos=\frac{a\cdot b}{\lVert a\rVert\lVert b\rVert},\quad \operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\quad \mathcal L=-\log p_{\text{đúng}},\quad w\leftarrow w-\eta\frac{\partial\mathcal L}{\partial w} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>One-hot × W</b> = lấy 1 cột/hàng của W ⇒ <code>nn.Embedding</code> chỉ là bảng tra. Kích thước (m×n)·(n) = m.</li>
+<li><b>Softmax</b> không đổi khi cộng cùng hằng số ⇒ trừ max cho ổn định số (LAB 7); điểm bằng nhau ⇒ chia đều.</li>
+<li><b>Cross-entropy</b> chỉ dùng xác suất của đáp án đúng; tự tin mà sai bị phạt nặng (p = 0.1 ⇒ 2.303 nat).</li>
+<li><b>Cơ số log:</b> Buổi 2 log₂ · Buổi 3, Bài 7–8 log₁₀ · Buổi 5, Bài 6, PyTorch ln. <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>p</mi><mo>=</mo><mi>ln</mi><mo>⁡</mo><mi>p</mi><mi mathvariant="normal">/</mi><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\log_2p=\ln p/\ln2</annotation></semantics></math></span>.</li>
+<li><b>PyTorch</b> <code>zero_grad()</code> (xoá grad cũ) → <code>backward()</code> (tính grad) → <code>step()</code> (cập nhật). <code>CrossEntropyLoss</code> nhận <b>logit</b>; <code>NLLLoss</code> nhận <b>log_softmax</b>.</li>
+</ul>
+
+<h3 id="a1">A1 · Mô hình ngôn ngữ và sinh chuỗi</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mn>1</mn></msub><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><msub><mi>w</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∏</mo><mi>t</mi></munder><mi>P</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>w</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>P</mi><mtext>bigram</mtext></msub><mo>=</mo><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>w</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mi>C</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><mi>T</mi></mrow></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mi mathvariant="normal">/</mi><mi>T</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex"> P(w_1..w_n)=\prod_t P(w_t\mid w_{&lt;t}),\qquad P_{\text{bigram}}=\frac{C(w_{t-1},w_t)}{C(w_{t-1})},\qquad p_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>LM</b> = mô hình cho xác suất từ tiếp theo khi biết ngữ cảnh. Sinh tự hồi quy: đoán → chọn → nối → lặp tới EOS.</li>
+<li><b>n-gram yếu vì:</b> chưa gặp ⇒ xác suất 0 (vá bằng smoothing <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>C</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(C+1)/(N+V)</annotation></semantics></math></span>); không nhớ xa.</li>
+<li><b>Greedy</b> an toàn nhưng lặp; <b>sampling</b> đa dạng; <b>T</b> &lt; 1 nhọn (gần greedy), T &gt; 1 phẳng (liều); <b>top-k</b> giữ k từ; <b>top-p</b> giữ ít từ nhất có tổng ≥ p (linh hoạt hơn top-k); <b>beam search</b> giữ B câu tốt nhất (dịch máy); <b>repetition penalty</b> giảm lặp.</li>
+<li><b>Exposure bias:</b> train luôn được nhắc đúng (teacher forcing), sinh thật thì dùng chữ tự đoán ⇒ lỗi tích luỹ.</li>
+</ul>
+
+<h3 id="a2">A2 · RNN, LSTM, GRU</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>x</mi><mi>h</mi></mrow></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>h</mi></mrow></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>y</mi></mrow></msub><msub><mi>h</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Γ</mi><mi>u</mi></msub><mo>⊙</mo><msub><mover accent="true"><mi>c</mi><mo>~</mo></mover><mi>t</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi mathvariant="normal">Γ</mi><mi>u</mi></msub><mo stretchy="false">)</mo><mo>⊙</mo><msub><mi>c</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex"> h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b),\quad \hat y_t=\operatorname{softmax}(W_{hy}h_t),\quad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Vì sao RNN:</b> câu dài ngắn khác nhau; một bộ trọng số dùng chung cho mọi bước; h<sub>t</sub> là "trí nhớ" tóm tắt phần đã đọc.</li>
+<li><b>Teacher forcing:</b> đầu vào bước sau = chữ thật (train nhanh, ổn định). <b>Non-teacher:</b> = chữ vừa đoán. Nhãn luôn là chữ thật.</li>
+<li><b>Vanishing / exploding gradient:</b> BPTT nhân lặp cùng hệ số (0.5²⁰ ≈ 10⁻⁶; 1.5²⁰ ≈ 3325). <b>Clipping</b> chữa bùng nổ, <b>không</b> chữa tắt dần ⇒ cần LSTM/GRU.</li>
+<li><b>GRU</b> 2 cổng (update Γ<sub>u</sub>, reset Γ<sub>r</sub>); <b>LSTM</b> 3 cổng (forget, update/input, output) + ô nhớ c<sub>t</sub>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Γ</mi><mi>o</mi></msub><mo>⊙</mo><mi>tanh</mi><mo>⁡</mo><msub><mi>c</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">h_t=\Gamma_o\odot\tanh c_t</annotation></semantics></math></span>. Cổng ≈ 0 ⇒ giữ trí nhớ cũ, gradient đi qua không bị nhân nhỏ.</li>
+<li><b>Kiểu bài toán:</b> many-to-one (phân loại), one-to-many (sinh nhạc), many-to-many cùng độ dài (Buổi 2, LAB 1), khác độ dài (dịch, seq2seq).</li>
+</ul>
+
+<h3 id="a3">A3 · Seq2seq và attention</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mo>⋅</mo><msub><mi>h</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="2em"/><mi>α</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mi>c</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="2em"/><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>W</mi><mo stretchy="false">[</mo><mi>s</mi><mo separator="true">;</mo><mi>c</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo separator="true">;</mo><mspace width="2em"/><mtext>additive: </mtext><msup><mi>w</mi><mi mathvariant="normal">⊤</mi></msup><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mi>q</mi></msub><mi>s</mi><mo>+</mo><msub><mi>W</mi><mi>k</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mstyle></mrow><annotation encoding="application/x-tex"> e_i=s\cdot h_i,\qquad \alpha=\operatorname{softmax}(e),\qquad c=\textstyle\sum_i\alpha_ih_i,\qquad \hat y=\operatorname{softmax}(W[s;c]);\qquad \text{additive: } w^\top\tanh(W_qs+W_kh_i+b) </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Encoder</b> đọc câu nguồn → h<sub>1..n</sub>; <b>decoder</b> khởi động từ h<sub>n</sub> (context vector), sinh từng từ tới EOS.</li>
+<li><b>Nút thắt cổ chai:</b> không attention thì cả câu nén vào 1 vector ⇒ câu dài mất thông tin. Attention cho decoder nhìn lại mọi h<sub>i</sub> ở mỗi bước.</li>
+<li><b>Q / K / V:</b> query = trạng thái decoder; key = value = các h<sub>i</sub> của encoder. Ghép [s; c] ⇒ ma trận ra có số cột gấp đôi (Buổi 3: 6×3 → 6×6).</li>
+<li><b>Dot (Luong)</b> rẻ, cần cùng số chiều; <b>additive (Bahdanau, LAB 2)</b> dùng mạng nhỏ, cho phép khác chiều; <b>scaled dot</b> dùng trong Transformer.</li>
+<li><b>Heatmap α</b> cho thấy "căn chỉnh" từ nguồn–đích (gần đường chéo khi trật tự giống nhau).</li>
+</ul>
+
+<h3 id="a4">A4 · Transformer và self-attention</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>q</mi><mo>=</mo><mi>e</mi><msub><mi>W</mi><mi>Q</mi></msub><mo separator="true">,</mo><mtext> </mtext><mi>k</mi><mo>=</mo><mi>e</mi><msub><mi>W</mi><mi>K</mi></msub><mo separator="true">,</mo><mtext> </mtext><mi>v</mi><mo>=</mo><mi>e</mi><msub><mi>W</mi><mi>V</mi></msub><mo separator="true">,</mo><mspace width="2em"/><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mtext> ⁣</mtext><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">)</mo><mi>V</mi><mo separator="true">,</mo><mspace width="2em"/><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></msub><mo>=</mo><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><mn>1000</mn><msup><mn>0</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow></mfrac><mo separator="true">,</mo><mtext> </mtext><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msub><mo>=</mo><mi>cos</mi><mo>⁡</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><mn>1000</mn><msup><mn>0</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex"> q=eW_Q,\ k=eW_K,\ v=eW_V,\qquad \operatorname{Attention}=\operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V,\qquad PE_{(pos,2i)}=\sin\frac{pos}{10000^{2i/d}},\ PE_{(pos,2i+1)}=\cos\frac{pos}{10000^{2i/d}} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Vì sao thay RNN:</b> mọi token tính song song (nhanh, tận dụng GPU), mọi cặp nối trực tiếp (không "tam sao thất bản").</li>
+<li><b>Chia √d<sub>k</sub>:</b> tích vô hướng lớn theo d<sub>k</sub> ⇒ softmax bão hoà, gradient ≈ 0.</li>
+<li><b>Positional encoding:</b> attention không biết thứ tự ("chó cắn người" = "người cắn chó") ⇒ cộng vector vị trí.</li>
+<li><b>Multi-head:</b> nhiều bộ W<sub>Q,K,V</sub> học các quan hệ khác nhau; <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>m</mi><mi>o</mi><mi>d</mi><mi>e</mi><mi>l</mi></mrow></msub><mi mathvariant="normal">/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">d_k=d_{model}/h</annotation></semantics></math></span> (LAB 3: 256/8 = 32); nối các head rồi Linear.</li>
+<li><b>Khối:</b> attention → Add &amp; LayerNorm (residual giữ thông tin gốc, gradient đi tắt) → FFN 2 lớp → Add &amp; Norm. Decoder có thêm masked self-attention và <b>cross-attention</b> (Q từ decoder, K/V từ encoder = memory).</li>
+<li><b>Embedding theo ngữ cảnh:</b> cùng từ, câu khác ⇒ z khác (Buổi 4: "Tôi" ở 3 câu).</li>
+</ul>
+
+<h3 id="a5">A5 · Attention mask</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mtext>score</mtext><mrow><mi>i</mi><mi>j</mi></mrow><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn><mtext> </mtext><mo stretchy="false">(</mo><mrow><mtext>được nh</mtext><mover accent="true"><mtext>ı</mtext><mo>ˋ</mo></mover><mtext>n</mtext></mrow><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext> </mtext><mo>−</mo><mi mathvariant="normal">∞</mi><mtext> </mtext><mo stretchy="false">(</mo><mrow><mtext>bị c</mtext><mover accent="true"><mover accent="true"><mtext>a</mtext><mo>ˆ</mo></mover><mo>ˊ</mo></mover><mtext>m</mtext></mrow><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \text{score}&#x27;_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}+M_{ij},\qquad M_{ij}=0\ (\text{được nhìn}),\ -\infty\ (\text{bị cấm}) </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Causal mask:</b> i chỉ nhìn j ≤ i ⇒ không "nhìn trộm đáp án" khi train song song (GPT, decoder). <b>Padding mask:</b> không nhìn [PAD]. Cấm nếu vi phạm một trong hai.</li>
+<li><b>Đặt điểm = 0 không phải là che</b> (e⁰ = 1). Hằng số: gốc −∞, BERT −10000, GPT-1 −1e9, GPT-2 −1e10.</li>
+<li><b>[MASK] token ≠ attention mask:</b> [MASK] che nội dung nhưng vẫn tham gia attention; attention mask cấm nhìn (trọng số 0).</li>
+<li><b>Quy ước code:</b> PyTorch <code>key_padding_mask</code> True = che; HuggingFace <code>attention_mask</code> 1 = token thật ⇒ đổi bằng <code>attention_mask == 0</code>. <code>generate_square_subsequent_mask(n)</code>: 0 ở/dưới đường chéo, −∞ phía trên.</li>
+</ul>
+
+<h3 id="a6">A6 · BERT (encoder-only)</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mrow><mi>M</mi><mi>L</mi><mi>M</mi></mrow></msub><mo>=</mo><mo>−</mo><mstyle scriptlevel="0" displaystyle="false"><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mtext>che</mtext></mrow></msub><mi>log</mi><mo>⁡</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mrow><mtext>c</mtext><mover accent="true"><mtext>a</mtext><mo>ˆ</mo></mover><mtext>u đ</mtext><mover accent="true"><mtext>a</mtext><mo>˜</mo></mover><mtext> che</mtext></mrow><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi mathvariant="script">L</mi><mrow><mi>Q</mi><mi>A</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mtext>start</mtext><mo stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mtext>end</mtext><mo stretchy="false">)</mo></mstyle></mrow><annotation encoding="application/x-tex"> \mathcal L_{MLM}=-\textstyle\sum_{i\in\text{che}}\log P(x_i\mid\text{câu đã che}),\qquad \mathcal L_{QA}=\mathrm{CE}(\text{start})+\mathrm{CE}(\text{end}) </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Bidirectional:</b> nhìn hai phía ⇒ hiểu ngữ cảnh tốt; <b>không</b> cần causal mask (đáp án đã bị che nội dung); không trực tiếp sinh câu.</li>
+<li><b>MLM 15%</b>, trong đó 80% → [MASK], 10% → từ ngẫu nhiên, 10% giữ nguyên ⇒ để mô hình không chỉ giỏi khi thấy [MASK] (lúc fine-tune không có [MASK]). Loss chỉ ở vị trí che.</li>
+<li><b>Đầu vào:</b> <code>[CLS] A [SEP] B [SEP]</code>; embedding = token + vị trí + segment. WordPiece (BERT) / BPE (PhoBERT, đuôi @@) ⇒ không có từ "lạ".</li>
+<li><b>Fine-tune:</b> phân loại bằng vector [CLS] (tóm tắt cả câu nhờ self-attention); QA trích đoạn: mỗi token 2 điểm start/end; chính tả: dùng thẳng đầu MLM.</li>
+<li><b>Pre-train + fine-tune:</b> học "hiểu tiếng" một lần trên dữ liệu không nhãn, rồi tinh chỉnh nhanh với ít dữ liệu có nhãn.</li>
+</ul>
+
+<h3 id="a7">A7 · GPT (decoder-only)</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mstyle scriptlevel="0" displaystyle="false"><msub><mo>∑</mo><mi>t</mi></msub><mi>log</mi><mo>⁡</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">L</mi></mrow><mo>=</mo><msup><mi>e</mi><mover accent="true"><mi mathvariant="script">L</mi><mo stretchy="true">‾</mo></mover></msup></mstyle></mrow><annotation encoding="application/x-tex"> \mathcal L=-\textstyle\sum_t\log P(x_t\mid x_1..x_{t-1}),\qquad \mathrm{PPL}=e^{\overline{\mathcal L}} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Causal LM:</b> một câu n từ ⇒ n−1 bài đoán từ kế, học trong một lượt nhờ causal mask.</li>
+<li><b>Pre-training</b> (hàng trăm tỉ từ) → <b>fine-tuning</b> (nghìn–vạn từ) → <b>instruction tuning</b> (cặp chỉ dẫn → đáp ứng).</li>
+<li><b>Hard prompt</b> = token thật; <b>soft prompt</b> = vector học bằng gradient, mô hình đóng băng (PEFT, rất rẻ).</li>
+<li><b>HF:</b> <code>labels = input_ids</code>, mô hình tự lệch 1 vị trí; PAD → −100. GPT-2 không có PAD ⇒ <code>pad_token = eos_token</code>.</li>
+<li><b>So sánh:</b> encoder-only (BERT) hiểu; decoder-only (GPT) viết tiếp; encoder–decoder (BART, T5, Marian) đọc rồi viết lại (dịch, tóm tắt).</li>
+</ul>
+
+<h3 id="a8">A8 · BART, fine-tune seq2seq, optimizer</h3>
+<ul class="qa">
+<li><b>BART</b> = encoder hai chiều + decoder tự hồi quy; tiền huấn luyện <b>denoising</b>: che token, xoá token, che đoạn (infilling), đảo câu → khôi phục văn bản gốc. BARTpho: bản tiếng Việt.</li>
+<li><b>Fine-tune:</b> <code>tokenizer(src, text_target=tgt)</code> → labels; PAD trong labels → −100 (CE bỏ qua); <code>DataCollatorForSeq2Seq</code> dịch labels sang phải làm đầu vào decoder (teacher forcing); <code>predict_with_generate=True</code> để chấm BLEU trên câu tự sinh.</li>
+<li><b>RMSprop</b> <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mi>g</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msqrt><mi>v</mi></msqrt><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">w\leftarrow w-\eta g/(\sqrt v+\epsilon)</annotation></semantics></math></span>, v = TB trượt g² (bước ngắn chỗ gồ ghề). <b>AdamW</b> thêm quán tính m + weight decay tách riêng. <b>Adafactor</b> lưu thống kê theo hàng/cột ⇒ tiết kiệm bộ nhớ (hay dùng T5/BART).</li>
+<li><b>Thí nghiệm công bằng:</b> cùng checkpoint, seed, lr, batch, epoch; chỉ đổi đúng một yếu tố.</li>
+<li><b>Warmup + scheduler:</b> lr tăng dần lúc đầu (tránh phá trọng số tiền huấn luyện), rồi giảm dần. <b>Early stopping:</b> dừng khi metric không tăng (chống overfit).</li>
+</ul>
+
+<h3 id="a9">A9 · PEFT, LoRA, phân rã ma trận</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mi>B</mi><mi>A</mi><mo separator="true">,</mo><mtext> </mtext><mi>B</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>d</mi><mo>×</mo><mi>r</mi></mrow></msup><mo separator="true">,</mo><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>r</mi><mo>×</mo><mi>k</mi></mrow></msup><mo separator="true">;</mo><mspace width="2em"/><mi mathvariant="normal">#</mi><mrow><mtext>tham s</mtext><mover accent="true"><mover accent="true"><mtext>o</mtext><mo>ˆ</mo></mover><mo>ˊ</mo></mover></mrow><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mtext> </mtext><mrow><mtext>thay v</mtext><mover accent="true"><mtext>ı</mtext><mo>ˋ</mo></mover></mrow><mtext> </mtext><mi>d</mi><mi>k</mi><mo separator="true">;</mo><mspace width="2em"/><mi>W</mi><mo>≈</mo><msub><mi>U</mi><mi>r</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>r</mi></msub><msubsup><mi>V</mi><mi>r</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow><annotation encoding="application/x-tex"> W=W_0+\frac{\alpha}{r}BA,\ B\in\mathbb R^{d\times r},A\in\mathbb R^{r\times k};\qquad \#\text{tham số}=r(d+k)\ \text{thay vì}\ dk;\qquad W\approx U_r\Sigma_rV_r^\top </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Full fine-tune đắt:</b> GPU lớn, mỗi tác vụ một bản sao, dễ quên kiến thức cũ (catastrophic forgetting). PEFT cập nhật &lt; 1% tham số.</li>
+<li><b>Họ PEFT:</b> Adapter (lớp nhỏ chèn giữa, tăng độ trễ), Prompt/Prefix tuning, BitFit (chỉ bias), LoRA (không tăng độ trễ sau khi gộp), QLoRA (LoRA trên mô hình 4-bit).</li>
+<li><b>LoRA:</b> A ngẫu nhiên, B = 0 ⇒ ΔW = 0 lúc đầu; học xong gộp vào W₀; đổi tác vụ thì thay cặp (A, B). Ví dụ 4096×4096, r = 8: 65 536 so với 16 777 216; 768×768, r = 4: 6 144 (≈1,04%).</li>
+<li><b>Vì sao hạng thấp được:</b> phần thay đổi ΔW khi fine-tune thường có cấu trúc đơn giản (hạng thấp).</li>
+</ul>
+
+<h3 id="a10">A10 · Loss và độ đo</h3>
+<div class="f"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>⋅</mo><mi>exp</mi><mo>⁡</mo><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">(</mo><mstyle scriptlevel="0" displaystyle="false"><msub><mo>∑</mo><mi>n</mi></msub><msub><mi>w</mi><mi>n</mi></msub><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>n</mi></msub><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">)</mo><mo separator="true">,</mo><mtext> </mtext><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>=</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><msup><mi>e</mi><mrow><mn>1</mn><mo>−</mo><mi>r</mi><mi mathvariant="normal">/</mi><mi>c</mi></mrow></msup><mo stretchy="false">)</mo><mo separator="true">;</mo><mspace width="1em"/><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo separator="true">;</mo><mspace width="1em"/><mi>J</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∩</mo><mi>B</mi><mi mathvariant="normal">∣</mi></mrow><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∪</mo><mi>B</mi><mi mathvariant="normal">∣</mi></mrow></mfrac><mo separator="true">;</mo><mspace width="1em"/><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">R</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi mathvariant="normal">∣</mi><mi>Q</mi><mi mathvariant="normal">∣</mi></mrow></mfrac><mo>∑</mo><mfrac><mn>1</mn><mtext>rank</mtext></mfrac></mstyle></mrow><annotation encoding="application/x-tex"> \mathrm{BLEU}=\mathrm{BP}\cdot\exp\Big(\textstyle\sum_n w_n\log p_n\Big),\ \mathrm{BP}=\min(1,e^{1-r/c});\quad F_1=\frac{2PR}{P+R};\quad J=\frac{|A\cap B|}{|A\cup B|};\quad \mathrm{MRR}=\frac1{|Q|}\sum\frac1{\text{rank}} </annotation></semantics></math></span></div>
+<ul class="qa">
+<li><b>Perplexity</b> = e^loss: "phân vân giữa bao nhiêu từ"; chỉ so được khi cùng tokenizer.</li>
+<li><b>BLEU</b> đo precision n-gram + phạt câu ngắn (BP); câu ngắn dễ ra 0 ⇒ dùng smoothing (LAB 2) hoặc thêm <b>chrF</b> (trùng theo ký tự, LAB 6). sacreBLEU/corpus BLEU gộp n-gram cả tập.</li>
+<li><b>EM</b> khớp hoàn toàn; <b>F1</b> theo token chung ("Thủ tướng" vs "chức Thủ tướng": EM 0, F1 0.8). <b>ROUGE-L</b> theo LCS.</li>
+<li><b>Token accuracy</b> (LAB 2) so từng vị trí ⇒ lệch 1 từ là sai hết phần sau; BLEU khoan dung hơn.</li>
+<li><b>Precision@k / Recall@k / MRR</b> đánh giá phần tìm kiếm của RAG.</li>
+</ul>
+
+<h3 id="a11">A11 · RAG</h3>
+<ul class="qa">
+<li><b>Vì sao:</b> kiến thức LLM đóng băng, bịa đặt (hallucination), không biết dữ liệu riêng ⇒ "thi mở sách".</li>
+<li><b>Pipeline:</b> chunk → embedding → vector DB (FAISS) → tìm top-k (cosine) → ghép prompt (ngữ cảnh + câu hỏi + "không có thì nói không biết") → LLM sinh, trích nguồn.</li>
+<li><b>Hỏng ở:</b> precision thấp, recall thấp, bịa đặt, lạc đề. <b>Cải tiến:</b> chunking theo cấu trúc, hybrid (dense + BM25 cho mã số), reranking (bi-encoder lọc → cross-encoder xếp lại), HyDE, metadata filter, fine-tune, agent.</li>
+</ul>
+
+
+<!-- ================= B. LAB ================= -->
+<h2 id="b" class="pb">B · Hiểu bài 7 LAB</h2>
+<p class="note">Mỗi LAB: (1) tóm tắt, (2) luồng chạy và kích thước, (3) code chính có chú thích, (4) phần TODO và lời giải, (5) câu hỏi "tại sao" kèm đáp mẫu. Code đã rút gọn (bỏ in ấn, gộp dòng), giữ đúng logic của notebook.</p>
+
+<!-- ---------------- LAB 1 ---------------- -->
+<h3 id="lab1">LAB 1 · Mô hình ngôn ngữ mức ký tự với RNN</h3>
+<div class="box kv">
+<b>Bài toán</b><span>1.1: sinh tên khủng long mới (numpy, RNN tự viết). 1.2: sinh họ người Đức (PyTorch, LSTM 2 tầng). Phụ: LSTM Keras sinh thơ Shakespeare.</span>
+<b>Dữ liệu</b><span>1.1: <code>dinos.txt</code> 1 536 tên, 19 910 ký tự, 27 ký tự (a–z + "\n" = 0). 1.2: <code>last_name.txt</code>, ký tự <code>$</code> kết thúc, vocab 71 (70 ký tự + PAD 0), pad trái tới 30.</span>
+<b>Mô hình</b><span>1.1: n_a = 50, lr 0.01, 35 000 vòng, mỗi vòng 1 tên. 1.2: Embedding 200 → LSTM 2 tầng hidden 256 (dropout 0.1) → Linear 71; Adam lr 1e-4; batch 256; 300 epoch.</span>
+<b>Loss</b><span>Cross-entropy (ln) theo từng ký tự; 1.2 dùng <code>ignore_index=0</code> bỏ PAD.</span>
+</div>
+<h4>Luồng chạy 1.1 (một vòng <code>optimize</code>)</h4>
+<ol>
+<li>Lấy tên thứ <code>j % len(examples)</code>: <code>X = [None] + [char_to_ix[c] for c in name]</code>, <code>Y = X[1:] + [char_to_ix["\n"]]</code> (Y = X dịch trái 1; None = vector 0 ở bước đầu; "\n" dạy cách dừng). "aachenosaurus": X = [None, 1, 1, 3, 8, …, 19], Y = [1, 1, 3, …, 19, 0].</li>
+<li><b>Forward</b>: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>a</mi><mi>x</mi></mrow></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mrow><mi>a</mi><mi>a</mi></mrow></msub><msub><mi>a</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a_t=\tanh(W_{ax}x_t+W_{aa}a_{t-1}+b)</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><mtext>softmax</mtext><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>y</mi><mi>a</mi></mrow></msub><msub><mi>a</mi><mi>t</mi></msub><mo>+</mo><msub><mi>b</mi><mi>y</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat y_t=\text{softmax}(W_{ya}a_t+b_y)</annotation></semantics></math></span>, loss −= ln ŷ<sub>t</sub>[Y<sub>t</sub>].</li>
+<li><b>Backward</b> (BPTT, đi ngược thời gian) → <b>clip</b> [−5, 5] → <b>update</b> W ← W − 0.01·dW.</li>
+<li>Mỗi 2 000 vòng: <code>sample()</code> 7 tên. Loss in ra được làm mượt: <code>loss = 0.999·loss + 0.001·cur_loss</code>.</li>
+</ol>
+<h4>Code chính và lời giải các hàm GRADED</h4>
+<pre>def clip(gradients, maxValue):
+    for g in [dWax, dWaa, dWya, db, dby]:
+        np.clip(g, -maxValue, maxValue, out=g)     # kẹp từng phần tử, sửa tại chỗ
+    return gradients
+
+def sample(parameters, char_to_ix, seed):
+    x = np.zeros((vocab_size, 1)); a_prev = np.zeros((n_a, 1))   # chưa có chữ nào
+    indices, idx, counter = [], -1, 0
+    while idx != newline and counter != 50:
+        a = np.tanh(Wax @ x + Waa @ a_prev + b)
+        y = softmax(Wya @ a + by)                                # 27 xác suất
+        idx = np.random.choice(range(vocab_size), p=y.ravel())  # lấy mẫu, KHÔNG argmax
+        indices.append(idx)
+        x = np.zeros((vocab_size, 1)); x[idx] = 1               # chữ vừa sinh → đầu vào bước sau
+        a_prev = a; counter += 1
+    if counter == 50: indices.append(newline)
+
+def optimize(X, Y, a_prev, parameters, learning_rate=0.01):
+    loss, cache = rnn_forward(X, Y, a_prev, parameters)
+    gradients, a = rnn_backward(X, Y, parameters, cache)
+    gradients = clip(gradients, maxValue=5)
+    parameters = update_parameters(parameters, gradients, learning_rate)
+    return loss, gradients, a[len(X)-1]
+
+# model(): trong vòng lặp
+index = j % len(examples)
+X = [None] + [char_to_ix[ch] for ch in examples[index]]
+Y = X[1:] + [char_to_ix["\n"]]
+curr_loss, gradients, a_prev = optimize(X, Y, a_prev, parameters, 0.01)
+
+# trong rnn_backward (t chạy ngược)
+dy = np.copy(y_hat[t]); dy[Y[t]] -= 1        # grad softmax+CE = ŷ − y
+gradients['dWya'] += dy @ a[t].T
+da = Wya.T @ dy + gradients['da_next']
+daraw = (1 - a[t]**2) * da                   # đạo hàm tanh
+gradients['dWax'] += daraw @ x[t].T
+gradients['dWaa'] += daraw @ a[t-1].T
+gradients['da_next'] = Waa.T @ daraw         # truyền lỗi về bước trước (BPTT)</pre>
+<h4>Code chính 1.2 (PyTorch)</h4>
+<pre>tok = Tokenizer(char_level=True, oov_token='*')          # ký tự hay gặp → số nhỏ; 0 = PAD
+seq = pad_sequences(seqs, maxlen=30)                       # đệm 0 bên TRÁI (padding='pre')
+X, y = seq[:, :-1], seq[:, 1:]                             # (N, 29) dịch 1 ô
+class Model(nn.Module):
+    embeding = nn.Embedding(71, 200)
+    lstm = nn.LSTM(200, 256, num_layers=2, batch_first=True, dropout=0.1)
+    linear = nn.Linear(256, 71)
+    def forward(self, x):            # x (256, 29)
+        x = self.embeding(x)         # (256, 29, 200)
+        x, h = self.lstm(x)          # (256, 29, 256)
+        return self.linear(F.relu(x)), h     # (256, 29, 71) logit
+out, _ = model(x)
+loss = F.cross_entropy(out.view(-1, 71), y.view(-1), ignore_index=0)   # 7 424 "câu hỏi"
+optim.zero_grad(); loss.backward(); optim.step()</pre>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao Y = X dịch trái 1, không phải Y = X?</b> LM học đoán ký tự <i>tiếp theo</i>; Y = X thì chỉ chép lại. "\n" cuối dạy mô hình khi nào dừng.</li>
+<li><b>Vì sao x đầu là vector 0 (None)?</b> Bước đầu chưa có ký tự nào; mô hình phải học phân bố chữ cái đầu tên.</li>
+<li><b>Vì sao sample dùng np.random.choice thay vì argmax?</b> Argmax luôn sinh cùng một tên; lấy mẫu theo xác suất sinh đa dạng mà vẫn "giống thật". Seed chỉ để kết quả chấm lặp lại được.</li>
+<li><b>Vì sao giới hạn 50 ký tự?</b> Tránh vòng lặp vô hạn nếu không bao giờ sinh ra "\n".</li>
+<li><b>Vì sao phải clip?</b> RNN dễ bùng nổ gradient (nhân lặp W<sub>aa</sub> qua nhiều bước) ⇒ trọng số nhảy loạn, NaN. Clip từng phần tử về [−5, 5]. Clip <b>không</b> chữa vanishing.</li>
+<li><b>np.clip (LAB 1) khác clip_grad_norm_ (LAB 3, 4)?</b> np.clip kẹp từng phần tử (có thể đổi hướng vector); clip_grad_norm_ co cả vector theo tỉ lệ (giữ hướng).</li>
+<li><b>Vì sao dy[Y[t]] −= 1?</b> Đạo hàm của softmax + cross-entropy theo logit là ŷ − y (y one-hot).</li>
+<li><b>a_prev truyền từ tên này sang tên khác có ổn không?</b> Không thật hợp lý (các tên độc lập, nên reset về 0); ảnh hưởng nhỏ vì mô hình nhỏ và x đầu luôn là 0.</li>
+<li><b>Vì sao làm mượt loss khi in?</b> Mỗi vòng chỉ 1 tên nên loss dao động mạnh; trung bình trượt cho thấy xu hướng.</li>
+<li><b>1.2: vì sao LSTM thay RNN?</b> Có cổng và ô nhớ ⇒ giảm vanishing, nhớ xa hơn; 2 tầng + dropout tăng sức biểu diễn, chống overfit.</li>
+<li><b>1.2: vì sao ignore_index=0?</b> Phần lớn vị trí là PAD (đệm trái tới 30); không bỏ thì mô hình học đoán PAD vô nghĩa và loss bị "đẹp giả".</li>
+<li><b>1.2: vì sao forward trả logit, predict mới softmax?</b> F.cross_entropy đã có log_softmax bên trong; softmax trước sẽ thành softmax hai lần.</li>
+<li><b>1.2: vì sao view(-1, 71)?</b> cross_entropy cần (N, C) và (N,): gộp 256 × 29 vị trí thành 7 424 mẫu phân loại 71 lớp.</li>
+<li><b>Shakespeare (Keras):</b> cửa sổ 40 ký tự, bước 3 (many-to-one: X 40 ký tự → Y ký tự 41); sample có temperature (log p / T).</li>
+</ul>
+
+<!-- ---------------- LAB 2 ---------------- -->
+<h3 id="lab2">LAB 2 · Seq2seq có và không có attention (Anh → Catalan; TODO: Đức ↔ Anh)</h3>
+<div class="box kv">
+<b>Dữ liệu</b><span>Anki eng–cat, câu &lt; 20 từ (MAX_LENGTH = 20): 1 692 cặp; từ điển Anh 1 632, Catalan 2 043. SOS = 0, EOS = 1, từ mới đánh số từ 2.</span>
+<b>Mô hình</b><span>EncoderRNN: Embedding + GRU (hidden 256). Decoder: DecoderRNN (không attention) hoặc AttnDecoderRNN (AdditiveAttention, dropout 0.1).</span>
+<b>Train</b><span>SGD lr 0.01 (2 optimizer cho encoder và decoder), 50 000 cặp lấy ngẫu nhiên, NLLLoss (decoder trả log_softmax), teacher forcing.</span>
+<b>Đánh giá</b><span>Greedy decoding tới EOS; token accuracy + sentence BLEU (nltk, smoothing method4); heatmap attention.</span>
+</div>
+<h4>Luồng chạy</h4>
+<ol>
+<li>Làm sạch: bỏ phần CC-BY, Unicode → ASCII, chữ thường, tách dấu câu: "Wow!" → "wow !". Lớp <code>Lang</code> đánh số từ.</li>
+<li>Câu → tensor chỉ số + EOS, dạng (1, L+1).</li>
+<li><b>Train</b>: encoder đọc nguồn → <code>encoder_outputs</code> (1, S, 256) và <code>encoder_hidden</code> (1, 1, 256). Decoder khởi động bằng encoder_hidden; đầu vào = [SOS] + đích[:-1] (teacher forcing, chạy 1 lần cả câu).</li>
+<li><b>Evaluate</b>: bắt đầu SOS, mỗi bước lấy topk(1) làm đầu vào bước sau, dừng ở EOS hoặc max_length.</li>
+</ol>
+<pre>class EncoderRNN(nn.Module):
+    def __init__(self, input_size, hidden_size):
+        self.embedding = nn.Embedding(input_size, hidden_size)   # TODO (bài Đức–Anh)
+        self.gru = nn.GRU(hidden_size, hidden_size, batch_first=True)
+    def forward(self, input, hidden):
+        output, hidden = self.gru(self.embedding(input), hidden)
+        return output, hidden            # output: mọi h_i (ghi chép); hidden: h cuối
+
+class AdditiveAttention(nn.Module):      # Bahdanau: w^T tanh(Wq q + Wk k + b)
+    def forward(self, query, key, value):
+        q_ = self.proj_q(query).unsqueeze(-2)    # (Tq, 1, A)
+        k_ = self.proj_k(key).unsqueeze(-3)      # (1, Tk, A)  → broadcast (Tq, Tk, A)
+        logits = self.w(torch.tanh(q_ + k_ + self.bias)).squeeze(-1)   # (Tq, Tk)
+        w = F.softmax(logits, dim=-1)            # mỗi từ đích chia 100% chú ý
+        return torch.matmul(w, value), w         # context (Tq, 256), heatmap
+
+# AttnDecoderRNN.forward
+embedded = self.dropout(self.embedding(input))
+x, hidden = self.gru(embedded, hidden)                        # query
+context, attn = self.attn(query=x, key=encoder_outputs, value=encoder_outputs)
+x = self.attn_combine(torch.cat((x, context), dim=-1))        # 512 → 256
+return F.log_softmax(self.out(x), dim=-1), hidden, attn
+# DecoderRNN (không attention): return F.log_softmax(self.out(gru_output)), hidden, None
+
+# train()
+decoder_input = torch.cat([torch.tensor([[SOS_token]]), target_tensor[:, :-1]], dim=1)
+decoder_output, _, _ = decoder(decoder_input, encoder_hidden, encoder_outputs)
+loss = criterion(decoder_output.view(-1, V), target_tensor.view(-1))   # NLLLoss
+loss.backward(); encoder_optimizer.step(); decoder_optimizer.step()
+
+# evaluate(): greedy
+for di in range(max_length):
+    out, decoder_hidden, att = decoder(decoder_input, decoder_hidden, encoder_outputs)
+    topv, topi = out.topk(1)
+    if topi.item() == EOS_token: break
+    decoder_input = topi.detach().squeeze(1)      # đưa từ vừa đoán vào</pre>
+<h4>TODO (bài Đức ↔ Anh) – cần làm</h4>
+<ol>
+<li>Điền <code>self.embedding = nn.Embedding(input_size, hidden_size)</code> trong EncoderRNN.</li>
+<li>Train 2 mô hình (không / có attention) <b>cùng điều kiện</b> (cùng dữ liệu, hidden 256, lr, số vòng); báo token accuracy và BLEU.</li>
+<li>Bảng so sánh + thảo luận: attention giúp gì, mạnh/yếu của mỗi cách, loại câu nào hưởng lợi (câu dài, trật tự từ khác nhau, nhiều mệnh đề).</li>
+</ol>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao cần SOS và EOS?</b> SOS là "tín hiệu bắt đầu" cho bước đầu của decoder; EOS dạy mô hình khi nào dừng (câu đích dài ngắn khác nhau).</li>
+<li><b>Train và evaluate khác nhau ở đầu vào decoder thế nào?</b> Train: cả câu đích thật dịch phải 1 vị trí (teacher forcing, song song). Evaluate: từ vừa đoán (non-teacher forcing, tuần tự) ⇒ exposure bias.</li>
+<li><b>Vì sao decoder khởi động bằng encoder_hidden?</b> Đó là "ý chính" của câu nguồn (context vector). Không attention thì đây là kênh thông tin <b>duy nhất</b> ⇒ nút thắt cổ chai.</li>
+<li><b>encoder_outputs dùng để làm gì?</b> Là các ghi chép h<sub>i</sub> của mọi từ nguồn = key và value của attention. DecoderRNN nhận nhưng không dùng.</li>
+<li><b>Vì sao NLLLoss mà không CrossEntropyLoss?</b> Decoder đã trả log_softmax; NLLLoss + log_softmax = cross-entropy.</li>
+<li><b>Vì sao ghép [x; context] rồi Linear 512 → 256?</b> Kết hợp "đang định nói gì" với "thông tin nguồn liên quan", rồi đưa về kích thước của lớp ra.</li>
+<li><b>Additive khác dot-product?</b> Additive chấm bằng mạng nhỏ (Linear + tanh + Linear), cho phép q, k khác chiều, linh hoạt hơn; dot rẻ hơn, cần cùng chiều.</li>
+<li><b>Vì sao unsqueeze(-2), unsqueeze(-3)?</b> Để broadcasting (Tq, 1, A) + (1, Tk, A) = (Tq, Tk, A): chấm mọi cặp (từ đích, từ nguồn) cùng lúc, không vòng for.</li>
+<li><b>Vì sao BLEU dùng smoothing?</b> Câu ngắn hay thiếu 3-gram, 4-gram trùng ⇒ BLEU = 0; smoothing tránh log 0.</li>
+<li><b>Vì sao token accuracy khắt khe hơn BLEU?</b> So từng vị trí: lệch 1 từ là các từ sau đều sai; BLEU đếm n-gram, không phụ thuộc vị trí.</li>
+<li><b>Attention lợi nhất với câu nào?</b> Câu dài, trật tự khác nhau giữa hai ngôn ngữ. Câu rất ngắn ("wow !") hai bản gần như nhau. Heatmap gần đường chéo khi trật tự giống nhau.</li>
+<li><b>Vì sao dropout ở embedding decoder?</b> Chống overfit trên tập nhỏ (~1 700 cặp).</li>
+<li><b>Vì sao lọc câu &lt; 20 từ?</b> Giảm thời gian train và độ khó; RNN không attention xử lý câu dài kém.</li>
+</ul>
+
+<!-- ---------------- LAB 3 ---------------- -->
+<h3 id="lab3">LAB 3 · Transformer: dịch máy (3a), hỏi đáp (3b), fine-tune MarianMT Anh→Việt (3c)</h3>
+<div class="box kv">
+<b>3a NMT</b><span><code>nn.Transformer</code> tự train: emb 256 + PE sin/cos, 3 encoder + 3 decoder, 8 head, FFN 512, dropout 0.1; câu pad/cắt 64 token; chia 70/20/10; Adam 3e-4; 10 epoch; <code>CrossEntropyLoss(ignore_index=pad)</code>. Tokenizer opus-mt-en-de.</span>
+<b>3b QA</b><span>UIT-ViQuAD 2.0 (bỏ câu không đáp án): 18 276 / 2 653 / 962. Tokenizer tự viết (regex, giữ offset), vocab 19 285 + [PAD]0 [CLS]1 [SEP]2 [UNK]3. Encoder 6 lớp, d 512, 8 head, FFN 2048, max_len 512, doc_stride 96; head Linear(512, 2). AdamW 3e-4, wd 0.01, clip 1.0, 3 epoch. Test: EM 1,25%, F1 11,5%.</span>
+<b>3c Eng–Vi</b><span><code>Helsinki-NLP/opus-mt-en-vi</code> (MarianMT) trên ncduy/mt-en-vi (10% train); max_length 128; AdamW 5e-5, warmup 500, 2 epoch; generate num_beams = 5.</span>
+</div>
+<h4>3a · Code chính</h4>
+<pre>class PositionalEncoding(nn.Module):        # sin/cos, cộng vào embedding rồi dropout
+    def forward(self, x): return self.dropout(x + self.pos_embedding[:x.size(0)])
+
+src = batch["input_ids"].transpose(0, 1)    # (B, 64) → (64, B): batch_first=False
+tgt = batch["labels"].transpose(0, 1)
+tgt_input = tgt[:-1, :]                     # y0..y62 → đầu vào decoder
+tgt_out   = tgt[1:, :]                      # y1..y63 → đáp án (dịch 1 vị trí)
+tgt_mask  = model.transformer.generate_square_subsequent_mask(63)   # causal
+src_mask  = torch.zeros(64, 64).bool()      # encoder nhìn 2 chiều
+src_pad_mask = (src == pad_idx).transpose(0, 1)   # (B, 64) True = PAD
+tgt_pad_mask = (tgt_input == pad_idx).transpose(0, 1)
+logits = model(src, tgt_input, src_mask, tgt_mask,
+               src_pad_mask, tgt_pad_mask, src_pad_mask)   # cuối = memory_key_padding_mask
+loss = criterion(logits.reshape(-1, V), tgt_out.reshape(-1))</pre>
+<h4>3b · Code chính</h4>
+<pre># cửa sổ trượt cho ngữ cảnh dài
+head_len  = 1 + len(q_ids) + 1                 # [CLS] q [SEP]
+max_c_len = max_len - head_len - 1             # chỗ cho ngữ cảnh (+ [SEP] cuối)
+start = 0
+while True:
+    c_slice = c_ids[start:start + max_c_len]
+    input_ids = [CLS] + q_ids + [SEP] + c_slice + [SEP]   # pad tới 512
+    # nhãn: đổi vị trí ký tự (answer_start) → token s, e trong cửa sổ; không chứa → (0, 0) = [CLS]
+    if start + max_c_len >= len(c_ids): break
+    start += doc_stride                          # dời 96 token
+# mô hình
+x = self.pos(self.emb(input_ids))                # (64, 512, 512)
+x = self.encoder(x, src_key_padding_mask=(attention_mask == 0))
+start_logits, end_logits = self.qa_head(self.dropout(x)).split(1, dim=-1)   # (64, 512) mỗi cái
+loss = CE(start_logits, start_pos) + CE(end_logits, end_pos)
+# giải mã: argmax start/end; end &lt; start ⇒ end = start; dài ≤ 30 token;
+# mỗi câu hỏi chọn cửa sổ có log p_start + log p_end lớn nhất; chấm EM/F1</pre>
+<h4>3c · TODO và lời giải</h4>
+<pre>def __getitem__(self, idx):
+    src_encoded = self.tokenizer(src_text, max_length=self.max_length,
+                    padding="max_length", truncation=True, return_tensors="pt")
+    tgt_encoded = self.tokenizer(tgt_text, max_length=self.max_length,
+                    padding="max_length", truncation=True, return_tensors="pt")
+    return {'input_ids': src_encoded['input_ids'].squeeze(0), ...,
+            'labels': tgt_encoded['input_ids'].squeeze(0), ...}
+train_loader = DataLoader(train_ds, batch_size=bs, shuffle=True,  collate_fn=collate_fn)
+val_loader   = DataLoader(val_ds,   batch_size=bs, shuffle=False, collate_fn=collate_fn)
+model     = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+# train: AdamW 5e-5 + get_linear_schedule_with_warmup(500) + clip_grad_norm_(…, 1.0)
+out = model.generate(**inputs, num_beams=5, early_stopping=True)</pre>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao transpose(0,1) ở 3a mà 3b không?</b> 3a dùng nn.Transformer mặc định batch_first=False ⇒ (S, B, E); 3b tạo TransformerEncoderLayer(batch_first=True) ⇒ (B, T, E).</li>
+<li><b>Vì sao tgt_input = tgt[:-1], tgt_out = tgt[1:]?</b> Teacher forcing song song: vị trí t nhận y<sub>≤t</sub> và phải đoán y<sub>t+1</sub>.</li>
+<li><b>Bỏ tgt_mask thì sao?</b> Vị trí t nhìn thấy y<sub>t+1</sub> (đáp án) ⇒ chép, loss train giảm rất nhanh nhưng dịch thật hỏng (lúc dịch không có tương lai).</li>
+<li><b>Vì sao src_mask toàn False?</b> Encoder đọc cả câu nguồn hai chiều; chỉ cần chặn PAD bằng key_padding_mask.</li>
+<li><b>Vì sao truyền src_pad_mask làm memory_key_padding_mask?</b> Cross-attention của decoder nhìn vào output encoder (memory); không được chú ý vào vị trí PAD của câu nguồn.</li>
+<li><b>Vì sao cần positional encoding?</b> Attention không phân biệt thứ tự; sin/cos cho mỗi vị trí một "dấu vân tay" và mở rộng được cho độ dài chưa gặp.</li>
+<li><b>Vì sao BLEU 3a in ra lạc quan?</b> Đánh giá lấy argmax khi vẫn teacher forcing, không phải dịch tự hồi quy thật.</li>
+<li><b>3b: vì sao cửa sổ trượt?</b> Ngữ cảnh dài hơn 512 token; cắt chồng lấn để đáp án nằm ở chỗ giao không bị cắt mất. <i>doc_stride = 96 ở đây là số token dời</i>; ở HuggingFace stride là số token <i>chồng lấn</i>.</li>
+<li><b>3b: vì sao nhãn (0, 0) trỏ [CLS]?</b> Cửa sổ không chứa đáp án vẫn cần một nhãn hợp lệ, nghĩa là "không có ở đây".</li>
+<li><b>3b: vì sao giữ offset ký tự khi tách từ?</b> Đáp án cho theo vị trí ký tự (answer_start); cần offset để đổi ra chỉ số token start/end.</li>
+<li><b>3b: vì sao loss = CE(start) + CE(end)?</b> Hai bài phân loại 512 lớp độc lập: chọn token bắt đầu và token kết thúc.</li>
+<li><b>3b: vì sao kết quả rất thấp (EM 1,25%, F1 11,5%)?</b> Train từ đầu, không tiền huấn luyện, dữ liệu ~18k câu, 3 epoch, tokenizer từ đơn giản ⇒ không đủ "hiểu tiếng". So với LAB 4.2 (PhoBERT fine-tune) EM ~69: sức mạnh của pre-training.</li>
+<li><b>3b: token_type_ids có dùng không?</b> Có truyền nhưng mô hình không có segment embedding; câu hỏi/ngữ cảnh phân biệt nhờ [SEP].</li>
+<li><b>3c: vì sao fine-tune thay vì train từ đầu?</b> MarianMT đã học dịch từ dữ liệu lớn ⇒ chỉ cần ít dữ liệu và thời gian để thích nghi miền mới.</li>
+<li><b>3c: vì sao padding="max_length" + return_tensors="pt" + squeeze(0)?</b> Mọi mẫu cùng độ dài để stack trong collate_fn; tokenizer trả (1, L) nên squeeze về (L).</li>
+<li><b>3c: vì sao shuffle chỉ ở train?</b> Xáo để gradient không lệch theo thứ tự dữ liệu; val/test giữ nguyên để kết quả ổn định, so sánh được.</li>
+<li><b>3c: nên đổi PAD trong labels thành −100</b> để loss không tính ở vị trí độn (như LAB 6).</li>
+<li><b>3c: vì sao beam search (num_beams = 5)?</b> Giữ 5 bản dịch dở dang tốt nhất ⇒ câu tổng thể xác suất cao hơn greedy.</li>
+<li><b>Vì sao warmup + clip gradient khi fine-tune?</b> Tránh bước lớn lúc đầu phá trọng số đã tiền huấn luyện; clip giữ ổn định.</li>
+</ul>
+
+<!-- ---------------- LAB 4 ---------------- -->
+<h3 id="lab4">LAB 4 · PhoBERT: kiểm tra chính tả (4.1) và hỏi đáp (4.2)</h3>
+<div class="box kv">
+<b>4.1</b><span>PhoBERT có sẵn đầu MLM, <b>không train</b> (zero-shot). Che từng từ, tính xác suất từ gốc ở chỗ che; thấp hơn ngưỡng ⇒ nghi lỗi; gợi ý sửa từ top-k. Đánh giá trên VSEC.jsonl theo từng ngưỡng (precision/recall/F1).</span>
+<b>4.2</b><span>Fine-tune <code>AutoModelForQuestionAnswering</code> (PhoBERT) trên ViWikiQA; max_length 256, <code>truncation="only_second"</code>; AdamW 3e-5, warmup 10%, clip 1.0. Lần chạy lưu: CPU, phobert-base, 2 000 mẫu, 1 epoch ⇒ EM 68,67, F1 76,22 (300 câu test).</span>
+</div>
+<h4>4.1 · Lần theo "Bánh mì là một loại đồ án của Việt Nam"</h4>
+<p>Lượt 7 che "án": PhoBERT đề xuất "ăn" 0.433, "tráng_miệng" 0.123, "uống" 0.088…; p("án") ≈ 0.000001 &lt; ngưỡng ⇒ lỗi; gợi ý: từ trong top-10 giống "án" nhất sau khi bỏ dấu ⇒ "ăn". Với ngưỡng 0.001, câu <i>đúng</i> "…đồ ăn…" vẫn báo nhầm "mì" (p = 0.000433): ví dụ false positive.</p>
+<h4>4.1 · TODO và lời giải</h4>
+<pre>def mask_words_sequentially(sentence):
+    words = sentence.split(); results = []
+    for i, word in enumerate(words):
+        masked_words = words.copy(); masked_words[i] = "[MASK]"
+        results.append((" ".join(masked_words), word, i))
+    return results
+
+def calculate_word_probability(masked_sentence, original_word):
+    masked_sentence = masked_sentence.replace("[MASK]", tokenizer.mask_token)  # PhoBERT: &lt;mask&gt;
+    inputs = tokenizer(masked_sentence, return_tensors="pt", truncation=True, max_length=256)
+    mask_positions = (inputs["input_ids"][0] == tokenizer.mask_token_id).nonzero(as_tuple=True)[0]
+    if len(mask_positions) == 0: return 0.0
+    with torch.no_grad():
+        logits = model(**inputs).logits                    # (1, T, |V|)
+    probs = torch.softmax(logits[0, mask_positions[0]], dim=-1)
+    word_ids = tokenizer.encode(original_word, add_special_tokens=False)
+    return sum(probs[t].item() for t in word_ids) / len(word_ids)   # nhiều mảnh BPE → trung bình
+
+# check_spelling_errors
+masked_sentence = " ".join(words[:i] + ["[MASK]"] + words[i+1:])
+prob = calculate_word_probability(masked_sentence, word)
+is_error = prob &lt; threshold
+
+def get_top_predictions(masked_sentence, top_k=5):
+    ...  # thay mask, tokenize, softmax tại vị trí mask như trên
+    top_probs, top_ids = torch.topk(probs, top_k)
+    return [(tokenizer.convert_ids_to_tokens(t).replace("@@", ""), p)
+            for p, t in zip(top_probs.tolist(), top_ids.tolist())]
+# gợi ý: find_similar_words (difflib, bỏ dấu, threshold 0.4); confidence = (similarity + pred_prob)/2</pre>
+<h4>4.2 · Code chính</h4>
+<pre>tok = tokenizer(question, context, max_length=256, truncation="only_second", padding="max_length")
+# PhoBERT/RoBERTa: &lt;s&gt; câu hỏi &lt;/s&gt;&lt;/s&gt; ngữ cảnh &lt;/s&gt; &lt;pad&gt;…   (0=&lt;s&gt;, 1=&lt;pad&gt;, 2=&lt;/s&gt;)
+idx = 0
+while input_ids[idx] != 2: idx += 1      # tới &lt;/s&gt; đầu tiên
+context_start = idx + 2                  # bỏ "&lt;/s&gt;&lt;/s&gt;"
+pre = tokenizer.encode(context[:answer_start], add_special_tokens=False)
+ans = tokenizer.encode(answer, add_special_tokens=False)
+start_position = context_start + len(pre)
+end_position   = start_position + len(ans) - 1
+# đáp án bị cắt mất ⇒ (0, 0). Kiểm tra: decode(input_ids[start:end+1]) == answer
+outputs = model(input_ids, attention_mask=..., start_positions=..., end_positions=...)
+loss = outputs.loss                      # = (CE_start + CE_end)/2 trong HF</pre>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao MLM phát hiện được lỗi "đúng chính tả nhưng sai nghĩa"?</b> Chấm theo ngữ cảnh hai phía chứ không tra từ điển: "đồ án" có thật nhưng không hợp câu về bánh mì.</li>
+<li><b>Vì sao phải replace "[MASK]" bằng tokenizer.mask_token?</b> PhoBERT dùng &lt;mask&gt;; để "[MASK]" thì tokenizer cắt thành chữ thường, không tìm thấy vị trí che.</li>
+<li><b>Vì sao che từng từ một (n lượt)?</b> MLM chỉ dự đoán vị trí bị che; muốn chấm mọi từ thì che lần lượt. Tốn n lần chạy mô hình.</li>
+<li><b>Vì sao lấy trung bình xác suất các mảnh?</b> Từ bị BPE chẻ thành nhiều sub-word nhưng chỉ có 1 chỗ che ⇒ xấp xỉ.</li>
+<li><b>Ngưỡng cao/thấp ảnh hưởng gì?</b> Cao: báo nhiều, recall cao, precision thấp (báo nhầm từ hiếm, tên riêng). Thấp: ngược lại. Chọn ngưỡng theo F1 trên VSEC.</li>
+<li><b>Điểm yếu ngưỡng cố định?</b> Từ hiếm/tên riêng luôn xác suất thấp; chỗ có nhiều lựa chọn hợp lý thì mỗi từ đều nhỏ. Cải tiến: so với xác suất từ tốt nhất, dùng thứ hạng (từ gốc có nằm trong top-k không).</li>
+<li><b>Vì sao gợi ý sửa bằng độ giống chữ sau khi bỏ dấu?</b> Lỗi chính tả thường sai dấu/gõ nhầm ⇒ từ đúng giống mặt chữ; kết hợp xác suất ngữ cảnh để chọn.</li>
+<li><b>PhoBERT tách từ:</b> train trên văn bản đã nối từ ghép (tráng_miệng); 4.1 đưa câu chưa tách ⇒ xác suất nhiễu hơn.</li>
+<li><b>4.2: vì sao truncation="only_second"?</b> Chỉ cắt ngữ cảnh, giữ nguyên câu hỏi.</li>
+<li><b>4.2: vì sao tìm context_start bằng &lt;/s&gt; + 2?</b> Định dạng RoBERTa có hai &lt;/s&gt; giữa câu hỏi và ngữ cảnh.</li>
+<li><b>4.2: vì sao đếm token phần trước đáp án?</b> Đáp án cho theo ký tự; số token đứng trước cho biết đáp án bắt đầu ở token thứ mấy.</li>
+<li><b>4.1 khác 4.2?</b> 4.1 dùng nguyên đầu MLM, không train. 4.2 thay đầu QA (start/end, khởi tạo mới) và fine-tune toàn bộ.</li>
+<li><b>4.2: predict truyền stride nhưng không bật return_overflowing_tokens</b> ⇒ thực tế chỉ 1 cửa sổ, phần sau 256 token bị bỏ.</li>
+<li><b>Vì sao EM thấp hơn F1?</b> EM cần khớp từng chữ; F1 cho điểm một phần khi trùng một số token.</li>
+</ul>
+
+
+<!-- ---------------- LAB 5 ---------------- -->
+<h3 id="lab5" class="pb">LAB 5 · GPT-2 sáng tác thơ lục bát (Truyện Kiều)</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Fine-tune GPT-2 tiếng Việt để sinh một cặp lục bát (6–8 âm tiết) theo giọng Truyện Kiều.</span>
+<b>Mô hình</b><span><code>NlpHUST/gpt2-vietnamese</code>, decoder-only, causal LM (đoán token tiếp theo, chỉ nhìn bên trái).</span>
+<b>Dữ liệu</b><span><code>truyenkieu.txt</code> 3 257 dòng → 1 626 cặp → chia 95/5: 1 544 train / 82 val (seed cố định).</span>
+<b>Train</b><span>lr 5e-5, cosine, warmup 100, batch 1 × gradient accumulation 4 (≈ batch 4), eval mỗi epoch, giữ checkpoint eval_loss thấp nhất.</span>
+<b>Chấm</b><span>Perplexity = exp(eval_loss); tỉ lệ cặp sinh ra đúng 6–8 trên 10 lời mồi.</span>
+</div>
+<h4>Luồng chạy</h4>
+<ol>
+<li><b>Làm sạch</b> từng dòng (<code>normalize_line</code>): NFC → chữ thường → bỏ dấu câu (regex <code>[^\wÀ-ỹ\s'-]+</code> → " ") → gộp khoảng trắng. "Trăm năm trong cõi người ta , " → "trăm năm trong cõi người ta".</li>
+<li><b>Đếm âm tiết</b> = <code>len(line.split())</code>; <code>looks_like_lucbat_pair</code>: 6−tol ≤ s1 ≤ 6+tol và 8−tol ≤ s2 ≤ 8+tol (tol = 0).</li>
+<li><b>Ghép cặp</b> (<code>make_couplet_samples</code>): đi 2 dòng một; cặp lệch nhịp thì bỏ 1 dòng (i += 1) để bắt nhịp lại; cặp đúng thì i += 2.</li>
+<li><b>Định dạng mẫu</b>: <code>&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;</code> + eos khi tokenize.</li>
+<li><b>Thêm token</b> → resize embedding → tokenize (max_length 128) → Trainer với collator causal → generate → extract_couplet → đếm âm tiết.</li>
+</ol>
+<h4>Code chính (phần TODO đã điền)</h4>
+<pre>def make_couplet_samples(lines, strict=True):
+    samples, i = [], 0
+    while i &lt; len(lines) - 1:
+        l1, l2 = lines[i], lines[i+1]
+        if strict and not looks_like_lucbat_pair(l1, l2):
+            i += 1; continue                    # lệch nhịp: bỏ 1 dòng
+        samples.append(f"&lt;KIEU&gt;&lt;LB&gt;\n{l1}\n{l2}\n&lt;/LB&gt;")
+        i += 2
+    return samples
+
+def setup_model_and_tokenizer():
+    tokenizer = AutoTokenizer.from_pretrained("NlpHUST/gpt2-vietnamese")
+    tokenizer.add_special_tokens({"additional_special_tokens": ["&lt;KIEU&gt;","&lt;LB&gt;","&lt;/LB&gt;"]})
+    tokenizer.pad_token = tokenizer.eos_token          # GPT-2 không có PAD
+    model = AutoModelForCausalLM.from_pretrained("NlpHUST/gpt2-vietnamese")
+    model.resize_token_embeddings(len(tokenizer))      # thêm hàng cho token mới
+    model.config.pad_token_id = tokenizer.pad_token_id
+    return model, tokenizer
+
+def tokenize_batch(batch):
+    texts = [t + tokenizer.eos_token for t in batch["text"]]
+    return tokenizer(texts, truncation=True, max_length=128)
+
+collator = DataCollatorForLanguageModeling(tokenizer, mlm=False)  # labels = input_ids, PAD → -100
+args = TrainingArguments(learning_rate=5e-5, lr_scheduler_type="cosine", warmup_steps=100,
+        per_device_train_batch_size=1, gradient_accumulation_steps=4,
+        eval_strategy="epoch", save_strategy="epoch",
+        load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False)
+metrics = trainer.evaluate(); ppl = math.exp(metrics["eval_loss"])
+
+out = model.generate(**tokenizer("&lt;KIEU&gt;&lt;LB&gt;\n" + normalize_line("trăm năm"), return_tensors="pt"),
+        max_new_tokens=60, do_sample=True, temperature=0.9, top_p=0.95,
+        repetition_penalty=1.15, pad_token_id=tokenizer.pad_token_id,
+        eos_token_id=tokenizer.convert_tokens_to_ids("&lt;/LB&gt;"))   # viết xong 1 cặp là dừng
+
+def extract_couplet(text):
+    body = text.split("&lt;LB&gt;",1)[-1].split("&lt;/LB&gt;",1)[0].replace(tokenizer.eos_token,"")
+    lines = [ln.strip() for ln in body.strip().split("\n") if ln.strip()]
+    return (lines[0] if lines else ""), (lines[1] if len(lines) &gt; 1 else "")</pre>
+<p class="note">Output trong notebook: cặp "gỡ mối cho qua duyên tình / biết người biết mặt biết nết rồi mới đi" ra 6–9 ✘; cặp "rằng anh hãy nói đôi lời / cũng tại mình anh mới có vậy thôi" ra 6–8 ✔. Tỉ lệ = số ✔ / 10.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao chuẩn hoá NFC?</b> Chữ có dấu có 2 cách mã hoá (dựng sẵn / tổ hợp); không đưa về một dạng thì cùng chữ thành 2 token khác nhau, đếm sai và học sai.</li>
+<li><b>Vì sao bỏ dấu câu trước khi đếm?</b> Dấu "," tách riêng bị split() đếm thành 1 âm tiết ⇒ 6 thành 7.</li>
+<li><b>Vì sao mỗi mẫu là một cặp chứ không phải một dòng?</b> Để mô hình học nhịp 6–8 và vần lưng (chữ 6 câu lục vần chữ 6 câu bát: "ta"–"là").</li>
+<li><b>Vì sao lệch nhịp chỉ bỏ 1 dòng?</b> Bỏ 2 dòng có thể làm lệch toàn bộ phần sau (dòng lục rơi vào vị trí dòng bát). Bỏ 1 dòng thì tự bắt nhịp lại.</li>
+<li><b>Vì sao thêm &lt;KIEU&gt;, &lt;LB&gt;, &lt;/LB&gt;?</b> Đánh dấu bắt đầu/kết thúc ⇒ lúc sinh chỉ cần mồi "&lt;KIEU&gt;&lt;LB&gt;" và dừng khi gặp &lt;/LB&gt;. Thêm làm special token để tokenizer không chẻ thành mảnh "&lt;", "K", …</li>
+<li><b>Vì sao phải resize_token_embeddings?</b> Vocab tăng 3 ⇒ bảng embedding (và đầu ra LM, dùng chung trọng số) cần thêm 3 hàng; không resize thì id mới vượt chỉ số ⇒ lỗi index.</li>
+<li><b>Vì sao pad_token = eos_token?</b> GPT-2 không có PAD mà ghép batch cần một id để độn; collator đổi PAD thành −100 nên không bị tính loss.</li>
+<li><b>Vì sao thêm eos cuối mỗi mẫu?</b> Dạy mô hình biết lúc kết thúc, không sinh lan man.</li>
+<li><b>mlm=False nghĩa là gì?</b> Causal LM: labels = input_ids, mô hình tự dịch nhãn 1 vị trí (dự đoán token t+1 từ ≤ t). mlm=True là kiểu BERT che 15%.</li>
+<li><b>Vì sao batch 1 × accumulation 4?</b> GPU nhỏ không chứa 4 mẫu một lần ⇒ chạy 4 lần, cộng dồn gradient rồi mới cập nhật 1 lần, tương đương batch 4 về gradient.</li>
+<li><b>Vì sao warmup + cosine?</b> Đầu train gradient còn lớn/nhiễu, tăng lr từ từ tránh phá trọng số pretrained; cuối giảm lr để hội tụ mịn.</li>
+<li><b>Vì sao lr nhỏ (5e-5)?</b> Fine-tune: chỉ chỉnh nhẹ mô hình đã biết tiếng Việt; lr lớn ⇒ quên kiến thức cũ (catastrophic forgetting).</li>
+<li><b>Vì sao load_best theo eval_loss?</b> Tập nhỏ (1 544) dễ overfit; checkpoint cuối chưa chắc tốt nhất.</li>
+<li><b>Perplexity = exp(loss) nghĩa là gì?</b> Loss ln trung bình mỗi token; PPL 20 ⇔ mỗi bước phân vân như chọn đều trong 20 token. Thấp hơn tốt hơn; chỉ so khi cùng tokenizer.</li>
+<li><b>Vì sao do_sample chứ không greedy?</b> Greedy/beam cho thơ lặp, nhàm. Sampling T = 0.9 (làm phân phối nhọn hơn chút) + top-p 0.95 (cắt đuôi token vô lý) ⇒ sáng tạo mà vẫn mạch lạc.</li>
+<li><b>repetition_penalty 1.15?</b> Giảm logit các token đã xuất hiện ⇒ bớt lặp từ.</li>
+<li><b>eos_token_id = id &lt;/LB&gt;?</b> Dừng ngay khi xong một cặp thay vì sinh tới max_new_tokens.</li>
+<li><b>Vì sao vẫn có cặp sai 6–8?</b> Mô hình học xác suất, không có ràng buộc cứng về số âm tiết; tokenizer BPE không trùng với âm tiết. Cải thiện: train thêm, lọc/sinh lại nhiều lần chọn cặp đúng, constrained decoding.</li>
+<li><b>split() có luôn đúng?</b> Đúng với tiếng Việt viết chuẩn sau chuẩn hoá; sai nếu có số, ký hiệu, hoặc văn bản đã tách từ bằng "_".</li>
+<li><b>GPT khác BERT (LAB 4)?</b> GPT: mask nhân quả, đoán token tiếp ⇒ sinh văn bản. BERT: hai chiều, điền chỗ trống ⇒ hiểu tốt, không sinh tuần tự được.</li>
+</ul>
+
+<!-- ---------------- LAB 6 ---------------- -->
+<h3 id="lab6" class="pb">LAB 6 · BARTpho dịch Tày → Việt và so sánh optimizer</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Dịch máy tiếng Tày (ít tài nguyên) → tiếng Việt bằng seq2seq pretrained; so sánh AdamW, Adafactor, RMSprop.</span>
+<b>Mô hình</b><span><code>FiveC/BartTay</code> qua <code>AutoModelForSeq2SeqLM</code> (họ BART/BARTpho: encoder 2 chiều + decoder tự hồi quy, nối bằng cross-attention).</span>
+<b>Dữ liệu</b><span><code>train.xlsx</code>, <code>test.xlsx</code>, cột <code>tay</code>, <code>viet</code>; ≈ 4.9k cặp train; nhiều mẫu chỉ 1–2 từ ("Bó" → "giếng").</span>
+<b>Train</b><span>Seq2SeqTrainer, lr 2e-5, batch 16, 5 epoch, weight decay 0.01, early stopping patience 3, load_best theo sacrebleu.</span>
+<b>Chấm</b><span>sacreBLEU (corpus) và chrF.</span>
+</div>
+<h4>Luồng chạy</h4>
+<ol>
+<li>Đọc Excel → <code>clean_text</code> (bỏ \n \t \r, gộp khoảng trắng, strip) → bỏ dòng rỗng/thiếu → Dataset.</li>
+<li><code>preprocess_function</code>: tokenize nguồn + đích (<code>text_target</code>), max 128, pad max_length; PAD trong labels → −100.</li>
+<li><code>DataCollatorForSeq2Seq</code>: tạo <code>decoder_input_ids</code> = labels dịch phải (teacher forcing).</li>
+<li>Train; mỗi epoch evaluate bằng <code>generate</code> (predict_with_generate) → decode → BLEU, chrF.</li>
+<li>Thí nghiệm: chạy lại 3 lần từ cùng checkpoint, cùng seed và siêu tham số, chỉ đổi optimizer → bảng kết quả + đồ thị train loss, eval loss, eval BLEU.</li>
+</ol>
+<h4>Code chính</h4>
+<pre>def preprocess_function(examples):
+    mi = tokenizer(examples["tay"], text_target=examples["viet"],
+                   max_length=128, truncation=True, padding="max_length")
+    mi["labels"] = [[(t if t != tokenizer.pad_token_id else -100) for t in seq]
+                    for seq in mi["labels"]]
+    return mi
+
+def compute_metrics(eval_preds):
+    preds, labels = eval_preds
+    if isinstance(preds, tuple): preds = preds[0]
+    preds  = np.where(preds  != -100, preds,  tokenizer.pad_token_id)
+    labels = np.where(labels != -100, labels, tokenizer.pad_token_id)
+    p = tokenizer.batch_decode(preds,  skip_special_tokens=True)
+    l = tokenizer.batch_decode(labels, skip_special_tokens=True)
+    p, l = postprocess_text(p, l)                      # strip; l thành [[ref], …]
+    return {"sacrebleu": sacrebleu.corpus_bleu(p, [l]).score,
+            "chrf":      sacrebleu.corpus_chrf(p, [l]).score}
+
+args = Seq2SeqTrainingArguments(output_dir=..., eval_strategy="epoch", save_strategy="epoch",
+        learning_rate=2e-5, per_device_train_batch_size=16, num_train_epochs=5,
+        weight_decay=0.01, predict_with_generate=True,
+        load_best_model_at_end=True, metric_for_best_model="sacrebleu", greater_is_better=True)
+trainer = Seq2SeqTrainer(model, args, train_dataset=..., eval_dataset=..., data_collator=collator,
+        compute_metrics=compute_metrics, callbacks=[EarlyStoppingCallback(early_stopping_patience=3)])
+
+def make_optimizer(name, model, num_training_steps):
+    if name == "AdamW": return None                    # để Trainer tự tạo AdamW mặc định
+    decay    = [p for n,p in model.named_parameters() if not any(k in n for k in ["bias","LayerNorm","layer_norm"])]
+    no_decay = [p for n,p in model.named_parameters() if     any(k in n for k in ["bias","LayerNorm","layer_norm"])]
+    groups = [{"params": decay, "weight_decay": 0.01}, {"params": no_decay, "weight_decay": 0.0}]
+    if name == "Adafactor":
+        opt = Adafactor(groups, lr=LR, scale_parameter=False, relative_step=False, warmup_init=False)
+    elif name == "RMSprop":
+        opt = RMSprop(groups, lr=LR, alpha=0.99, eps=1e-8)
+    sched = get_linear_schedule_with_warmup(opt, 0, num_training_steps)
+    return opt, sched
+# steps = ceil(len(train)/(batch·accum)) · epochs ; Seq2SeqTrainer(..., optimizers=(opt, sched))
+# ổn định: train_loss_std = mean |loss_t − loss_{t−1}|</pre>
+<h4>Trả lời 3 câu phân tích (cách lập luận)</h4>
+<table class="t">
+<tr><th>Câu hỏi</th><th>Nhìn vào đâu</th><th>Kỳ vọng lý thuyết (số thật lấy từ bảng chạy)</th></tr>
+<tr><td>Tốt nhất</td><td>BLEU/chrF test trong <code>results_df</code></td><td>AdamW thường tốt nhất với fine-tune Transformer (moment 1 + 2, weight decay tách rời).</td></tr>
+<tr><td>Hội tụ nhanh nhất</td><td>Epoch mà eval BLEU chạm đỉnh / eval loss giảm sâu nhất</td><td>AdamW/RMSprop có bước thích nghi theo từng tham số ⇒ thường nhanh; Adafactor (lr cố định 2e-5, không moment) có thể chậm hơn.</td></tr>
+<tr><td>Ổn định nhất</td><td>train_loss_std nhỏ nhất, BLEU không tụt giữa các epoch</td><td>AdamW có momentum làm mượt; RMSprop không momentum ⇒ loss dao động hơn.</td></tr>
+</table>
+<p class="note">Notebook không in sẵn số; khi thi nêu: tiêu chí đo + kết luận theo số đã chạy + giải thích bằng đặc điểm optimizer bên dưới.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao dùng seq2seq (BART) để dịch?</b> Cần hiểu trọn câu nguồn (encoder 2 chiều) và sinh từng token đích (decoder), nối bằng cross-attention. BERT không sinh; GPT phải nhét nguồn vào prompt. BART pretrain kiểu khử nhiễu (đọc văn bản hỏng rồi viết lại) ⇒ hợp dịch.</li>
+<li><b>Vì sao fine-tune mà không train từ đầu?</b> Tày ít dữ liệu (~4.9k cặp); mô hình pretrained đã biết tiếng Việt và cấu trúc câu ⇒ transfer learning.</li>
+<li><b>text_target làm gì?</b> Tokenize câu đích bằng chế độ target, trả về <code>labels</code>.</li>
+<li><b>Vì sao PAD → −100?</b> CrossEntropyLoss có ignore_index = −100 ⇒ không tính loss trên vị trí độn; nếu không, mô hình học sinh PAD và loss bị pha loãng.</li>
+<li><b>Vì sao trong compute_metrics phải đổi −100 về PAD?</b> −100 không phải id hợp lệ; batch_decode sẽ lỗi.</li>
+<li><b>predict_with_generate=True?</b> Khi evaluate, mô hình tự dịch bằng generate (không teacher forcing) ⇒ mới có câu thật để chấm BLEU. Thiếu nó, preds là logits.</li>
+<li><b>Teacher forcing là gì, ở đâu?</b> Lúc train decoder nhận câu đích đúng dịch phải 1 vị trí (collator tạo decoder_input_ids). Nhanh, ổn định nhưng gây exposure bias khi suy luận.</li>
+<li><b>Vì sao dùng thêm chrF?</b> Nhiều câu 1–2 từ: BLEU (n-gram tới 4) dễ ra 0 dù gần đúng; chrF so theo n-gram ký tự ⇒ cho điểm một phần ("đây" vs "đấy"), hợp tiếng ít tài nguyên.</li>
+<li><b>corpus_bleu khác trung bình BLEU từng câu?</b> Gộp số n-gram khớp và độ dài của cả tập rồi mới tính precision, BP ⇒ ổn định hơn, không bị câu ngắn kéo về 0.</li>
+<li><b>Early stopping + load_best?</b> 3 epoch liền BLEU không tăng thì dừng; cuối nạp checkpoint BLEU cao nhất ⇒ chống overfit tập nhỏ.</li>
+<li><b>Vì sao lr 2e-5 nhỏ?</b> Tránh phá kiến thức pretrained.</li>
+<li><b>Vì sao không weight decay cho bias, LayerNorm?</b> Đây là tham số dịch/căn tỉ lệ, ít, không gây overfit; kéo về 0 làm hỏng chuẩn hoá (LayerNorm γ về 0 là tắt tín hiệu). Đây cũng là quy ước của AdamW trong HF.</li>
+<li><b>Adafactor: vì sao tắt relative_step, scale_parameter?</b> Mặc định Adafactor tự tính lr theo bước; tắt để dùng đúng lr 2e-5 như hai optimizer kia ⇒ so sánh công bằng.</li>
+<li><b>Đặc điểm 3 optimizer.</b> AdamW: moment 1 (momentum) + moment 2 (chia √v), weight decay tách khỏi gradient. RMSprop: chỉ trung bình bình phương gradient (alpha 0.99), không momentum. Adafactor: xấp xỉ moment 2 bằng tích hàng × cột (factored) ⇒ tiết kiệm bộ nhớ, thường không moment 1 ⇒ có thể kém ổn định.</li>
+<li><b>Vì sao chạy lại cùng checkpoint + seed?</b> Thí nghiệm có kiểm soát: chỉ đổi 1 biến (optimizer) thì khác biệt mới quy được cho optimizer.</li>
+<li><b>Thước đo ổn định mean |Δloss|?</b> Đường loss càng răng cưa thì trung bình độ chênh giữa hai lần log liên tiếp càng lớn.</li>
+<li><b>Linear schedule warmup 0?</b> lr giảm tuyến tính từ 2e-5 về 0 qua tổng số bước; cùng lịch cho mọi optimizer.</li>
+</ul>
+
+<!-- ---------------- LAB 7 ---------------- -->
+<h3 id="lab7" class="pb">LAB 7 · Phân rã ma trận (ý tưởng LoRA)</h3>
+<div class="box kv">
+<b>Bài toán</b><span>Thay W (400×10) của một lớp phân loại chữ số bằng tích A·B hạng thấp, "học" ΔA, ΔB cho sẵn rồi so loss trước/sau.</span>
+<b>Kích thước</b><span>W 400×10 = 4 000 số. A 400×3 + B 3×10 = 1 200 + 30 = 1 230 số (≈ 30.75%).</span>
+<b>Dữ liệu</b><span>Excel: sheet Matrix A (ΔA 400×3), Matrix B (ΔB 3×10), input-image (ảnh 20×20 = 400 pixel, nhãn 4).</span>
+<b>Kết quả</b><span>p(4): 7.0553% → 20.5899%; loss: 2.6514 → 1.5804. Hàng đầu W' bắt đầu −0.592, 1.209, 0.442…</span>
+</div>
+<h4>Luồng chạy (5 bước)</h4>
+<ol>
+<li>W = uniform[−1, 1], 400×10, <code>np.random.seed(42)</code>.</li>
+<li>SVD rút gọn: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">W=U\Sigma V^\top</annotation></semantics></math></span>; giữ 3 giá trị kỳ dị lớn nhất: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>U</mi><mrow><mo>:</mo><mo separator="true">,</mo><mo>:</mo><mn>3</mn></mrow></msub><mtext> </mtext><mtext>diag</mtext><mo stretchy="false">(</mo><msub><mi mathvariant="normal">Σ</mi><mrow><mo>:</mo><mn>3</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A=U_{:,:3}\,\text{diag}(\Sigma_{:3})</annotation></semantics></math></span> (400×3), <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msubsup><mi>V</mi><mrow><mo>:</mo><mn>3</mn><mo separator="true">,</mo><mo>:</mo></mrow><mi mathvariant="normal">⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">B=V^\top_{:3,:}</annotation></semantics></math></span> (3×10).</li>
+<li>Cập nhật: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>A</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">A&#x27;=A+\Delta A</annotation></semantics></math></span>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>B</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">B&#x27;=B+\Delta B</annotation></semantics></math></span> (ΔA, ΔB đọc từ Excel, đóng vai "kết quả train").</li>
+<li>Dựng lại <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">W&#x27;=A&#x27;B&#x27;</annotation></semantics></math></span> (400×10).</li>
+<li>x (1×400) → logits = x·W (1×10) → softmax ổn định → loss = −ln p<sub>4</sub>; so (A·B) với (A'·B').</li>
+</ol>
+<h4>Code chính</h4>
+<pre>np.random.seed(42)
+I_original = np.random.uniform(-1, 1, (400, 10))
+
+def factorize_matrix(matrix, rank):
+    U, S, Vt = np.linalg.svd(matrix, full_matrices=False)   # U 400×10, S (10,), Vt 10×10
+    W = U[:, :rank] @ np.diag(S[:rank])                     # 400×3  (gộp S vào A)
+    H = Vt[:rank, :]                                        # 3×10
+    return W, H
+
+A, B = factorize_matrix(I_original, rank=3)
+A_changes = pd.read_excel(xlsx, sheet_name="Matrix A", header=None).to_numpy()   # 400×3
+B_changes = pd.read_excel(xlsx, sheet_name="Matrix B", header=None).to_numpy()   # 3×10
+A_new, B_new = A + A_changes, B + B_changes
+I_reconstructed = A_new @ B_new                                          # 400×10
+
+def compute_stable_softmax(logits):
+    e = np.exp(logits - np.max(logits, axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+def compute_cross_entropy(probs, target):
+    return -np.log(probs[0, target] + 1e-15)
+
+X = pd.read_excel(xlsx, sheet_name="input-image", header=None).to_numpy().reshape(1, 400)
+loss_before = compute_cross_entropy(compute_stable_softmax(X @ (A @ B)), 4)          # 2.6514
+loss_after  = compute_cross_entropy(compute_stable_softmax(X @ (A_new @ B_new)), 4)  # 1.5804</pre>
+<p class="note">Kiểm tra số: −ln 0.070553 = 2.6514 ✔; −ln 0.205899 = 1.5804 ✔.</p>
+<h4>Câu hỏi "tại sao"</h4>
+<ul class="qa">
+<li><b>Vì sao dùng SVD để khởi tạo A, B?</b> Định lý Eckart–Young: cắt SVD hạng r là xấp xỉ hạng r tốt nhất (sai số Frobenius nhỏ nhất). Giá trị kỳ dị xếp giảm ⇒ giữ r hướng quan trọng nhất.</li>
+<li><b>Vì sao gộp Σ vào A?</b> Để W ≈ A·B chỉ còn 2 ma trận; gộp vào A hay B (hoặc √Σ mỗi bên) đều cho cùng tích.</li>
+<li><b>full_matrices=False?</b> SVD gọn: U 400×10 thay vì 400×400 ⇒ đỡ bộ nhớ, đủ dùng.</li>
+<li><b>Vì sao trừ max trong softmax?</b> e<sup>lớn</sup> tràn số; softmax(z − c) = softmax(z) nên trừ max an toàn mà không đổi kết quả.</li>
+<li><b>Vì sao +1e-15 trong log?</b> Tránh log(0) = −∞ khi xác suất tràn dưới.</li>
+<li><b>Kích thước:</b> (1×400)·(400×10) = 1×10 logit cho 10 chữ số; A·B: (400×3)(3×10) = 400×10.</li>
+<li><b>Ý nghĩa kết quả?</b> p đúng tăng ~3 lần, loss giảm 2.65 → 1.58 ⇒ chỉ chỉnh 1 230 số (ΔA, ΔB) vẫn cải thiện mô hình đáng kể.</li>
+<li><b>Số tham số:</b> r(d + k) = 3(400 + 10) = 1 230 so với d·k = 4 000. Có lợi khi r(d + k) &lt; d·k.</li>
+<li><b>Chọn rank thế nào?</b> Nhỏ: ít tham số, xấp xỉ kém. Lớn: sát W hơn, tốn hơn. Rank 10 tái tạo W chính xác nhưng cần 400·10 + 10·10 = 4 100 &gt; 4 000 ⇒ vô ích.</li>
+<li><b>LAB 7 có phải LoRA thật?</b> Chưa hẳn. LAB 7 thay hẳn W bằng A·B rồi cập nhật A, B. LoRA giữ W₀ đóng băng, học phần cộng thêm: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">W=W_0+\frac{\alpha}{r}BA</annotation></semantics></math></span>, B khởi tạo 0 (lúc đầu ΔW = 0), A ngẫu nhiên. Ưu điểm LoRA: không mất kiến thức gốc, gộp vào W khi suy luận (không thêm độ trễ), mỗi tác vụ chỉ lưu A, B nhỏ.</li>
+<li><b>Vì sao cập nhật hạng thấp đủ tốt?</b> Giả thuyết: thay đổi trọng số khi fine-tune có "hạng nội tại" thấp, chỉ cần vài hướng.</li>
+<li><b>Ví dụ LoRA thật:</b> lớp 768×768, r = 4: r(d + k) = 4·1 536 = 6 144 số ≈ 1.04% của 589 824.</li>
+</ul>
+
+
+<!-- ================= C. BÀI TẬP ================= -->
+<h2 id="c" class="pb">C · Bài tập tính tay (trình bày như lời giải đã in)</h2>
+<p class="note">Buổi 1–5 đã có trong 5 file docx bạn in (đã kiểm tra: đáp số đúng), nên ở đây chỉ soạn thêm <b>Bài 6, 7, 8</b> theo đúng khuôn: Dữ liệu đề bài → Phần 1 Quy chuẩn → Phần 2 Lời giải từng bước, mỗi phép nhân khai triển "cột j: … = …". Các giả định (đề không ghi rõ) được nêu ngay đầu mỗi bài; đi thi nếu đề khác giả định thì ghi rõ giả định của mình rồi làm theo cùng các bước. Bảng đáp số tổng hợp ở mục D1.</p>
+<section class="ex" id="bai6">
+<h3>BÀI 6 – BERT: PHÂN LOẠI CẢM XÚC BẰNG VECTOR [CLS]</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Câu đầu vào: "Tôi thích bạn". Ma trận WE, WQ, WK, WV giống Buổi 4 (đề chỉ chép WQ, WK, WV; WE là ảnh, lấy đúng WE của Buổi 4).</p>
+<div class="mats"><table class="m"><caption>WE (hàng cần dùng)</caption><tr><th>Tôi</th><td>0.5</td><td>0.54</td><td>0.26</td><td>0.33</td></tr><tr><th>thích</th><td>0.16</td><td>0.37</td><td>0.78</td><td>0.26</td></tr><tr><th>bạn</th><td>0.47</td><td>0.88</td><td>0.8</td><td>0.26</td></tr></table><table class="m"><caption>WQ (4×3)</caption><tr><td>0.76</td><td>0.37</td><td>0.47</td></tr><tr><td>0.61</td><td>0.24</td><td>0.8</td></tr><tr><td>0.4</td><td>0.98</td><td>0.12</td></tr><tr><td>0.7</td><td>0.37</td><td>0.16</td></tr></table><table class="m"><caption>WK (4×3)</caption><tr><td>0.45</td><td>0.54</td><td>0.22</td></tr><tr><td>0.43</td><td>0.66</td><td>0.36</td></tr><tr><td>0.86</td><td>0.72</td><td>0.22</td></tr><tr><td>0.64</td><td>0.46</td><td>0.35</td></tr></table><table class="m"><caption>WV (4×3)</caption><tr><td>0.5</td><td>0.4</td><td>0.42</td></tr><tr><td>0.33</td><td>0.29</td><td>0.8</td></tr><tr><td>0.04</td><td>0.67</td><td>0.09</td></tr><tr><td>0.8</td><td>0.81</td><td>0.05</td></tr></table><table class="m"><caption>Ma trận output (2×3)</caption><tr><th>hàng 1</th><td>0.4</td><td>0.35</td><td>0.17</td></tr><tr><th>hàng 2</th><td>0.13</td><td>0.21</td><td>0.9</td></tr></table></div>
+<p><b>Câu hỏi:</b> (1) Padding câu input với một vector CLS = [1, 1, 1, 1]. Tính vector embedding e<sub>CLS</sub> của CLS. (2) Đưa e<sub>CLS</sub> qua ma trận output để tính sentiment. Câu được gán nhãn <b>positive</b>, hãy tính loss.</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>1.1. Tư duy cốt lõi.</b> Đây là cách fine-tune BERT cho phân loại câu: thêm token [CLS] vào đầu câu. Qua self-attention, [CLS] "nhìn" mọi từ trong câu nên vector ngữ cảnh của nó tóm tắt cả câu. Bài làm y hệt Buổi 4 nhưng với 4 token (CLS, Tôi, thích, bạn) và <b>query là CLS</b>. Sau đó nhân với ma trận output 2×3 ra 2 điểm (positive, negative), softmax, loss = −log p(positive).</p>
+<p><b>1.2. Quy ước (ghi rõ khi làm bài).</b></p><ul><li>"Vector CLS = [1,1,1,1]" có 4 số, đúng bằng số chiều embedding, nên hiểu là <b>embedding x<sub>CLS</sub> = [1, 1, 1, 1]</b> (không phải one-hot 5 chiều).</li><li>Đề không nói hàng nào là positive: chọn <b>hàng 1 = positive, hàng 2 = negative</b> (thứ tự liệt kê thông thường). Cuối bài có ghi kết quả nếu chọn ngược lại.</li><li>Chia √d<sub>K</sub> với d<sub>K</sub> = 3. Softmax chỉ trên 4 token của câu đã đệm.</li><li>Loss dùng −LN (ghi thêm −LOG₁₀).</li></ul>
+<h4>Phần 2: Lời giải</h4>
+<h5>Bước 1 – Embedding X (4 token × 4)</h5>
+<ul class="calc"><li>X_CLS = [1, 1, 1, 1]</li><li>X_Tôi = [0.5, 0.54, 0.26, 0.33]</li><li>X_thích = [0.16, 0.37, 0.78, 0.26]</li><li>X_bạn = [0.47, 0.88, 0.8, 0.26]</li></ul>
+<h5>Bước 2 – q, k, v của CLS</h5><p>Vì e = [1, 1, 1, 1] nên e × W chính là <b>tổng từng cột</b> của W.</p>
+<p class="sub"><b>Q_CLS</b> = e_CLS × WQ</p><ul class="calc">
+<li>cột 1: 1×0.76 + 1×0.61 + 1×0.4 + 1×0.7 = 2.4700</li>
+<li>cột 2: 1×0.37 + 1×0.24 + 1×0.98 + 1×0.37 = 1.9600</li>
+<li>cột 3: 1×0.47 + 1×0.8 + 1×0.12 + 1×0.16 = 1.5500</li>
+</ul><p class='res'>Q_CLS = [2.4700, 1.9600, 1.5500]</p>
+<p class="sub"><b>K_CLS</b> = e_CLS × WK</p><ul class="calc">
+<li>cột 1: 1×0.45 + 1×0.43 + 1×0.86 + 1×0.64 = 2.3800</li>
+<li>cột 2: 1×0.54 + 1×0.66 + 1×0.72 + 1×0.46 = 2.3800</li>
+<li>cột 3: 1×0.22 + 1×0.36 + 1×0.22 + 1×0.35 = 1.1500</li>
+</ul><p class='res'>K_CLS = [2.3800, 2.3800, 1.1500]</p>
+<p class="sub"><b>V_CLS</b> = e_CLS × WV</p><ul class="calc">
+<li>cột 1: 1×0.5 + 1×0.33 + 1×0.04 + 1×0.8 = 1.6700</li>
+<li>cột 2: 1×0.4 + 1×0.29 + 1×0.67 + 1×0.81 = 2.1700</li>
+<li>cột 3: 1×0.42 + 1×0.8 + 1×0.09 + 1×0.05 = 1.3600</li>
+</ul><p class='res'>V_CLS = [1.6700, 2.1700, 1.3600]</p>
+<h5>Bước 3 – k, v của Tôi, thích, bạn (giống Buổi 4)</h5>
+<p class="sub"><b>K_Tôi</b> = e_Tôi × WK</p><ul class="calc">
+<li>cột 1: 0.5×0.45 + 0.54×0.43 + 0.26×0.86 + 0.33×0.64 = 0.8920</li>
+<li>cột 2: 0.5×0.54 + 0.54×0.66 + 0.26×0.72 + 0.33×0.46 = 0.9654</li>
+<li>cột 3: 0.5×0.22 + 0.54×0.36 + 0.26×0.22 + 0.33×0.35 = 0.4771</li>
+</ul><p class='res'>K_Tôi = [0.8920, 0.9654, 0.4771]</p>
+<p class="sub"><b>V_Tôi</b> = e_Tôi × WV</p><ul class="calc">
+<li>cột 1: 0.5×0.5 + 0.54×0.33 + 0.26×0.04 + 0.33×0.8 = 0.7026</li>
+<li>cột 2: 0.5×0.4 + 0.54×0.29 + 0.26×0.67 + 0.33×0.81 = 0.7981</li>
+<li>cột 3: 0.5×0.42 + 0.54×0.8 + 0.26×0.09 + 0.33×0.05 = 0.6819</li>
+</ul><p class='res'>V_Tôi = [0.7026, 0.7981, 0.6819]</p>
+<p class="sub"><b>K_thích</b> = e_thích × WK</p><ul class="calc">
+<li>cột 1: 0.16×0.45 + 0.37×0.43 + 0.78×0.86 + 0.26×0.64 = 1.0683</li>
+<li>cột 2: 0.16×0.54 + 0.37×0.66 + 0.78×0.72 + 0.26×0.46 = 1.0118</li>
+<li>cột 3: 0.16×0.22 + 0.37×0.36 + 0.78×0.22 + 0.26×0.35 = 0.4310</li>
+</ul><p class='res'>K_thích = [1.0683, 1.0118, 0.4310]</p>
+<p class="sub"><b>V_thích</b> = e_thích × WV</p><ul class="calc">
+<li>cột 1: 0.16×0.5 + 0.37×0.33 + 0.78×0.04 + 0.26×0.8 = 0.4413</li>
+<li>cột 2: 0.16×0.4 + 0.37×0.29 + 0.78×0.67 + 0.26×0.81 = 0.9045</li>
+<li>cột 3: 0.16×0.42 + 0.37×0.8 + 0.78×0.09 + 0.26×0.05 = 0.4464</li>
+</ul><p class='res'>V_thích = [0.4413, 0.9045, 0.4464]</p>
+<p class="sub"><b>K_bạn</b> = e_bạn × WK</p><ul class="calc">
+<li>cột 1: 0.47×0.45 + 0.88×0.43 + 0.8×0.86 + 0.26×0.64 = 1.4443</li>
+<li>cột 2: 0.47×0.54 + 0.88×0.66 + 0.8×0.72 + 0.26×0.46 = 1.5302</li>
+<li>cột 3: 0.47×0.22 + 0.88×0.36 + 0.8×0.22 + 0.26×0.35 = 0.6872</li>
+</ul><p class='res'>K_bạn = [1.4443, 1.5302, 0.6872]</p>
+<p class="sub"><b>V_bạn</b> = e_bạn × WV</p><ul class="calc">
+<li>cột 1: 0.47×0.5 + 0.88×0.33 + 0.8×0.04 + 0.26×0.8 = 0.7654</li>
+<li>cột 2: 0.47×0.4 + 0.88×0.29 + 0.8×0.67 + 0.26×0.81 = 1.1898</li>
+<li>cột 3: 0.47×0.42 + 0.88×0.8 + 0.8×0.09 + 0.26×0.05 = 0.9864</li>
+</ul><p class='res'>V_bạn = [0.7654, 1.1898, 0.9864]</p>
+<p class="note">Chỉ cần K và V của các từ (Q của chúng không dùng vì đề chỉ hỏi vector của CLS).</p>
+<h5>Bước 4 – Điểm q<sub>CLS</sub> · k và chia √3</h5><ul class="calc">
+<li>q_CLS·k_CLS = 2.4700×2.3800 + 1.9600×2.3800 + 1.5500×1.1500 = 12.325900; chia sqrt(3) → 7.116362</li>
+<li>q_CLS·k_Tôi = 2.4700×0.8920 + 1.9600×0.9654 + 1.5500×0.4771 = 4.834929; chia sqrt(3) → 2.791448</li>
+<li>q_CLS·k_thích = 2.4700×1.0683 + 1.9600×1.0118 + 1.5500×0.4310 = 5.289879; chia sqrt(3) → 3.054113</li>
+<li>q_CLS·k_bạn = 2.4700×1.4443 + 1.9600×1.5302 + 1.5500×0.6872 = 7.631773; chia sqrt(3) → 4.406206</li>
+</ul>
+<h5>Bước 5 – Softmax (attention score)</h5><ul class="calc"><li>EXP = [1231.960009, 16.304605, 21.202372, 81.957941], tổng = 1351.424926</li><li>α = [0.911601, 0.012065, 0.015689, 0.060646]</li></ul>
+<h5>Bước 6 – e<sub>CLS</sub> = Σ α · v</h5><ul class="calc">
+<li>cột 1: 0.911601×1.6700 + 0.012065×0.7026 + 0.015689×0.4413 + 0.060646×0.7654 = 1.584192</li>
+<li>cột 2: 0.911601×2.1700 + 0.012065×0.7981 + 0.015689×0.9045 + 0.060646×1.1898 = 2.074149</li>
+<li>cột 3: 0.911601×1.3600 + 0.012065×0.6819 + 0.015689×0.4464 + 0.060646×0.9864 = 1.314828</li>
+</ul><p class='res'>e_CLS = [1.584192, 2.074149, 1.314828]</p>
+<h5>Bước 7 – Logit = Output × e<sub>CLS</sub>, softmax, loss</h5><ul class="calc">
+<li>positive (hàng 1) = 0.4×1.584192 + 0.35×2.074149 + 0.17×1.314828 = 1.583150</li>
+<li>negative (hàng 2) = 0.13×1.584192 + 0.21×2.074149 + 0.9×1.314828 = 1.824862</li>
+<li>EXP = [4.870272, 6.201938], tổng = 11.072209</li><li>p(positive) = 4.870272 / 11.072209 = 0.439864; p(negative) = 0.560136</li></ul>
+<p class='ans'>Đáp số: e_CLS = [1.584192, 2.074149, 1.314828]; loss = −LN(0.439864) = <b>0.821289</b> (−LOG₁₀ = 0.356681). Mô hình đang nghiêng về negative (0.560136) nên huấn luyện sẽ chỉnh lại. Nếu chọn hàng 2 = positive: loss = −LN(0.560136) = 0.579577.</p>
+<table class="t"><tr><th>Key</th><th>q·k/√3</th><th>EXP</th><th>α</th><th>α·v</th></tr>
+<tr><td>CLS</td><td>7.116362</td><td>1231.960009</td><td>0.911601</td><td>[1.522373, 1.978174, 1.239777]</td></tr>
+<tr><td>Tôi</td><td>2.791448</td><td>16.304605</td><td>0.012065</td><td>[0.008477, 0.009629, 0.008227]</td></tr>
+<tr><td>thích</td><td>3.054113</td><td>21.202372</td><td>0.015689</td><td>[0.006924, 0.014191, 0.007004]</td></tr>
+<tr><td>bạn</td><td>4.406206</td><td>81.957941</td><td>0.060646</td><td>[0.046418, 0.072156, 0.059821]</td></tr>
+<tr><td>Tổng</td><td></td><td>1351.424926</td><td>1</td><td>[1.584192, 2.074149, 1.314828]</td></tr></table>
+</section>
+<section class="ex pb" id="bai7">
+<h3>BÀI 7 – BK-GPT: INSTRUCTION TUNING, HARD PROMPT VÀ SOFT PROMPT</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Train BK-GPT dạng instruction-tuning để khi nhận prompt "Hello" thì trả lời "It's me you're looking for?". Từ điển 6 token theo thứ tự: Hello, It's, me, you're, looking, for.</p>
+<div class="mats"><table class="m"><caption>WE (6×4)</caption><tr><th>Hello</th><td>0.95</td><td>0.93</td><td>0.87</td><td>0.26</td></tr><tr><th>It's</th><td>0.56</td><td>0.32</td><td>0.41</td><td>0.47</td></tr><tr><th>me</th><td>1</td><td>0.12</td><td>0.32</td><td>0.48</td></tr><tr><th>you're</th><td>0.38</td><td>0.87</td><td>0.47</td><td>0.84</td></tr><tr><th>looking</th><td>0.91</td><td>0.89</td><td>0.9</td><td>0.44</td></tr><tr><th>for</th><td>0.52</td><td>0.66</td><td>0.41</td><td>0.69</td></tr></table><table class="m"><caption>WQ (4×3)</caption><tr><td>0.76</td><td>0.37</td><td>0.47</td></tr><tr><td>0.61</td><td>0.24</td><td>0.8</td></tr><tr><td>0.4</td><td>0.98</td><td>0.12</td></tr><tr><td>0.7</td><td>0.37</td><td>0.16</td></tr></table><table class="m"><caption>WK (4×3)</caption><tr><td>0.45</td><td>0.54</td><td>0.22</td></tr><tr><td>0.43</td><td>0.66</td><td>0.36</td></tr><tr><td>0.86</td><td>0.72</td><td>0.22</td></tr><tr><td>0.64</td><td>0.46</td><td>0.35</td></tr></table><table class="m"><caption>WV (4×3)</caption><tr><td>0.5</td><td>0.4</td><td>0.42</td></tr><tr><td>0.33</td><td>0.29</td><td>0.8</td></tr><tr><td>0.04</td><td>0.67</td><td>0.09</td></tr><tr><td>0.8</td><td>0.81</td><td>0.05</td></tr></table><table class="m"><caption>Output matrix W_O (3×6)</caption><tr><th></th><th>Hello</th><th>It's</th><th>me</th><th>you're</th><th>looking</th><th>for</th></tr><tr><td>0.06</td><td>0.72</td><td>0.73</td><td>0.58</td><td>0.59</td><td>0.15</td></tr><tr><td>0.95</td><td>0</td><td>0.06</td><td>0.18</td><td>0.62</td><td>0.64</td></tr><tr><td>0.96</td><td>0.45</td><td>0.91</td><td>0.62</td><td>0.18</td><td>0.95</td></tr></table></div>
+<p><b>Câu hỏi:</b> (1) Tính loss của từ đầu tiên được xuất ra ngay sau khi nhận Input. (2) Tính loss của từ thứ hai. (3) Tính lại loss câu 1 nếu hệ thống xử lý một vector soft prompt thay cho chuỗi hard prompt: [0.29, 0.33, 0.88].</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>1.1. Tư duy cốt lõi.</b> GPT sinh từ tiếp theo bằng vị trí "đang chờ sinh". Bài giải mẫu (Siles/7_Exercises_GPT_Explaination, là bài làm của một học viên, không phải đáp án chính thức) thêm một token MASK sau input làm chỗ sinh từ. Vị trí MASK dùng self-attention nhìn các token trước nó và chính nó, được vector z; logit = W_Oᵀ · z (6 số, mỗi số cho một token); softmax; loss = −log p(token đúng).</p>
+<p><b>1.2. Quy ước (theo bài giải mẫu).</b></p><ul><li>MASK = <b>vector 0</b> ⇒ e = q = k = v = 0. Khác Buổi 5 (Thầy dùng toàn 1). Ghi rõ quy ước khi làm bài.</li><li>Vì q<sub>MASK</sub> = 0 nên mọi điểm q·k = 0 ⇒ softmax chia đều. Không cần tính Q của các token khác.</li><li>Bài giải mẫu ghi "−ln" nhưng số 0.9223 thực ra là <b>−LOG₁₀</b>. Ở đây ghi −LOG₁₀ (kèm −LN).</li><li>Logit của token j = Σ<sub>i</sub> z<sub>i</sub> × W_O[i][j] (lấy <b>cột j</b> của W_O).</li></ul>
+<h4>Phần 2: Lời giải</h4>
+<h5>Bước 1 – v của Hello và It's (V = e × WV)</h5>
+<p class="sub"><b>V_Hello</b> = e_Hello × WV</p><ul class="calc">
+<li>cột 1: 0.95×0.5 + 0.93×0.33 + 0.87×0.04 + 0.26×0.8 = 1.0247</li>
+<li>cột 2: 0.95×0.4 + 0.93×0.29 + 0.87×0.67 + 0.26×0.81 = 1.4432</li>
+<li>cột 3: 0.95×0.42 + 0.93×0.8 + 0.87×0.09 + 0.26×0.05 = 1.2343</li>
+</ul><p class='res'>V_Hello = [1.0247, 1.4432, 1.2343]</p>
+<p class="sub"><b>V_It's</b> = e_It's × WV</p><ul class="calc">
+<li>cột 1: 0.56×0.5 + 0.32×0.33 + 0.41×0.04 + 0.47×0.8 = 0.7780</li>
+<li>cột 2: 0.56×0.4 + 0.32×0.29 + 0.41×0.67 + 0.47×0.81 = 0.9722</li>
+<li>cột 3: 0.56×0.42 + 0.32×0.8 + 0.41×0.09 + 0.47×0.05 = 0.5516</li>
+</ul><p class='res'>V_It's = [0.7780, 0.9722, 0.5516]</p>
+<p class="sub"><b>V_me</b> = e_me × WV</p><ul class="calc">
+<li>cột 1: 1×0.5 + 0.12×0.33 + 0.32×0.04 + 0.48×0.8 = 0.9364</li>
+<li>cột 2: 1×0.4 + 0.12×0.29 + 0.32×0.67 + 0.48×0.81 = 1.0380</li>
+<li>cột 3: 1×0.42 + 0.12×0.8 + 0.32×0.09 + 0.48×0.05 = 0.5688</li>
+</ul><p class='res'>V_me = [0.9364, 1.0380, 0.5688]</p>
+<p class="note">Bài giải mẫu có tính cả q, k của Hello (q = [1.8193, 1.5235, 1.3365]; chép nhầm q₃ thành 1.5235), nhưng vì q<sub>MASK</sub> = 0 nên các số này không ảnh hưởng kết quả.</p>
+<h5>Câu 1 – Input "Hello", từ cần sinh: "It's"</h5>
+<ul class="calc"><li>Chuỗi: Hello, MASK. q_MASK = 0 ⇒ điểm = [q_MASK·k_Hello, q_MASK·k_MASK] = [0, 0].</li><li>Softmax([0, 0]) = [0.5, 0.5].</li>
+<li>z = 0.5 × v_Hello + 0.5 × v_MASK(=0):</li>
+<li>cột 1: 0.5×1.0247 + 0.5×0 = 0.512350</li>
+<li>cột 2: 0.5×1.4432 + 0.5×0 = 0.721600</li>
+<li>cột 3: 0.5×1.2343 + 0.5×0 = 0.617150</li>
+</ul><p class='res'>z = [0.512350, 0.721600, 0.617150]</p>
+<h5>Logit = W_Oᵀ · z, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.512350×0.06 + 0.721600×0.95 + 0.617150×0.96 = 1.308725</li>
+<li>logit(It's) = 0.512350×0.72 + 0.721600×0 + 0.617150×0.45 = 0.646610</li>
+<li>logit(me) = 0.512350×0.73 + 0.721600×0.06 + 0.617150×0.91 = 0.978918</li>
+<li>logit(you're) = 0.512350×0.58 + 0.721600×0.18 + 0.617150×0.62 = 0.809684</li>
+<li>logit(looking) = 0.512350×0.59 + 0.721600×0.62 + 0.617150×0.18 = 0.860765</li>
+<li>logit(for) = 0.512350×0.15 + 0.721600×0.64 + 0.617150×0.95 = 1.124969</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.308725</td><td>3.701451</td><td>0.231857</td><td>0</td></tr>
+<tr><td>It's</td><td>0.646610</td><td>1.909057</td><td>0.119582</td><td>1</td></tr>
+<tr><td>me</td><td>0.978918</td><td>2.661575</td><td>0.166720</td><td>0</td></tr>
+<tr><td>you're</td><td>0.809684</td><td>2.247198</td><td>0.140763</td><td>0</td></tr>
+<tr><td>looking</td><td>0.860765</td><td>2.364970</td><td>0.148141</td><td>0</td></tr>
+<tr><td>for</td><td>1.124969</td><td>3.080121</td><td>0.192937</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>15.964373</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 1.909057 / 15.964373 = 0.119582; loss = −LOG₁₀(0.119582) = <b>0.922333</b> (−LN = 2.123750). Mô hình đoán "Hello" nên sai.</p>
+<h5>Câu 2 – Input "Hello It's", từ cần sinh: "me"</h5>
+<ul class="calc"><li>Chuỗi: Hello, It's, MASK. q_MASK = 0 ⇒ điểm [0, 0, 0] ⇒ α = [1/3, 1/3, 1/3].</li><li>z = (v_Hello + v_It's + 0) / 3:</li>
+<li>cột 1: (1.0247 + 0.7780 + 0) / 3 = 0.600900</li>
+<li>cột 2: (1.4432 + 0.9722 + 0) / 3 = 0.805133</li>
+<li>cột 3: (1.2343 + 0.5516 + 0) / 3 = 0.595300</li>
+</ul><p class='res'>z = [0.600900, 0.805133, 0.595300]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.600900×0.06 + 0.805133×0.95 + 0.595300×0.96 = 1.372419</li>
+<li>logit(It's) = 0.600900×0.72 + 0.805133×0 + 0.595300×0.45 = 0.700533</li>
+<li>logit(me) = 0.600900×0.73 + 0.805133×0.06 + 0.595300×0.91 = 1.028688</li>
+<li>logit(you're) = 0.600900×0.58 + 0.805133×0.18 + 0.595300×0.62 = 0.862532</li>
+<li>logit(looking) = 0.600900×0.59 + 0.805133×0.62 + 0.595300×0.18 = 0.960868</li>
+<li>logit(for) = 0.600900×0.15 + 0.805133×0.64 + 0.595300×0.95 = 1.170955</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.372419</td><td>3.944881</td><td>0.232527</td><td>0</td></tr>
+<tr><td>It's</td><td>0.700533</td><td>2.014826</td><td>0.118762</td><td>0</td></tr>
+<tr><td>me</td><td>1.028688</td><td>2.797393</td><td>0.164889</td><td>1</td></tr>
+<tr><td>you're</td><td>0.862532</td><td>2.369152</td><td>0.139647</td><td>0</td></tr>
+<tr><td>looking</td><td>0.960868</td><td>2.613964</td><td>0.154077</td><td>0</td></tr>
+<tr><td>for</td><td>1.170955</td><td>3.225072</td><td>0.190098</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>16.965288</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(me) = 2.797393 / 16.965288 = 0.164889; loss = −LOG₁₀(0.164889) = <b>0.782808</b> (−LN = 1.802481). Khớp đáp số 0.7828 của bài giải mẫu. Mô hình đoán "Hello".</p>
+<h5>Câu 3 – Soft prompt [0.29, 0.33, 0.88] thay cho hard prompt</h5>
+<p>Soft prompt là vector học được, đưa thẳng vào mô hình (không ứng với từ nào). Theo bài giải mẫu, dùng trực tiếp làm z: z = [0.29, 0.33, 0.88].</p>
+<h5>Logit = W_Oᵀ · soft prompt, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.290000×0.06 + 0.330000×0.95 + 0.880000×0.96 = 1.175700</li>
+<li>logit(It's) = 0.290000×0.72 + 0.330000×0 + 0.880000×0.45 = 0.604800</li>
+<li>logit(me) = 0.290000×0.73 + 0.330000×0.06 + 0.880000×0.91 = 1.032300</li>
+<li>logit(you're) = 0.290000×0.58 + 0.330000×0.18 + 0.880000×0.62 = 0.773200</li>
+<li>logit(looking) = 0.290000×0.59 + 0.330000×0.62 + 0.880000×0.18 = 0.534100</li>
+<li>logit(for) = 0.290000×0.15 + 0.330000×0.64 + 0.880000×0.95 = 1.090700</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.175700</td><td>3.240410</td><td>0.220020</td><td>0</td></tr>
+<tr><td>It's</td><td>0.604800</td><td>1.830886</td><td>0.124315</td><td>1</td></tr>
+<tr><td>me</td><td>1.032300</td><td>2.807516</td><td>0.190627</td><td>0</td></tr>
+<tr><td>you're</td><td>0.773200</td><td>2.166689</td><td>0.147116</td><td>0</td></tr>
+<tr><td>looking</td><td>0.534100</td><td>1.705912</td><td>0.115830</td><td>0</td></tr>
+<tr><td>for</td><td>1.090700</td><td>2.976357</td><td>0.202091</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>14.727770</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 0.124315; loss = −LOG₁₀(0.124315) = <b>0.905476</b> (−LN = 2.084935), thấp hơn 0.922333 của hard prompt: soft prompt được tối ưu bằng gradient nên có thể tốt hơn chuỗi chữ do người viết.</p>
+</section>
+<section class="ex pb" id="bai8">
+<h3>BÀI 8 – BK-GPT v2: CAUSAL MASK VÀ "LAST TOKEN"</h3>
+<h4>Dữ liệu đề bài</h4>
+<p>Cùng ma trận với Bài 7 (WE 6×4, WQ, WK, WV 4×3, W_O 3×6). Cặp input – output: Hello – It's me you're looking for.</p>
+<p><b>Câu hỏi:</b> (1) Vòng đầu, che toàn bộ output: <i>Hello – MASK MASK MASK MASK MASK</i>. Tính attention vector của <b>token cuối</b>, dùng nó sinh từ đầu tiên và tính loss. (2) Tính loss của từ thứ hai và thứ ba (sau khi đã sinh từ đầu), vẫn dùng token cuối như câu 1, <b>áp causal mask</b>. (3) Tính lại câu 1 nếu dùng soft prompt [0.29, 0.33, 0.88]. (4) Làm lại câu 1 và câu 3 nếu cặp input–output là &lt;Hello. It's&gt; – &lt;me you're looking for&gt;.</p>
+<h4>Phần 1: Quy chuẩn</h4>
+<p><b>Bài này chưa có lời giải trên lớp.</b> Giả thiết (ghi vào bài làm):</p><ul><li>MASK = vector 0 (giống bài giải mẫu Bài 7) ⇒ q = k = v = 0.</li><li>Mỗi lần sinh xong một từ thì thay MASK đầu tiên bằng từ đó; độ dài chuỗi luôn là 6.</li><li>Loss −LOG₁₀ (kèm −LN).</li></ul>
+<p><b>Tư duy cốt lõi.</b> Causal mask: vị trí i chỉ nhìn các vị trí j ≤ i. Token cuối (vị trí 6) được nhìn <b>cả 6 vị trí</b>, nên mask không loại cột nào ở hàng này. Token cuối là MASK ⇒ q = 0 ⇒ mọi điểm = 0 ⇒ trọng số chia đều <b>1/6</b>. MASK có v = 0 nên chỉ token thật đóng góp: <b>z = (tổng v của token thật) / 6</b>. Causal mask thật sự "làm việc" ở các hàng phía trước (chỉ nhìn bên trái), nhưng đề chỉ cần hàng của token cuối.</p>
+<h4>Phần 2: Lời giải</h4>
+<p>Dùng lại v từ Bài 7: v_Hello = [1.0247, 1.4432, 1.2343], v_It's = [0.7780, 0.9722, 0.5516], v_me = [0.9364, 1.0380, 0.5688].</p>
+<h5>Câu 1 – Hello MASK×5, từ cần sinh: "It's"</h5><ul class='calc'><li>Chuỗi: Hello MASK MASK MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247) / 6 = 0.170783</li>
+<li>cột 2: (1.4432) / 6 = 0.240533</li>
+<li>cột 3: (1.2343) / 6 = 0.205717</li>
+</ul><p class='res'>z = [0.170783, 0.240533, 0.205717]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.170783×0.06 + 0.240533×0.95 + 0.205717×0.96 = 0.436242</li>
+<li>logit(It's) = 0.170783×0.72 + 0.240533×0 + 0.205717×0.45 = 0.215536</li>
+<li>logit(me) = 0.170783×0.73 + 0.240533×0.06 + 0.205717×0.91 = 0.326306</li>
+<li>logit(you're) = 0.170783×0.58 + 0.240533×0.18 + 0.205717×0.62 = 0.269895</li>
+<li>logit(looking) = 0.170783×0.59 + 0.240533×0.62 + 0.205717×0.18 = 0.286922</li>
+<li>logit(for) = 0.170783×0.15 + 0.240533×0.64 + 0.205717×0.95 = 0.374990</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.436242</td><td>1.546883</td><td>0.187039</td><td>0</td></tr>
+<tr><td>It's</td><td>0.215536</td><td>1.240527</td><td>0.149997</td><td>1</td></tr>
+<tr><td>me</td><td>0.326306</td><td>1.385839</td><td>0.167567</td><td>0</td></tr>
+<tr><td>you're</td><td>0.269895</td><td>1.309826</td><td>0.158376</td><td>0</td></tr>
+<tr><td>looking</td><td>0.286922</td><td>1.332320</td><td>0.161096</td><td>0</td></tr>
+<tr><td>for</td><td>0.374990</td><td>1.454976</td><td>0.175926</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>8.270372</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(It's) = 0.149997; loss = −LOG₁₀ = <b>0.823919</b> (−LN = 1.897143). Mô hình đoán "Hello".</p>
+<h5>Câu 2 – từ thứ hai: Hello It's MASK×4, cần sinh "me"</h5><ul class='calc'><li>Chuỗi: Hello It's MASK MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247 + 0.7780) / 6 = 0.300450</li>
+<li>cột 2: (1.4432 + 0.9722) / 6 = 0.402567</li>
+<li>cột 3: (1.2343 + 0.5516) / 6 = 0.297650</li>
+</ul><p class='res'>z = [0.300450, 0.402567, 0.297650]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.300450×0.06 + 0.402567×0.95 + 0.297650×0.96 = 0.686209</li>
+<li>logit(It's) = 0.300450×0.72 + 0.402567×0 + 0.297650×0.45 = 0.350267</li>
+<li>logit(me) = 0.300450×0.73 + 0.402567×0.06 + 0.297650×0.91 = 0.514344</li>
+<li>logit(you're) = 0.300450×0.58 + 0.402567×0.18 + 0.297650×0.62 = 0.431266</li>
+<li>logit(looking) = 0.300450×0.59 + 0.402567×0.62 + 0.297650×0.18 = 0.480434</li>
+<li>logit(for) = 0.300450×0.15 + 0.402567×0.64 + 0.297650×0.95 = 0.585478</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.686209</td><td>1.986172</td><td>0.198023</td><td>0</td></tr>
+<tr><td>It's</td><td>0.350267</td><td>1.419446</td><td>0.141520</td><td>0</td></tr>
+<tr><td>me</td><td>0.514344</td><td>1.672541</td><td>0.166754</td><td>1</td></tr>
+<tr><td>you're</td><td>0.431266</td><td>1.539205</td><td>0.153460</td><td>0</td></tr>
+<tr><td>looking</td><td>0.480434</td><td>1.616776</td><td>0.161194</td><td>0</td></tr>
+<tr><td>for</td><td>0.585478</td><td>1.795849</td><td>0.179048</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>10.029988</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(me) = 0.166754; loss = −LOG₁₀ = <b>0.777924</b> (−LN = 1.791235). Mô hình đoán "Hello".</p>
+<h5>Câu 2 – từ thứ ba: Hello It's me MASK×3, cần sinh "you're"</h5><ul class='calc'><li>Chuỗi: Hello It's me MASK MASK MASK. Hàng token cuối: điểm = [0, 0, 0, 0, 0, 0] ⇒ α = [1/6 × 6].</li>
+<li>cột 1: (1.0247 + 0.7780 + 0.9364) / 6 = 0.456517</li>
+<li>cột 2: (1.4432 + 0.9722 + 1.0380) / 6 = 0.575567</li>
+<li>cột 3: (1.2343 + 0.5516 + 0.5688) / 6 = 0.392450</li>
+</ul><p class='res'>z = [0.456517, 0.575567, 0.392450]</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.456517×0.06 + 0.575567×0.95 + 0.392450×0.96 = 0.950931</li>
+<li>logit(It's) = 0.456517×0.72 + 0.575567×0 + 0.392450×0.45 = 0.505294</li>
+<li>logit(me) = 0.456517×0.73 + 0.575567×0.06 + 0.392450×0.91 = 0.724921</li>
+<li>logit(you're) = 0.456517×0.58 + 0.575567×0.18 + 0.392450×0.62 = 0.611701</li>
+<li>logit(looking) = 0.456517×0.59 + 0.575567×0.62 + 0.392450×0.18 = 0.696837</li>
+<li>logit(for) = 0.456517×0.15 + 0.575567×0.64 + 0.392450×0.95 = 0.809668</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>0.950931</td><td>2.588119</td><td>0.208580</td><td>0</td></tr>
+<tr><td>It's</td><td>0.505294</td><td>1.657474</td><td>0.133578</td><td>0</td></tr>
+<tr><td>me</td><td>0.724921</td><td>2.064567</td><td>0.166386</td><td>0</td></tr>
+<tr><td>you're</td><td>0.611701</td><td>1.843564</td><td>0.148575</td><td>1</td></tr>
+<tr><td>looking</td><td>0.696837</td><td>2.007394</td><td>0.161779</td><td>0</td></tr>
+<tr><td>for</td><td>0.809668</td><td>2.247161</td><td>0.181102</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>12.408279</td><td>1</td><td></td></tr></table>
+<p class='ans'>p(you're) = 0.148575; loss = −LOG₁₀ = <b>0.828053</b> (−LN = 1.906663). Mô hình đoán "Hello".</p>
+<h5>Câu 3 – Soft prompt [0.29, 0.33, 0.88], cần sinh "It's"</h5><p>Giống Bài 7 câu 3 (dùng thẳng soft prompt làm z).</p>
+<h5>Logit, softmax</h5><ul class="calc">
+<li>logit(Hello) = 0.290000×0.06 + 0.330000×0.95 + 0.880000×0.96 = 1.175700</li>
+<li>logit(It's) = 0.290000×0.72 + 0.330000×0 + 0.880000×0.45 = 0.604800</li>
+<li>logit(me) = 0.290000×0.73 + 0.330000×0.06 + 0.880000×0.91 = 1.032300</li>
+<li>logit(you're) = 0.290000×0.58 + 0.330000×0.18 + 0.880000×0.62 = 0.773200</li>
+<li>logit(looking) = 0.290000×0.59 + 0.330000×0.62 + 0.880000×0.18 = 0.534100</li>
+<li>logit(for) = 0.290000×0.15 + 0.330000×0.64 + 0.880000×0.95 = 1.090700</li>
+</ul>
+<table class="t"><tr><th>Token</th><th>logit</th><th>EXP</th><th>softmax</th><th>đúng?</th></tr>
+<tr><td>Hello</td><td>1.175700</td><td>3.240410</td><td>0.220020</td><td>0</td></tr>
+<tr><td>It's</td><td>0.604800</td><td>1.830886</td><td>0.124315</td><td>1</td></tr>
+<tr><td>me</td><td>1.032300</td><td>2.807516</td><td>0.190627</td><td>0</td></tr>
+<tr><td>you're</td><td>0.773200</td><td>2.166689</td><td>0.147116</td><td>0</td></tr>
+<tr><td>looking</td><td>0.534100</td><td>1.705912</td><td>0.115830</td><td>0</td></tr>
+<tr><td>for</td><td>1.090700</td><td>2.976357</td><td>0.202091</td><td>0</td></tr>
+<tr><td>Tổng</td><td></td><td>14.727770</td><td>1</td><td></td></tr></table>
+<p class='ans'>loss = −LOG₁₀(0.124315) = <b>0.905476</b>.</p>
+<h5>Câu 4 – Cặp mới &lt;Hello. It's&gt; – &lt;me you're looking for&gt;</h5>
+<p><b>Làm lại câu 1:</b> input có 2 token, output 4 từ ⇒ chuỗi Hello It's MASK×4, từ cần sinh đầu tiên là "me". Đây đúng là phép tính "từ thứ hai" ở câu 2 ⇒ cùng z và cùng loss.</p>
+<p class='ans'>loss = <b>0.777924</b>.</p>
+<p><b>Làm lại câu 3:</b> soft prompt thay cho cả input, nhưng từ cần sinh giờ là "me" (đọc p(me) ở cùng bảng softmax của soft prompt).</p>
+<p class='ans'>p(me) = 2.807516 / 14.727770 = 0.190627; loss = −LOG₁₀ = <b>0.719815</b> (−LN = 1.657435).</p>
+<h5>Bảng tổng hợp Bài 8</h5><table class="t"><tr><th>Câu</th><th>Chuỗi đầu vào</th><th>z</th><th>Từ cần đoán</th><th>p</th><th>Loss −LOG₁₀</th><th>Loss −LN</th></tr>
+<tr><td>1</td><td>Hello MASK×5</td><td>[0.170783, 0.240533, 0.205717]</td><td>It's</td><td>0.149997</td><td>0.823919</td><td>1.897143</td></tr>
+<tr><td>2 · từ 2</td><td>Hello It's MASK×4</td><td>[0.300450, 0.402567, 0.297650]</td><td>me</td><td>0.166754</td><td>0.777924</td><td>1.791235</td></tr>
+<tr><td>2 · từ 3</td><td>Hello It's me MASK×3</td><td>[0.456517, 0.575567, 0.392450]</td><td>you're</td><td>0.148575</td><td>0.828053</td><td>1.906663</td></tr>
+<tr><td>3</td><td>soft prompt</td><td>[0.290000, 0.330000, 0.880000]</td><td>It's</td><td>0.124315</td><td>0.905476</td><td>2.084935</td></tr>
+<tr><td>4 · câu 1</td><td>Hello It's MASK×4</td><td>[0.300450, 0.402567, 0.297650]</td><td>me</td><td>0.166754</td><td>0.777924</td><td>1.791235</td></tr>
+<tr><td>4 · câu 3</td><td>soft prompt</td><td>[0.290000, 0.330000, 0.880000]</td><td>me</td><td>0.190627</td><td>0.719815</td><td>1.657435</td></tr>
+</table>
+<p class='note'><b>Nhận xét để viết vào bài:</b> so với Bài 7 (z = v/2, loss 0.922333), thêm 4 MASK làm z nhỏ đi 3 lần, các logit gần nhau hơn, phân bố phẳng hơn nên loss lại thấp hơn. Không phải mô hình "hiểu" tốt hơn: phân bố gần đều thì không từ nào bị phạt nặng. Ở mọi bước mô hình vẫn đoán "Hello" (chưa train).</p>
+</section>
+
+<!-- ================= D. TRA CỨU ================= -->
+<h2 id="d" class="pb">D · Bảng tra khi làm bài</h2>
+
+<h3 id="d1">D1 · Quy ước và đáp số các bài trên lớp</h3>
+<p class="note">Mỗi buổi Thầy dùng log khác nhau: <b>đọc đề / file Excel xem dùng LOG(p,2), LOG(p) hay LN(p)</b>. Không chắc thì ghi cả hai.</p>
+<table class="t">
+<tr><th>Bài</th><th>Nội dung</th><th>Quy ước then chốt</th><th>Đáp số</th></tr>
+<tr><td>Buổi 1</td><td>LM ký tự: đếm tần suất, sinh bằng số ngẫu nhiên</td><td>Corpus 42 từ; p(ký tự | toàn bộ tiền tố); xếp khoảng cộng dồn theo xác suất <b>giảm dần</b>; mỗi số (0–100) chọn 1 ký tự, kể cả eos</td><td>3 từ đầu: <b>ello, helo, hello</b> (16 số đầu)</td></tr>
+<tr><td>Buổi 2</td><td>RNN "hello": teacher forcing (TF) và không TF</td><td>h<sub>t</sub> = tanh(Wxh·x + Whh·h<sub>t−1</sub> + b); one-hot h, e, l, o; loss = <b>−LOG(p,2)</b>, cộng dồn</td><td>TF: 2.285440 + 2.708427 = <b>4.993867</b>; không TF: 2.285440 + 2.723743 = <b>5.009183</b></td></tr>
+<tr><td>Buổi 3</td><td>Seq2seq không/có attention, loss 2 từ đầu</td><td>Loss = <b>−LOG(p)</b> (log₁₀); attention: dot product h<sub>dec</sub>·h<sub>enc</sub> → softmax → vector ngữ cảnh</td><td>Không attn: 0.815568 + 1.120891 = <b>1.936460</b> (avg 0.968230); có attn: 1.016722 + 0.428653 = <b>1.445374</b> (avg 0.722687)</td></tr>
+<tr><td>Buổi 4</td><td>Self-attention: z của "Tôi"</td><td>e = hàng của WE; q = WQᵀe, k, v tương tự; Norm_Sc = q·k/√3; softmax; z = Σα·v</td><td>z(Tôi) câu 1 = [<b>0.660384</b>, 1.013781, 0.761776]; câu 2 = [<b>0.802231</b>, 1.150033, 0.813874]; câu 3 bắt đầu <b>0.838882</b></td></tr>
+<tr><td>Buổi 5</td><td>MLM: loss khi che "like"</td><td>Thay từ bằng [MASK] → self-attention như Buổi 4 → logit = Wy·z → softmax; loss <b>−LN</b></td><td>p(like) = 0.000801; loss = <b>7.129062</b></td></tr>
+<tr><td>Bài 6</td><td>BERT [CLS] phân loại cảm xúc</td><td>CLS embedding = [1,1,1,1]; query = CLS; hàng 1 output = positive; −LN</td><td>e<sub>CLS</sub> = [1.584192, 2.074149, 1.314828]; loss = <b>0.821289</b> (nếu hàng 2 = positive: 0.579577)</td></tr>
+<tr><td>Bài 7</td><td>GPT: hard prompt và soft prompt</td><td>Thêm MASK (vector 0) làm chỗ sinh; logit = W<sub>O</sub>ᵀz; −LOG₁₀</td><td>Câu 1: <b>0.922333</b>; câu 2: <b>0.782808</b>; soft prompt: <b>0.905476</b></td></tr>
+<tr><td>Bài 8</td><td>GPT causal mask, last token</td><td>Độ dài luôn 6 (MASK = 0); z của token cuối = Σv/6</td><td>0.823919; 0.777924; 0.828053; soft prompt: 0.905476 (It's), 0.719815 (me)</td></tr>
+</table>
+
+<h3 id="d2">D2 · Công thức Excel hay dùng</h3>
+<table class="t">
+<tr><th>Việc</th><th>Công thức</th><th>Ghi chú</th></tr>
+<tr><td>Nhân ma trận</td><td><code>=MMULT(A1:C4, F1:F3)</code></td><td>Chọn trước vùng kết quả đúng kích thước, gõ xong bấm <b>Ctrl+Shift+Enter</b> (Excel cũ). Số cột A = số hàng B.</td></tr>
+<tr><td>Chuyển vị</td><td><code>=TRANSPOSE(A1:C4)</code>, <code>=MMULT(TRANSPOSE(WQ), e)</code></td><td>Buổi 4: q = WQᵀ·e (WQ 4×3, e 4×1 ⇒ q 3×1).</td></tr>
+<tr><td>Tích vô hướng</td><td><code>=SUMPRODUCT(A1:A3, B1:B3)</code></td><td>q·k không cần MMULT.</td></tr>
+<tr><td>tanh, mũ</td><td><code>=TANH(x)</code>, <code>=EXP(x)</code></td><td>RNN dùng tanh; softmax dùng EXP.</td></tr>
+<tr><td>Softmax</td><td><code>=EXP(B2)/SUM(EXP($B$2:$B$5))</code></td><td>Hoặc làm cột EXP rồi <code>=C2/SUM($C$2:$C$5)</code>. Tổng cột phải = 1.</td></tr>
+<tr><td>Chia √d<sub>k</sub></td><td><code>=B2/SQRT(3)</code></td><td>d<sub>k</sub> = số chiều key.</td></tr>
+<tr><td>Loss</td><td><code>=-LOG(p,2)</code> · <code>=-LOG(p)</code> · <code>=-LN(p)</code></td><td>Lần lượt: bit (Buổi 2), log₁₀ (Buổi 3, 7, 8), ln (Buổi 5, 6). Đổi: ln p = 2.302585·log₁₀ p = 0.693147·log₂ p.</td></tr>
+<tr><td>Argmax</td><td><code>=INDEX(A2:A7, MATCH(MAX(D2:D7), D2:D7, 0))</code></td><td>Từ được đoán.</td></tr>
+<tr><td>Perplexity</td><td><code>=EXP(AVERAGE(loss_ln))</code> hoặc <code>=2^AVERAGE(loss_bit)</code></td><td>Loss phải cùng cơ số với phép mũ.</td></tr>
+</table>
+
+<h3 id="d3">D3 · Khung trả lời câu tự luận</h3>
+<div class="box">
+<p><b>Câu "Tại sao làm X trong lab?"</b> trả lời 3 ý:</p>
+<ol>
+<li><b>X làm gì</b> (1 câu, nêu đúng tên hàm/tham số, kích thước nếu có).</li>
+<li><b>Nếu không làm X thì sao</b> (lỗi gì, kết quả sai thế nào: tràn số, lệch chỉ số, tính loss trên PAD, overfit…).</li>
+<li><b>Liên hệ lý thuyết</b> (công thức hoặc khái niệm ở mục A) + ví dụ số từ lab nếu nhớ.</li>
+</ol>
+<p><b>Câu "So sánh A và B"</b>: lập bảng 3–4 tiêu chí (kiến trúc / mục tiêu train / dùng cho việc gì / ưu nhược), kết bằng một câu "chọn A khi…, B khi…".</p>
+<p><b>Câu tính toán</b>: (1) chép dữ liệu và kích thước; (2) nêu quy ước (log cơ số mấy, có chia √d<sub>k</sub> không, giả định nếu đề thiếu); (3) làm từng bước, khai triển ít nhất một phép nhân đầy đủ; (4) bảng tổng hợp; (5) đáp số + một câu nhận xét (mô hình đoán đúng không, loss cao/thấp nghĩa là gì).</p>
+<p><b>Câu "Cải tiến"</b>: nêu vấn đề quan sát được (số liệu) → nguyên nhân → 2–3 hướng cụ thể (dữ liệu, mô hình, siêu tham số, decoding, độ đo).</p>
+</div>
+<h4>Bảng "lỗi kinh điển ⇒ cách xử lý" (dùng được cho nhiều lab)</h4>
+<table class="t">
+<tr><th>Hiện tượng</th><th>Nguyên nhân</th><th>Cách xử lý trong lab</th></tr>
+<tr><td>Gradient bùng nổ</td><td>Nhân Whh nhiều lần qua thời gian (BPTT)</td><td>Clip gradient (LAB 1: [−5, 5]; PyTorch clip_grad_norm_)</td></tr>
+<tr><td>Gradient tiêu biến, quên xa</td><td>tanh/sigmoid bão hoà, chuỗi dài</td><td>LSTM/GRU, attention, Transformer</td></tr>
+<tr><td>Nút cổ chai seq2seq</td><td>Cả câu nén vào 1 vector</td><td>Attention (LAB 2): mỗi bước giải mã nhìn lại mọi trạng thái encoder</td></tr>
+<tr><td>Loss tính cả PAD</td><td>Độn cho đủ độ dài batch</td><td>ignore_index / labels = −100 (LAB 1.2, 5, 6), padding mask (LAB 3)</td></tr>
+<tr><td>Nhìn trộm tương lai</td><td>Decoder thấy token sau</td><td>Causal mask tam giác (LAB 3, GPT LAB 5)</td></tr>
+<tr><td>Tràn số softmax / log(0)</td><td>e<sup>lớn</sup>, p = 0</td><td>Trừ max; + 1e-15 (LAB 7)</td></tr>
+<tr><td>Overfit tập nhỏ</td><td>Ít dữ liệu, train lâu</td><td>Early stopping, load_best, weight decay, dropout, lr nhỏ</td></tr>
+<tr><td>Bộ nhớ GPU không đủ</td><td>Batch/mô hình lớn</td><td>Gradient accumulation (LAB 5), fp16, Adafactor, LoRA (LAB 7)</td></tr>
+<tr><td>Văn bản dài hơn max_length</td><td>Giới hạn 256/512 token</td><td>Sliding window + doc_stride (LAB 3b), truncation="only_second" (LAB 4.2)</td></tr>
+<tr><td>Sinh lặp, nhàm</td><td>Greedy/beam chọn cực đại</td><td>Sampling, temperature, top-k/top-p, repetition_penalty (LAB 5)</td></tr>
+</table>
+</main>
+<script>
+const rootEl = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) rootEl.setAttribute("data-theme", t); } catch (e) {}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = rootEl.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark"; rootEl.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+const pr = document.getElementById("printBtn");
+if (pr) pr.addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
