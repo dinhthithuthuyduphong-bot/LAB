@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng ôn LLM</title>
+<meta name="description" content="Bản tổng ôn ngắn gọn môn Mô hình ngôn ngữ lớn: từ khoá và công thức của 12 bài lý thuyết, quy ước và đáp số bài tập trên lớp, từ khoá 7 LAB, các bẫy hay gặp.">
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f0efeb; --text:#1d1d1b; --muted:#5d5d58;
+  --border:#dcdad3; --accent:#1f5fae; --accent-soft:#e4edf8; --good:#1d7a46; --good-soft:#e3f3e9;
+  --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04); --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151614; --surface:#1d1f1c; --surface-2:#252824; --text:#e9e8e3; --muted:#a6a59d;
+    --border:#363933; --accent:#7fb0ef; --accent-soft:#1f2d40; --good:#6fcf97; --good-soft:#1c3326;
+    --warn:#f0b75c; --warn-soft:#3a2d16; --bad:#f2948c; --bad-soft:#3a1f1c; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151614; --surface:#1d1f1c; --surface-2:#252824; --text:#e9e8e3; --muted:#a6a59d;
+  --border:#363933; --accent:#7fb0ef; --accent-soft:#1f2d40; --good:#6fcf97; --good-soft:#1c3326;
+  --warn:#f0b75c; --warn-soft:#3a2d16; --bad:#f2948c; --bad-soft:#3a1f1c; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border)}
+.tabs .inner{max-width:1160px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab{padding:6px 14px;border-radius:8px;text-decoration:none;color:var(--text);border:1px solid transparent;font-size:14.5px}
+.tab:hover{border-color:var(--border)}
+.tab.on{background:var(--accent);color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 80px}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow);margin:20px 0 14px}
+header.hero h1{margin:0 0 4px;font-size:24px;line-height:1.3}
+header.hero p{margin:4px 0;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tools input{flex:1 1 260px;min-width:0;font:inherit;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
+.jump a{padding:2px 9px;border:1px solid var(--border);border-radius:999px;text-decoration:none;color:var(--text);background:var(--bg)}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+h2.part{font-size:18px;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 8px;font-size:16.5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h3 .num{color:var(--accent)}
+.card h3 a.more{margin-left:auto;font-size:12.5px;font-weight:400;text-decoration:none;white-space:nowrap}
+.card h3 a.more:hover{text-decoration:underline}
+.kw{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.kw span{font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.f{margin:6px 0;padding:6px 10px;background:var(--surface-2);border-radius:8px;overflow-x:auto}
+.f .lbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:1px}
+.f math[display="block"]{margin:2px 0}
+ul.pts{margin:6px 0 0;padding-left:18px}
+ul.pts li{margin:2px 0}
+.note{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.trap{font-size:13.5px;margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--bad);background:var(--bad-soft);border-radius:0 6px 6px 0}
+.trap b{color:var(--bad)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top;text-align:left}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:600;white-space:nowrap}
+td .ans{color:var(--good);font-weight:600}
+td .warn{color:var(--warn)}
+.traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow)}
+.traps div{font-size:14px;padding-left:14px;position:relative}
+.traps div::before{content:"✗";position:absolute;left:0;color:var(--bad);font-weight:700}
+.hidden{display:none!important}
+.empty{display:none;color:var(--muted);margin:14px 0}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:11;border-radius:999px;box-shadow:var(--shadow)}
+footer{margin-top:30px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);padding-top:12px}
+@media (max-width:860px){
+  .grid,.traps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .wrap{padding:0 16px 70px}
+  .tabs .inner{padding:8px 16px}
+  header.hero{padding:14px 16px}
+  .card{padding:12px 14px}
+}
+@media print{
+  .tabs,.tools,.jump,.theme-toggle,footer,a.more{display:none!important}
+  body{background:#fff;color:#000;font-size:11.5px}
+  .wrap{max-width:none;padding:0}
+  .card,.tablewrap,.traps,header.hero{box-shadow:none;break-inside:avoid}
+  .grid{gap:8px}
+}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Các trang ôn tập">
+  <div class="inner">
+    <a class="tab" href="index.html">Bài giảng &amp; LAB</a>
+    <a class="tab" href="checklist.html">Checklist học tập</a>
+    <a class="tab on" href="tongon.html" aria-current="page">Tổng ôn</a>
+    <a class="tab" href="quiz.html">Trắc nghiệm &amp; tự luận</a>
+  </div>
+</nav>
+<button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">◐ Giao diện</button>
+
+<div class="wrap">
+<header class="hero">
+  <h1>Tổng ôn: từ khoá và công thức</h1>
+  <p>Mỗi thẻ là một bài lý thuyết rút gọn còn từ khoá, công thức và bẫy hay gặp. Bấm "bài giảng →" nếu cần đọc lại kỹ. Cuối trang có quy ước và đáp số bài tập trên lớp, từ khoá 7 LAB.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Lọc nhanh: gõ ví dụ softmax, mask, LoRA, BLEU, −100…" aria-label="Lọc theo từ khoá">
+    <button class="btn" type="button" onclick="window.print()">In / lưu PDF</button>
+  </div>
+  <div class="jump">
+    <a href="#lt">Lý thuyết</a><a href="#bt">Bài tập trên lớp</a><a href="#lab">7 LAB</a><a href="#bay">Bẫy hay gặp</a>
+  </div>
+</header>
+
+<p class="empty" id="empty">Không có mục nào khớp. Thử từ khoá khác.</p>
+<h2 class="part" id="lt">A · Lý thuyết</h2>
+<div class="grid" id="cards">
+
+<section class="card">
+  <h3><span class="num">0</span> Nền tảng toán <a class="more" href="index.html#t0">bài giảng →</a></h3>
+  <div class="kw"><span>vector</span><span>dot product</span><span>cosine</span><span>one-hot</span><span>embedding</span><span>logit</span><span>softmax</span><span>cross-entropy</span><span>gradient descent</span><span>learning rate</span></div>
+  <div class="f"><span class="lbl">Tích vô hướng, cosine</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>b</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="2em"/><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mo>⋅</mo><mi>b</mi></mrow><mrow><mo stretchy="false">∥</mo><mi>a</mi><mo stretchy="false">∥</mo><mtext> </mtext><mo stretchy="false">∥</mo><mi>b</mi><mo stretchy="false">∥</mo></mrow></mfrac><mo>∈</mo><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex"> a\cdot b=\sum_i a_ib_i,\qquad \cos(a,b)=\frac{a\cdot b}{\lVert a\rVert\,\lVert b\rVert}\in[-1,1] </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Softmax (logit → xác suất), cross-entropy</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><msub><mo stretchy="false">)</mo><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mrow><mtext>đ</mtext><mover accent="true"><mtext>a</mtext><mo>ˊ</mo></mover><mtext>p </mtext><mover accent="true"><mtext>a</mtext><mo>ˊ</mo></mover><mtext>n đ</mtext><mover accent="true"><mtext>u</mtext><mo>ˊ</mo></mover><mtext>ng</mtext></mrow><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad \mathcal L=-\log p(\text{đáp án đúng}) </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Gradient descent</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mtext> </mtext><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex"> w\leftarrow w-\eta\,\frac{\partial\mathcal L}{\partial w} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Kích thước: (m×n)·(n) = m. One-hot × ma trận = <b>lấy một cột/hàng</b> (nn.Embedding là bảng tra).</li>
+    <li>Softmax không đổi khi cộng cùng một số vào mọi logit; mọi điểm bằng nhau thì chia đều.</li>
+    <li>tanh ∈ (−1, 1); σ ∈ (0, 1). PyTorch: <code>zero_grad()</code> → <code>backward()</code> → <code>step()</code>.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">1</span> Mô hình ngôn ngữ và cách sinh <a class="more" href="index.html#t1">bài giảng →</a></h3>
+  <div class="kw"><span>chain rule</span><span>n-gram</span><span>smoothing</span><span>autoregressive</span><span>greedy</span><span>sampling</span><span>temperature</span><span>top-k</span><span>top-p</span><span>beam search</span><span>repetition penalty</span></div>
+  <div class="f"><span class="lbl">Xác suất cả câu</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>w</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∏</mo><mi>t</mi></munder><mi>P</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>w</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> P(w_1,\dots,w_n)=\prod_t P(w_t\mid w_1,\dots,w_{t-1}) </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Bigram bằng đếm; Laplace (V = cỡ từ điển)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>≈</mo><mfrac><mrow><mi>C</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>w</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mi>C</mi><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>P</mi><mo>=</mo><mfrac><mrow><mi>C</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo>+</mo><mi>V</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex"> P(w_t\mid w_{t-1})\approx\frac{C(w_{t-1},w_t)}{C(w_{t-1})},\qquad P=\frac{C+1}{N+V} </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Temperature</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><mi>T</mi></mrow></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mi mathvariant="normal">/</mi><mi>T</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex"> p_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>T → 0 ≈ greedy; T lớn → phân bố phẳng, "liều" hơn.</li>
+    <li>Top-k: giữ k từ cao nhất. Top-p: giữ ít từ nhất có tổng ≥ p, rồi chuẩn hoá lại.</li>
+    <li>Beam search: giữ B câu dở dang tốt nhất theo tổng log-xác suất.</li>
+    <li>Hạn chế của n-gram: chưa gặp → xác suất 0; không nhớ xa.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">2</span> RNN, GRU, LSTM <a class="more" href="index.html#t2">bài giảng →</a></h3>
+  <div class="kw"><span>hidden state</span><span>weight sharing</span><span>teacher forcing</span><span>exposure bias</span><span>vanishing gradient</span><span>exploding gradient</span><span>gradient clipping</span><span>gate</span></div>
+  <div class="f"><span class="lbl">Một bước RNN (h₀ = 0)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>x</mi><mi>h</mi></mrow></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>h</mi></mrow></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>y</mi></mrow></msub><msub><mi>h</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b),\qquad \hat y_t=\operatorname{softmax}(W_{hy}h_t) </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Cổng cập nhật (GRU/LSTM)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mo>⋯</mo><mtext> </mtext><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Γ</mi><mi>u</mi></msub><mo>⊙</mo><msub><mover accent="true"><mi>c</mi><mo>~</mo></mover><mi>t</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi mathvariant="normal">Γ</mi><mi>u</mi></msub><mo stretchy="false">)</mo><mo>⊙</mo><msub><mi>c</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex"> \Gamma=\sigma(\cdots),\qquad c_t=\Gamma_u\odot\tilde c_t+(1-\Gamma_u)\odot c_{t-1} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li><b>Teacher forcing</b>: đầu vào bước sau = ký tự thật. <b>Non-teacher forcing</b>: = ký tự vừa đoán. Nhãn luôn là ký tự thật.</li>
+    <li>GRU: 2 cổng (Γ<sub>u</sub>, Γ<sub>r</sub>). LSTM: 3 cổng (Γ<sub>f</sub>, Γ<sub>u</sub>, Γ<sub>o</sub>), ô nhớ c<sub>t</sub>, <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Γ</mi><mi>o</mi></msub><mo>⊙</mo><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h_t=\Gamma_o\odot\tanh(c_t)</annotation></semantics></math></span>.</li>
+    <li>Clipping chữa bùng nổ, <b>không</b> chữa tắt dần (cần GRU/LSTM/Transformer).</li>
+    <li>Kiểu bài toán: many-to-one, one-to-many, many-to-many cùng / khác độ dài.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">3</span> Seq2seq và attention <a class="more" href="index.html#t3">bài giảng →</a></h3>
+  <div class="kw"><span>encoder</span><span>decoder</span><span>context vector</span><span>bottleneck</span><span>dot-product (Luong)</span><span>additive (Bahdanau)</span><span>alignment heatmap</span></div>
+  <div class="f"><span class="lbl">Ba bước attention (s = trạng thái decoder, hᵢ = trạng thái encoder)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mo>⋅</mo><msub><mi>h</mi><mi>i</mi></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>e</mi><mi>i</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>e</mi><mi>j</mi></msub></msup></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>c</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>h</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex"> e_i=s\cdot h_i,\qquad \alpha_i=\frac{e^{e_i}}{\sum_j e^{e_j}},\qquad c=\sum_i\alpha_i h_i </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Đầu ra dùng [s; c], nên ma trận ra có số cột gấp đôi</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>y</mi></mrow></msub><mo stretchy="false">[</mo><mi>s</mi><mo separator="true">;</mo><mi>c</mi><mo stretchy="false">]</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex"> \hat y=\operatorname{softmax}\big(W_{hy}[s;c]\big) </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Additive (LAB 2)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>score</mtext><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msup><mi>w</mi><mi mathvariant="normal">⊤</mi></msup><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mi>q</mi></msub><mi>s</mi><mo>+</mo><msub><mi>W</mi><mi>k</mi></msub><msub><mi>h</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \text{score}(s,h_i)=w^\top\tanh(W_q s+W_k h_i+b) </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Không attention: mọi thông tin nén vào một vector cuối → nút thắt cổ chai.</li>
+    <li>Query = trạng thái decoder; key = value = các h<sub>i</sub> của encoder.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">4</span> Transformer và self-attention <a class="more" href="index.html#t4">bài giảng →</a></h3>
+  <div class="kw"><span>Q, K, V</span><span>scaled dot-product</span><span>contextual embedding</span><span>positional encoding</span><span>multi-head</span><span>residual</span><span>LayerNorm</span><span>feed-forward</span><span>cross-attention</span><span>memory</span></div>
+  <div class="f"><span class="lbl">Ba vai của mỗi token</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><msub><mi>e</mi><mi>i</mi></msub><msub><mi>W</mi><mi>Q</mi></msub><mo separator="true">,</mo><mspace width="1em"/><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><msub><mi>e</mi><mi>i</mi></msub><msub><mi>W</mi><mi>K</mi></msub><mo separator="true">,</mo><mspace width="1em"/><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>e</mi><mi>i</mi></msub><msub><mi>W</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex"> q_i=e_iW_Q,\quad k_i=e_iW_K,\quad v_i=e_iW_V </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Self-attention</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Q</mi><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex"> \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Positional encoding</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></msub><mo>=</mo><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><mn>1000</mn><msup><mn>0</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msub><mo>=</mo><mi>cos</mi><mo>⁡</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><mn>1000</mn><msup><mn>0</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><mi>d</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex"> PE_{(pos,2i)}=\sin\frac{pos}{10000^{2i/d}},\qquad PE_{(pos,2i+1)}=\cos\frac{pos}{10000^{2i/d}} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Chia √d<sub>k</sub> để softmax không bão hoà (gradient ≈ 0).</li>
+    <li>Multi-head: <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>d</mi><mrow><mi>m</mi><mi>o</mi><mi>d</mi><mi>e</mi><mi>l</mi></mrow></msub><mi mathvariant="normal">/</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">d_k=d_{model}/h</annotation></semantics></math></span> (LAB 3: 256/8 = 32), nối kết quả các head.</li>
+    <li>Không có PE thì đổi thứ tự từ không đổi vector của từng từ.</li>
+    <li>Cross-attention: Q từ decoder, K và V từ encoder (memory).</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">5</span> Attention mask <a class="more" href="index.html#t5">bài giảng →</a></h3>
+  <div class="kw"><span>causal mask</span><span>padding mask</span><span>[PAD]</span><span>−∞ / −10000</span><span>key_padding_mask</span><span>attention_mask</span></div>
+  <div class="f"><span class="lbl">Cộng M trước softmax</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mtext>điểm</mtext><mrow><mi>i</mi><mi>j</mi></mrow><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>được nh</mtext><mover accent="true"><mtext>ı</mtext><mo>ˋ</mo></mover><mtext>n</mtext></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>bị c</mtext><mover accent="true"><mover accent="true"><mtext>a</mtext><mo>ˆ</mo></mover><mo>ˊ</mo></mover><mtext>m</mtext></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex"> \text{điểm}&#x27;_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}+M_{ij},\qquad M_{ij}=\begin{cases}0 &amp; \text{được nhìn}\\ -\infty &amp; \text{bị cấm}\end{cases} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Causal: vị trí i chỉ nhìn j ≤ i. Padding: không ai nhìn [PAD]. Bị cấm nếu vi phạm <b>một trong hai</b>.</li>
+    <li>Hằng số: bài báo gốc −∞; BERT −10000; GPT-1 −1e9; GPT-2 −1e10.</li>
+    <li>Token [MASK] (che nội dung, vẫn tham gia attention) ≠ attention mask (cấm nhìn, trọng số 0).</li>
+    <li>PyTorch <code>key_padding_mask</code>: True = che. HuggingFace <code>attention_mask</code>: 1 = token thật, 0 = PAD.</li>
+    <li><code>generate_square_subsequent_mask(n)</code>: 0 ở và dưới đường chéo, −∞ phía trên.</li>
+  </ul>
+  <p class="trap"><b>Bẫy:</b> đặt điểm bằng 0 không phải là che, vì e⁰ = 1 vẫn được cộng vào mẫu số.</p>
+</section>
+
+<section class="card">
+  <h3><span class="num">6</span> BERT (encoder-only) <a class="more" href="index.html#t6">bài giảng →</a></h3>
+  <div class="kw"><span>bidirectional</span><span>MLM</span><span>15% · 80/10/10</span><span>[CLS]</span><span>[SEP]</span><span>WordPiece / BPE</span><span>pre-training</span><span>fine-tuning</span><span>span QA</span></div>
+  <div class="f"><span class="lbl">Loss MLM: chỉ tính ở chỗ bị che</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mrow><mi>M</mi><mi>L</mi><mi>M</mi></mrow></msub><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mrow><mtext>ch</mtext><mover accent="true"><mover accent="true"><mtext>o</mtext><mo>ˆ</mo></mover><mo>˜</mo></mover><mtext> che</mtext></mrow></mrow></munder><mi>log</mi><mo>⁡</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mrow><mtext>từ g</mtext><mover accent="true"><mover accent="true"><mtext>o</mtext><mo>ˆ</mo></mover><mo>ˊ</mo></mover><mtext>c</mtext></mrow><mi>i</mi></msub><mo>∣</mo><mrow><mtext>c</mtext><mover accent="true"><mtext>a</mtext><mo>ˆ</mo></mover><mtext>u đ</mtext><mover accent="true"><mtext>a</mtext><mo>˜</mo></mover><mtext> che</mtext></mrow><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \mathcal L_{MLM}=-\sum_{i\in\text{chỗ che}}\log P(\text{từ gốc}_i\mid\text{câu đã che}) </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">QA trích đoạn: mỗi token có điểm start và end</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mtext>start</mtext><mo stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false">(</mo><mtext>end</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \mathcal L=\mathrm{CE}(\text{start})+\mathrm{CE}(\text{end}) </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Chọn ~15% token; trong đó 80% → [MASK], 10% → từ ngẫu nhiên, 10% giữ nguyên.</li>
+    <li>Đầu vào = embedding từ + vị trí + câu A/B. Phân loại: lớp nhỏ trên vector [CLS].</li>
+    <li>QA: <code>[CLS] câu hỏi [SEP] đoạn văn [SEP]</code>. Kiểm tra chính tả: che từng từ, xác suất từ gốc thấp → nghi lỗi.</li>
+    <li>Không cần causal mask (chỉ padding mask). Không trực tiếp sinh câu mới.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">7</span> GPT (decoder-only) <a class="more" href="index.html#t7">bài giảng →</a></h3>
+  <div class="kw"><span>causal LM</span><span>next-token prediction</span><span>instruction tuning</span><span>hard prompt</span><span>soft prompt</span><span>labels = input_ids</span><span>−100</span></div>
+  <div class="f"><span class="lbl">Loss mô hình ngôn ngữ</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>t</mi></munder><mi>log</mi><mo>⁡</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> \mathcal L=-\sum_t\log P(x_t\mid x_1,\dots,x_{t-1}) </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Một câu dài n cho n−1 bài "đoán từ kế", học trong một lượt nhờ causal mask.</li>
+    <li>Pre-training: hàng trăm tỉ từ. Fine-tuning: vài nghìn đến vài chục nghìn từ. Instruction tuning: cặp (chỉ dẫn → đáp ứng).</li>
+    <li>Hard prompt: token thật. Soft prompt: vector học bằng gradient, mô hình đóng băng (một kiểu PEFT).</li>
+    <li>HF: <code>labels = input_ids</code>, mô hình tự lệch nhãn; PAD đặt −100 để bỏ qua.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">8</span> BART / BARTpho và optimizer <a class="more" href="index.html#t8">bài giảng →</a></h3>
+  <div class="kw"><span>encoder–decoder</span><span>denoising</span><span>text infilling</span><span>sentence permutation</span><span>text_target</span><span>DataCollatorForSeq2Seq</span><span>predict_with_generate</span><span>RMSprop</span><span>AdamW</span><span>Adafactor</span></div>
+  <div class="f"><span class="lbl">RMSprop (v = trung bình trượt của g²)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mtext> </mtext><mfrac><mi>g</mi><mrow><msqrt><mi>v</mi></msqrt><mo>+</mo><mi>ϵ</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex"> w\leftarrow w-\eta\,\frac{g}{\sqrt{v}+\epsilon} </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">AdamW: thêm quán tính m, weight decay tách riêng</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">(</mo><mfrac><mover accent="true"><mi>m</mi><mo>^</mo></mover><mrow><msqrt><mover accent="true"><mi>v</mi><mo>^</mo></mover></msqrt><mo>+</mo><mi>ϵ</mi></mrow></mfrac><mo>+</mo><mi>λ</mi><mi>w</mi><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">)</mo></mrow><annotation encoding="application/x-tex"> w\leftarrow w-\eta\Big(\frac{\hat m}{\sqrt{\hat v}+\epsilon}+\lambda w\Big) </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Encoder hai chiều (như BERT) + decoder tự hồi quy (như GPT). Học khôi phục văn bản bị làm hỏng: che, xoá, che đoạn, đảo câu.</li>
+    <li>Fine-tune: <code>tokenizer(src, text_target=tgt)</code> → labels; PAD trong labels → −100; collator dịch nhãn sang phải làm đầu vào decoder (teacher forcing).</li>
+    <li>Adafactor: chỉ lưu thống kê theo hàng và cột → tiết kiệm bộ nhớ.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">9</span> Phân rã ma trận, PEFT, LoRA <a class="more" href="index.html#t9">bài giảng →</a></h3>
+  <div class="kw"><span>full fine-tuning</span><span>catastrophic forgetting</span><span>PEFT</span><span>Adapter</span><span>Prefix tuning</span><span>BitFit</span><span>LoRA</span><span>QLoRA</span><span>low rank</span><span>SVD</span></div>
+  <div class="f"><span class="lbl">LoRA: W₀ đóng băng, chỉ học B, A</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mfrac><mi>α</mi><mi>r</mi></mfrac><mi>B</mi><mi>A</mi><mo separator="true">,</mo><mspace width="2em"/><mi>B</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>d</mi><mo>×</mo><mi>r</mi></mrow></msup><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>r</mi><mo>×</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex"> W=W_0+\frac{\alpha}{r}BA,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k} </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Số tham số; SVD hạng r</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>d</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mtext> so với </mtext><mi>d</mi><mi>k</mi><mo separator="true">,</mo><mspace width="2em"/><mi>W</mi><mo>≈</mo><msub><mi>U</mi><mi>r</mi></msub><msub><mi mathvariant="normal">Σ</mi><mi>r</mi></msub><msubsup><mi>V</mi><mi>r</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow><annotation encoding="application/x-tex"> r(d+k)\ \text{so với}\ dk,\qquad W\approx U_r\Sigma_rV_r^\top </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Khởi tạo A ngẫu nhiên, B = 0 → lúc đầu ΔW = 0. Học xong gộp vào W₀ → không tăng độ trễ.</li>
+    <li>d = k = 4096, r = 8: 65 536 so với 16 777 216. Lớp 768×768, r = 4: 6 144 (≈ 1,04%).</li>
+    <li>LAB 7 phân rã cả W rồi sửa A, B; LoRA giữ W₀ và chỉ học phần cộng thêm BA.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h3><span class="num">10</span> Loss và độ đo <a class="more" href="index.html#t10">bài giảng →</a></h3>
+  <div class="kw"><span>log₂ / ln / log₁₀</span><span>perplexity</span><span>BLEU</span><span>brevity penalty</span><span>ROUGE-L</span><span>Jaccard</span><span>EM</span><span>F1</span><span>chrF</span></div>
+  <div class="f"><span class="lbl">Đổi cơ số; perplexity</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mi>p</mi></mrow><mrow><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>p</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>⁡</mo><mi>p</mi></mrow><mrow><mi>ln</mi><mo>⁡</mo><mn>10</mn></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">L</mi></mrow><mo>=</mo><msup><mi>e</mi><msub><mover accent="true"><mi mathvariant="script">L</mi><mo stretchy="true">‾</mo></mover><mi>ln</mi><mo>⁡</mo></msub></msup><mo>=</mo><msup><mn>2</mn><msub><mover accent="true"><mi mathvariant="script">L</mi><mo stretchy="true">‾</mo></mover><mtext>bit</mtext></msub></msup></mrow><annotation encoding="application/x-tex"> \log_2p=\frac{\ln p}{\ln 2},\quad \log_{10}p=\frac{\ln p}{\ln 10},\qquad \mathrm{PPL}=e^{\overline{\mathcal L}_{\ln}}=2^{\overline{\mathcal L}_{\text{bit}}} </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">BLEU unigram (c = độ dài câu sinh, r = độ dài đáp án)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>⋅</mo><msub><mi>p</mi><mn>1</mn></msub><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>c</mi><mo>&gt;</mo><mi>r</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msup><mi>e</mi><mrow><mtext> </mtext><mn>1</mn><mo>−</mo><mi>r</mi><mi mathvariant="normal">/</mi><mi>c</mi></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>c</mi><mo>≤</mo><mi>r</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex"> \mathrm{BLEU}=\mathrm{BP}\cdot p_1,\qquad \mathrm{BP}=\begin{cases}1 &amp; c&gt;r\\ e^{\,1-r/c} &amp; c\le r\end{cases} </annotation></semantics></math></span></div>
+  <div class="f"><span class="lbl">Jaccard; F1 (EM = 1 khi khớp hoàn toàn)</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>J</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∩</mo><mi>B</mi><mi mathvariant="normal">∣</mi></mrow><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∪</mo><mi>B</mi><mi mathvariant="normal">∣</mi></mrow></mfrac><mo separator="true">,</mo><mspace width="2em"/><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex"> J=\frac{|A\cap B|}{|A\cup B|},\qquad F_1=\frac{2PR}{P+R} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>ROUGE-L: dựa trên chuỗi con chung dài nhất (LCS): P = LCS/|sinh|, R = LCS/|đáp án|.</li>
+    <li>chrF: đếm trùng theo ký tự → công bằng hơn với câu rất ngắn (LAB 6).</li>
+    <li>Ví dụ: đáp án "Thủ tướng", dự đoán "chức Thủ tướng": EM = 0, F1 = 0.8.</li>
+  </ul>
+  <p class="trap"><b>Bẫy:</b> <code>CrossEntropyLoss</code> nhận logit; đưa xác suất đã softmax vào là softmax hai lần.</p>
+</section>
+
+<section class="card">
+  <h3><span class="num">11</span> RAG <a class="more" href="index.html#t11">bài giảng →</a></h3>
+  <div class="kw"><span>chunking</span><span>embedding</span><span>vector DB (FAISS)</span><span>top-k</span><span>hybrid search</span><span>BM25</span><span>reranking</span><span>cross-encoder</span><span>HyDE</span><span>hallucination</span></div>
+  <div class="f"><span class="lbl">Đánh giá phần tìm kiếm</span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>P@</mtext><mi>k</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">#</mi><mrow><mtext>đ</mtext><mover accent="true"><mtext>u</mtext><mo>ˊ</mo></mover><mtext>ng trong top-</mtext></mrow><mi>k</mi></mrow><mi>k</mi></mfrac><mo separator="true">,</mo><mspace width="1em"/><mtext>R@</mtext><mi>k</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">#</mi><mrow><mtext>đ</mtext><mover accent="true"><mtext>u</mtext><mo>ˊ</mo></mover><mtext>ng trong top-</mtext></mrow><mi>k</mi></mrow><mrow><mi mathvariant="normal">#</mi><mrow><mtext>đ</mtext><mover accent="true"><mtext>u</mtext><mo>ˊ</mo></mover><mtext>ng trong kho</mtext></mrow></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">R</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi mathvariant="normal">∣</mi><mi>Q</mi><mi mathvariant="normal">∣</mi></mrow></mfrac><munder><mo>∑</mo><mi>q</mi></munder><mfrac><mn>1</mn><msub><mtext>rank</mtext><mi>q</mi></msub></mfrac></mrow><annotation encoding="application/x-tex"> \text{P@}k=\frac{\#\text{đúng trong top-}k}{k},\quad \text{R@}k=\frac{\#\text{đúng trong top-}k}{\#\text{đúng trong kho}},\quad \mathrm{MRR}=\frac1{|Q|}\sum_q\frac1{\text{rank}_q} </annotation></semantics></math></span></div>
+  <ul class="pts">
+    <li>Đường ống: chunk → embed → lưu vector → tìm top-k (cosine) → ghép prompt → LLM sinh câu trả lời.</li>
+    <li>Vì sao cần: kiến thức đóng băng, bịa đặt, không biết dữ liệu riêng.</li>
+    <li>Hay hỏng: precision thấp, recall thấp, bịa đặt, lạc đề.</li>
+    <li>Cải tiến: chunking, hybrid (dense + BM25), reranking (bi-encoder lọc, cross-encoder xếp lại), HyDE, metadata filter, fine-tuning, agent.</li>
+  </ul>
+</section>
+
+</div>
+
+<h2 class="part" id="bt">B · Bài tập trên lớp: quy ước và đáp số</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Bài</th><th>Quy ước phải nhớ</th><th>Đáp số</th></tr></thead>
+<tbody>
+<tr><td class="k"><a href="index.html#ex1">Buổi 1</a> LM đếm</td><td>Điều kiện trên cả <b>tiền tố</b> (không phải bigram). Xếp ký tự theo xác suất giảm dần; x ≤ ngưỡng → ký tự đầu. Mỗi số dùng đúng 1 lần, kể cả khi 100%.</td><td><span class="ans">ello, helo, hello</span> (16 số đầu)</td></tr>
+<tr><td class="k"><a href="index.html#ex2">Buổi 2</a> RNN</td><td>Loss <b>−log₂</b>. h₀ = 0. Non-teacher forcing: x₂ = ký tự vừa đoán (h), nhãn vẫn là "l".</td><td>TF: sinh "h","h", loss <span class="ans">4.993867</span>. NTF: đầu ra 2 là "h", loss <span class="ans">5.009183</span></td></tr>
+<tr><td class="k"><a href="index.html#ex3">Buổi 3</a> Seq2seq</td><td>Loss <b>−log₁₀</b>. START = vector 0. Từ 1 dùng h₆, từ 2 dùng h₇. Ghép [h; c], why 6×3 → 6×6.</td><td>Không attention <span class="ans">1.936460</span>; có attention <span class="ans">1.445374</span></td></tr>
+<tr><td class="k"><a href="index.html#ex4">Buổi 4</a> Self-attention</td><td>q, k, v = e·W. Chia √3. Softmax chỉ trên từ có trong câu; "vừa" xuất hiện 2 lần thì cộng 2 lần.</td><td>z(Tôi) câu 1 = <span class="ans">[0.660384, 1.013781, 0.761776]</span>; e(Tôi) giống nhau, z khác nhau</td></tr>
+<tr><td class="k"><a href="index.html#ex5">Buổi 5</a> MLM</td><td>Loss <b>−ln</b>. [MASK] = one-hot <b>toàn 1</b> → e = tổng các hàng WE. Từ điển 5 từ của cả 3 câu.</td><td>p(like) = 0.000801, loss <span class="ans">7.129062</span></td></tr>
+<tr><td class="k"><a href="index.html#ex6">Bài 6</a> [CLS]</td><td>CLS = [1, 1, 1, 1]; query là CLS. <span class="warn">Giả thiết</span>: hàng 1 = positive. Loss −ln.</td><td>e<sub>CLS</sub> = [1.584192, 2.074149, 1.314828]; loss <span class="ans">0.821289</span></td></tr>
+<tr><td class="k"><a href="index.html#ex7">Bài 7</a> BK-GPT</td><td>Theo bài giải mẫu (của học viên): MASK = <b>vector 0</b> → q = 0, trọng số chia đều. Số trong bài là <b>−log₁₀</b>.</td><td>Câu 1 <span class="ans">0.922333</span>; câu 2 <span class="ans">0.782808</span>; soft prompt <span class="ans">0.905476</span></td></tr>
+<tr><td class="k"><a href="index.html#ex8">Bài 8</a> Causal</td><td><span class="warn">Giả thiết</span>: MASK = 0, thay MASK đầu bằng từ vừa sinh, log₁₀. Token cuối nhìn cả 6 vị trí → z = Σv/6.</td><td>Câu 1 <span class="ans">0.823919</span>; từ 2 <span class="ans">0.777924</span>; từ 3 <span class="ans">0.828053</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="part" id="lab">C · 7 LAB: từ khoá đọc code</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>LAB</th><th>Mô hình và dữ liệu</th><th>Từ khoá, con số cần nhớ</th></tr></thead>
+<tbody>
+<tr><td class="k"><a href="index.html#lab1">1</a> RNN</td><td>1.1 RNN numpy, <code>dinos.txt</code> (1 536 tên, 27 ký tự). 1.2 <code>nn.LSTM</code> 2 tầng, họ người Đức.</td><td>Y = X dịch trái 1 ô; "\n" (1.1) và "$" (1.2) là dấu kết thúc; clip gradient [−5, 5]; sinh bằng <code>np.random.choice(range(V), p=y)</code></td></tr>
+<tr><td class="k"><a href="index.html#lab2">2</a> Seq2seq</td><td>GRU encoder + decoder (hidden 256), có/không <code>AdditiveAttention</code>; Anh → Catalan.</td><td>SOS = 0, EOS = 1; SGD lr 0.01; <code>NLLLoss</code>; teacher forcing khi train, greedy khi đánh giá; BLEU smoothing method4; heatmap attention</td></tr>
+<tr><td class="k"><a href="index.html#lab3">3</a> Transformer</td><td>3a <code>nn.Transformer</code> dịch máy; 3b encoder QA trên UIT-ViQuAD 2.0; 3c fine-tune MarianMT <code>opus-mt-en-vi</code>.</td><td>d<sub>model</sub> 256, 3+3 lớp, 8 head, FF 512; <code>batch_first=False</code>; decoder vào y₀…y₆₂, nhãn y₁…y₆₃; causal + padding mask; start/end logits; <code>num_beams=5</code></td></tr>
+<tr><td class="k"><a href="index.html#lab4">4</a> PhoBERT</td><td>4.1 kiểm tra chính tả bằng đầu MLM (không train); 4.2 <code>AutoModelForQuestionAnswering</code> trên ViWikiQA.</td><td>Che từng từ bằng &lt;mask&gt;; xác suất từ gốc dưới ngưỡng → lỗi, gợi ý từ top-10; ngưỡng đổi recall/precision; EM, F1</td></tr>
+<tr><td class="k"><a href="index.html#lab5">5</a> GPT-2</td><td><code>NlpHUST/gpt2-vietnamese</code>, thơ lục bát Truyện Kiều (1 626 cặp).</td><td>Token <code>&lt;KIEU&gt;&lt;LB&gt;…&lt;/LB&gt;</code>; <code>labels = input_ids</code>; lr 5e-5, cosine, warmup 100; PPL = exp(eval_loss); T = 0.9, top_p 0.95, repetition_penalty 1.15; kiểm tra 6–8 âm tiết</td></tr>
+<tr><td class="k"><a href="index.html#lab6">6</a> BARTpho</td><td><code>FiveC/BartTay</code>, Tày → Việt.</td><td>Seq2SeqTrainer lr 2e-5, batch 16, 5 epoch, early stopping; max 128 token; PAD → −100; sacreBLEU + chrF; so sánh AdamW / Adafactor / RMSprop</td></tr>
+<tr><td class="k"><a href="index.html#lab7">7</a> SVD</td><td>W 400×10 của bộ nhận dạng chữ số 20×20.</td><td>SVD hạng 3: A = U₃Σ₃ (400×3), B = V₃ᵀ (3×10) → 1 230 tham số thay 4 000; A' = A + ΔA, B' = B + ΔB; p(số 4) 7,06% → 20,59%; loss 2,6514 → 1,5804</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="part" id="bay">D · Bẫy hay gặp</h2>
+<div class="traps">
+  <div>Dùng sai cơ số log: Buổi 2 log₂, Buổi 3 và bài GPT log₁₀, Buổi 5 và PyTorch ln.</div>
+  <div>Non-teacher forcing lấy nhãn bằng ký tự dự đoán (nhãn luôn là ký tự thật).</div>
+  <div>Buổi 1 bỏ qua số ngẫu nhiên khi xác suất 100%, hoặc xếp khoảng theo bảng chữ cái.</div>
+  <div>Buổi 3 dùng h₇ cho từ thứ nhất, hoặc đưa "b" vào ngay bước đầu decoder.</div>
+  <div>Quên chia √d<sub>k</sub>, hoặc softmax trên cả từ điển thay vì các từ trong câu.</div>
+  <div>Lẫn hai quy ước [MASK]: Buổi 5 toàn 1, bài giải mẫu GPT vector 0.</div>
+  <div>"Che" bằng cách đặt điểm = 0 (phải cộng −∞).</div>
+  <div>Lẫn mask PyTorch (True = che) với HuggingFace (1 = được nhìn).</div>
+  <div>Cho rằng BERT cần causal mask, hoặc BERT tự sinh được câu.</div>
+  <div>Cho rằng gradient clipping chữa được vanishing gradient.</div>
+  <div>Đưa xác suất đã softmax vào <code>CrossEntropyLoss</code>.</div>
+  <div>Lẫn LAB 7 (phân rã cả W) với LoRA (giữ W₀, học thêm BA).</div>
+</div>
+
+<footer>Rút gọn từ trang Bài giảng &amp; LAB của cùng bộ ôn tập. Số liệu bài 6 và bài 8 được tính bằng chương trình với giả thiết ghi trong bảng, vì chưa có lời giải trên lớp.</footer>
+</div>
+
+<script>
+const rootEl = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) rootEl.setAttribute("data-theme", t); } catch (e) {}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = rootEl.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark"; rootEl.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+
+/* Lọc: ẩn thẻ và hàng bảng không chứa từ khoá (không phân biệt hoa thường, bỏ dấu) */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const targets = [...document.querySelectorAll("#cards .card, tbody tr, .traps div")];
+const texts = targets.map(el => norm(el.textContent));
+document.getElementById("q").addEventListener("input", e => {
+  const q = norm(e.target.value.trim());
+  let shown = 0;
+  targets.forEach((el, i) => {
+    const hit = !q || texts[i].includes(q);
+    el.classList.toggle("hidden", !hit);
+    if (hit) shown++;
+  });
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+});
+</script>
+</body>
+</html>

@@ -15,6 +15,7 @@ const pages = {
   "index.html": ["index_01_head", "index_02_theory_a", "index_03_theory_b", "index_034_theory_c", "index_035_ex_a", "index_036_ex_b", "index_04_labs_a", "index_05_labs_b", "index_06_script"],
   "quiz.html": ["quiz_01_head", "quiz_02_mcq", "quiz_03_essay", "quiz_04_script"],
   "checklist.html": ["checklist_01"],
+  "tongon.html": ["tongon_01"],
 };
 
 const decode = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
