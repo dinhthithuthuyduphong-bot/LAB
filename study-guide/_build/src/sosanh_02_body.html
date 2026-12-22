@@ -1,0 +1,329 @@
+<h1>Câu hỏi so sánh · Mô hình ngôn ngữ lớn (CO5317)</h1>
+<p class="note">In kèm tài liệu phòng thi. Mỗi mục có: <b>đề có thể hỏi</b> (cách người ra đề diễn đạt), <b>bảng tiêu chí</b>, <b>câu chốt</b> và chỗ liên hệ (mục A, LAB, Buổi trong tài liệu phòng thi).</p>
+<h2 id="dang">Đóng vai người ra đề: các kiểu câu so sánh</h2>
+<table class="t"><tr><th>Kiểu đề</th><th>Ví dụ</th><th>Cách trả lời</th></tr>
+<tr><td>1. So sánh A và B</td><td>So sánh BERT và GPT.</td><td>1 câu định nghĩa mỗi bên → bảng 4–6 tiêu chí → điểm giống → câu chốt “chọn A khi…, B khi…”.</td></tr>
+<tr><td>2. A khác B ở đâu, khi nào dùng cái nào</td><td>Khi nào dùng beam search thay sampling?</td><td>Nêu khác biệt cốt lõi (1–2 tiêu chí) → tình huống cụ thể cho mỗi bên → ví dụ LAB.</td></tr>
+<tr><td>3. Ý nghĩa / vai trò của X; nếu bỏ X</td><td>Ý nghĩa của chia √d<sub>k</sub>? Bỏ positional encoding thì sao?</td><td>X làm gì → có X và không có X khác nhau thế nào (so sánh 2 trạng thái) → lý thuyết.</td></tr>
+<tr><td>4. Công dụng của X và Y khác nhau thế nào</td><td>attention_mask và labels −100 khác gì nhau?</td><td>Nói rõ mỗi cái tác động ở đâu (attention / loss / dữ liệu) và bỏ qua cái gì.</td></tr>
+<tr><td>5. Giải thích chênh lệch kết quả</td><td>Vì sao LAB 3b chỉ EM 1,25% còn LAB 4.2 được 68,67%?</td><td>Lập bảng điểm khác nhau giữa 2 thí nghiệm → chỉ ra yếu tố quyết định → kết luận.</td></tr>
+<tr><td>6. Ưu, nhược của A so với B</td><td>Ưu nhược của LoRA so với full fine-tune.</td><td>Hai cột ưu/nhược; mỗi ý gắn tiêu chí đo được (tham số, bộ nhớ, chất lượng, tốc độ).</td></tr>
+<tr><td>7. Tình huống: chọn A hay B</td><td>Chatbot tra quy chế trường: RAG hay fine-tune?</td><td>Phân tích yêu cầu (dữ liệu, cập nhật, chi phí, độ tin cậy) → chọn → nêu hạn chế của lựa chọn.</td></tr>
+<tr><td>8. Đúng / sai, giải thích</td><td>“Transformer luôn tốt hơn RNN.”</td><td>Sai/đúng một phần → điều kiện đúng → phản ví dụ (chuỗi rất dài, ít dữ liệu, thiết bị yếu).</td></tr>
+</table>
+<p class="note"><b>Tiêu chí gợi ý.</b> Mô hình: kiến trúc, hướng nhìn, mục tiêu pretrain, đầu ra, chi phí, ứng dụng. Phương pháp huấn luyện: tham số được cập nhật, bộ nhớ, dữ liệu cần, tốc độ, rủi ro. Thành phần: tác động ở đâu, bỏ đi thì sao. Độ đo: đo gì, đơn vị, cao hay thấp là tốt, điểm yếu.</p>
+<div class="toc box"><b>Mục lục</b>
+<br><b><a href="#p1">I · Kiến trúc mô hình</a></b><br><a href="#s1">n-gram LM vs LM nơ-ron (RNN)</a><span class="pg" data-id="s1"></span> · <a href="#s2">RNN vs LSTM vs GRU</a><span class="pg" data-id="s2"></span> · <a href="#s3">Seq2seq không attention vs có attention</a><span class="pg" data-id="s3"></span> · <a href="#s4">Additive (Bahdanau) vs dot (Luong) vs scaled dot-product</a><span class="pg" data-id="s4"></span> · <a href="#s5">RNN vs Transformer</a><span class="pg" data-id="s5"></span> · <a href="#s6">Attention (seq2seq) vs self-attention vs cross-attention</a><span class="pg" data-id="s6"></span> · <a href="#s7">Encoder-only vs decoder-only vs encoder–decoder</a><span class="pg" data-id="s7"></span> · <a href="#s8">BERT vs RoBERTa / PhoBERT</a><span class="pg" data-id="s8"></span> · <a href="#s9">Single-head vs multi-head attention</a><span class="pg" data-id="s9"></span>
+<br><b><a href="#p2">II · Huấn luyện, thích nghi và giải mã</a></b><br><a href="#s10">MLM vs CLM vs khử nhiễu (denoising)</a><span class="pg" data-id="s10"></span> · <a href="#s11">Train từ đầu vs fine-tune mô hình pretrained</a><span class="pg" data-id="s11"></span> · <a href="#s12">Full fine-tune vs LoRA vs soft prompt vs hard prompt</a><span class="pg" data-id="s12"></span> · <a href="#s13">Hard prompt vs soft prompt</a><span class="pg" data-id="s13"></span> · <a href="#s14">LoRA vs phân rã ma trận LAB 7</a><span class="pg" data-id="s14"></span> · <a href="#s15">Teacher forcing vs không teacher forcing</a><span class="pg" data-id="s15"></span> · <a href="#s16">Greedy vs beam vs sampling (temperature, top-k, top-p)</a><span class="pg" data-id="s16"></span> · <a href="#s17">AdamW vs Adafactor vs RMSprop (vs SGD)</a><span class="pg" data-id="s17"></span> · <a href="#s18">Fine-tune vs RAG vs prompting</a><span class="pg" data-id="s18"></span> · <a href="#s19">Batch lớn vs gradient accumulation</a><span class="pg" data-id="s19"></span> · <a href="#s20">Dropout vs weight decay vs early stopping</a><span class="pg" data-id="s20"></span>
+<br><b><a href="#p3">III · Ý nghĩa và công dụng của các thành phần</a></b><br><a href="#s21">Q vs K vs V</a><span class="pg" data-id="s21"></span> · <a href="#s22">Chia √d<sub>k</sub> vs không chia</a><span class="pg" data-id="s22"></span> · <a href="#s23">Các cách “bỏ qua”: padding mask, causal mask, attention_mask, labels −100</a><span class="pg" data-id="s23"></span> · <a href="#s24">Các token đặc biệt</a><span class="pg" data-id="s24"></span> · <a href="#s25">Positional encoding sin/cos vs học được vs không có</a><span class="pg" data-id="s25"></span> · <a href="#s26">Residual vs LayerNorm vs FFN trong một block Transformer</a><span class="pg" data-id="s26"></span> · <a href="#s27">Logits vs xác suất; softmax vs sigmoid; argmax vs sampling</a><span class="pg" data-id="s27"></span> · <a href="#s28">One-hot vs embedding; ký tự vs từ vs subword</a><span class="pg" data-id="s28"></span> · <a href="#s29">Loss vs metric; loss vs perplexity; log₂ vs log₁₀ vs ln</a><span class="pg" data-id="s29"></span> · <a href="#s30">Train vs validation vs test</a><span class="pg" data-id="s30"></span> · <a href="#s31">Warmup vs scheduler vs clip gradient</a><span class="pg" data-id="s31"></span> · <a href="#s32">Biểu diễn câu: [CLS] vs mean pooling vs token cuối</a><span class="pg" data-id="s32"></span> · <a href="#s33">h (RNN) vs c (LSTM) vs vector ngữ cảnh (attention)</a><span class="pg" data-id="s33"></span>
+<br><b><a href="#p4">IV · Độ đo</a></b><br><a href="#s34">Perplexity vs BLEU vs chrF vs ROUGE vs EM/F1</a><span class="pg" data-id="s34"></span> · <a href="#s35">EM vs F1; corpus BLEU vs sentence BLEU; precision vs recall</a><span class="pg" data-id="s35"></span>
+<br><b><a href="#p5">V · So sánh giữa các LAB</a></b><br><a href="#s36">LAB 1.1 (numpy) vs LAB 1.2 (PyTorch)</a><span class="pg" data-id="s36"></span> · <a href="#s37">LAB 2 (GRU + attention) vs LAB 3a (Transformer) cho dịch máy</a><span class="pg" data-id="s37"></span> · <a href="#s38">LAB 3a/3b (tự train) vs LAB 3c (MarianMT)</a><span class="pg" data-id="s38"></span> · <a href="#s39">LAB 4.1 (kiểm tra chính tả) vs LAB 4.2 (hỏi đáp)</a><span class="pg" data-id="s39"></span> · <a href="#s40">LAB 5 (GPT-2) vs LAB 6 (BARTpho): quy trình fine-tune</a><span class="pg" data-id="s40"></span> · <a href="#s41">LAB 3b vs LAB 4.2: cùng bài hỏi đáp tiếng Việt</a><span class="pg" data-id="s41"></span>
+<br><b><a href="#p6">VI · So sánh các bài tính tay</a></b><br><a href="#s42">Buổi 2 vs Buổi 3 vs Buổi 4</a><span class="pg" data-id="s42"></span> · <a href="#s43">Buổi 5 vs Bài 6 vs Bài 7 vs Bài 8</a><span class="pg" data-id="s43"></span>
+</div>
+<h2 id="p1">I · Kiến trúc mô hình</h2>
+<div class="it">
+<h3 id="s1">n-gram LM vs LM nơ-ron (RNN)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh mô hình n-gram và mô hình ngôn ngữ dùng RNN.</i> · <i>Vì sao RNN khắc phục được hạn chế của n-gram?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>n-gram (Buổi 1)</th><th>RNN LM (LAB 1)</th></tr><tr><td>Cách tính</td><td>Đếm tần suất: P(w|n−1 từ trước) = C(…w)/C(…)</td><td>Học tham số W; h<sub>t</sub> tóm tắt toàn bộ quá khứ</td></tr><tr><td>Ngữ cảnh</td><td>Cố định n−1 từ</td><td>Về lý thuyết không giới hạn (thực tế quên xa)</td></tr><tr><td>Từ/cụm chưa gặp</td><td>Xác suất 0 ⇒ cần smoothing</td><td>Vẫn cho xác suất nhờ embedding liên tục</td></tr><tr><td>Bộ nhớ</td><td>Bảng đếm tăng theo V<sup>n</sup></td><td>Số tham số cố định, không phụ thuộc độ dài</td></tr><tr><td>Ưu điểm</td><td>Đơn giản, nhanh, dễ giải thích</td><td>Tổng quát hoá: từ giống nghĩa có vector gần nhau</td></tr></table>
+<p class="kl"><b>Chốt:</b> n-gram nhớ đúng những gì đã đếm; RNN học cách tóm tắt ngữ cảnh nên tổng quát hoá tốt hơn và không bị xác suất 0.</p>
+<p class="lk">Liên hệ: Buổi 1 · LAB 1.1</p>
+</div>
+<div class="it">
+<h3 id="s2">RNN vs LSTM vs GRU</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh RNN, LSTM, GRU.</i> · <i>Vì sao LSTM giảm được vanishing gradient?</i> · <i>LAB 1.2 / LAB 2 dùng LSTM / GRU, vì sao không dùng RNN thường?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>RNN thường</th><th>LSTM</th><th>GRU</th></tr><tr><td>Trạng thái</td><td>h<sub>t</sub></td><td>h<sub>t</sub> + cell c<sub>t</sub></td><td>h<sub>t</sub> (không có c riêng)</td></tr><tr><td>Cổng</td><td>Không</td><td>3: forget, input, output</td><td>2: update, reset</td></tr><tr><td>Số tham số (cùng hidden)</td><td>1 bộ W</td><td>≈ 4 bộ W</td><td>≈ 3 bộ W</td></tr><tr><td>Nhớ xa</td><td>Kém (gradient nhân Whh nhiều lần)</td><td>Tốt: c<sub>t</sub> cập nhật bằng phép cộng, cổng quên ≈ 1 thì gradient đi thẳng</td><td>Tốt gần như LSTM</td></tr><tr><td>Tốc độ</td><td>Nhanh nhất</td><td>Chậm nhất</td><td>Ở giữa</td></tr><tr><td>Trong lab</td><td>LAB 1.1 (numpy)</td><td>LAB 1.2 (2 tầng, 256)</td><td>LAB 2 (encoder/decoder)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cổng giúp quyết định giữ/quên thông tin nên LSTM/GRU nhớ xa hơn; GRU gọn hơn LSTM, kết quả thường tương đương.</p>
+<p class="lk">Liên hệ: A2 · LAB 1, LAB 2</p>
+</div>
+<div class="it">
+<h3 id="s3">Seq2seq không attention vs có attention</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh seq2seq có và không có attention (Buổi 3, LAB 2).</i> · <i>Vì sao attention giúp câu dài?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Không attention</th><th>Có attention</th></tr><tr><td>Thông tin cho decoder</td><td>Chỉ h cuối của encoder (1 vector)</td><td>Mọi h<sub>i</sub> của encoder, trộn theo trọng số α</td></tr><tr><td>Mỗi bước giải mã</td><td>Cùng một ngữ cảnh</td><td>Ngữ cảnh c<sub>t</sub> riêng, tập trung vào từ liên quan</td></tr><tr><td>Câu dài</td><td>Nút cổ chai: nén mất thông tin</td><td>Tốt hơn nhiều</td></tr><tr><td>Giải thích</td><td>Không</td><td>Heatmap α cho thấy căn chỉnh nguồn–đích</td></tr><tr><td>Chi phí</td><td>Thấp</td><td>Thêm O(T<sub>src</sub>) mỗi bước</td></tr><tr><td>Số liệu Buổi 3</td><td>Tổng loss 2 từ 1.936460</td><td>1.445374 (thấp hơn)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Attention bỏ nút cổ chai một vector: mỗi bước decoder tự chọn phần nguồn cần nhìn.</p>
+<p class="lk">Liên hệ: A3 · Buổi 3 · LAB 2</p>
+</div>
+<div class="it">
+<h3 id="s4">Additive (Bahdanau) vs dot (Luong) vs scaled dot-product</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Có những cách tính điểm attention nào? So sánh.</i> · <i>Vì sao Transformer chia √d<sub>k</sub>?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Additive (Bahdanau)</th><th>Dot (Luong)</th><th>Scaled dot (Transformer)</th></tr><tr><td>Điểm</td><td>v<sup>T</sup>tanh(W<sub>q</sub>q + W<sub>k</sub>k)</td><td>q·k</td><td>q·k / √d<sub>k</sub></td></tr><tr><td>Tham số</td><td>Có (W<sub>q</sub>, W<sub>k</sub>, v)</td><td>Không</td><td>Không (Q, K đã chiếu qua W<sub>Q</sub>, W<sub>K</sub>)</td></tr><tr><td>Kích thước q, k</td><td>Có thể khác nhau</td><td>Phải bằng nhau</td><td>Bằng nhau (d<sub>k</sub>)</td></tr><tr><td>Tốc độ</td><td>Chậm hơn</td><td>Nhanh (nhân ma trận)</td><td>Nhanh, ổn định khi d lớn</td></tr><tr><td>Gặp ở</td><td>LAB 2</td><td>Buổi 3</td><td>Buổi 4, LAB 3</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cùng ý tưởng “đo độ khớp q–k rồi softmax”; dot nhanh, additive linh hoạt, scaled dot thêm √d<sub>k</sub> để softmax không bão hoà.</p>
+<p class="lk">Liên hệ: A3, A4 · LAB 2 · Buổi 3, 4</p>
+</div>
+<div class="it">
+<h3 id="s5">RNN vs Transformer</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh RNN và Transformer.</i> · <i>Vì sao Transformer thay thế RNN?</i> · <i>Nhược điểm của Transformer?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>RNN / LSTM</th><th>Transformer</th></tr><tr><td>Xử lý chuỗi</td><td>Tuần tự từng bước</td><td>Song song mọi vị trí (self-attention)</td></tr><tr><td>Đường đi giữa 2 từ xa</td><td>O(n) bước</td><td>O(1): nhìn trực tiếp</td></tr><tr><td>Độ phức tạp mỗi lớp</td><td>O(n·d²)</td><td>O(n²·d)</td></tr><tr><td>Thứ tự từ</td><td>Có sẵn do đi tuần tự</td><td>Phải thêm positional encoding</td></tr><tr><td>Huấn luyện</td><td>Chậm, khó trên GPU</td><td>Nhanh trên GPU, mở rộng tốt ⇒ LLM</td></tr><tr><td>Nhược</td><td>Quên xa, gradient</td><td>Tốn bộ nhớ khi chuỗi dài, giới hạn max_len</td></tr></table>
+<p class="kl"><b>Chốt:</b> Transformer song song hoá và nối trực tiếp mọi cặp từ; đổi lại chi phí bậc hai theo độ dài.</p>
+<p class="lk">Liên hệ: A2, A4 · LAB 1 vs LAB 3</p>
+</div>
+<div class="it">
+<h3 id="s6">Attention (seq2seq) vs self-attention vs cross-attention</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Phân biệt self-attention và cross-attention.</i> · <i>Attention ở Buổi 3 khác Buổi 4 thế nào?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Attention seq2seq (Buổi 3)</th><th>Self-attention (Buổi 4)</th><th>Cross-attention</th></tr><tr><td>Q lấy từ</td><td>Trạng thái decoder</td><td>Chính chuỗi đó</td><td>Decoder</td></tr><tr><td>K, V lấy từ</td><td>Trạng thái encoder</td><td>Chính chuỗi đó</td><td>Output encoder (memory)</td></tr><tr><td>Mục đích</td><td>Chọn từ nguồn khi dịch</td><td>Mỗi từ hiểu theo ngữ cảnh trong câu</td><td>Decoder đọc câu nguồn</td></tr><tr><td>Ở đâu</td><td>RNN encoder–decoder</td><td>Mọi lớp Transformer</td><td>Decoder của Transformer, BART</td></tr></table>
+<p class="kl"><b>Chốt:</b> Khác nhau ở nguồn của Q và K/V: cùng chuỗi là self, khác chuỗi là cross.</p>
+<p class="lk">Liên hệ: A3, A4 · Buổi 3, 4 · LAB 3, 6</p>
+</div>
+<div class="it">
+<h3 id="s7">Encoder-only vs decoder-only vs encoder–decoder</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh BERT, GPT, BART.</i> · <i>Bài toán X nên dùng loại nào?</i> · <i>Vì sao BERT không sinh văn bản được?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>BERT (encoder)</th><th>GPT (decoder)</th><th>BART / T5 (enc–dec)</th></tr><tr><td>Hướng nhìn</td><td>Hai chiều</td><td>Một chiều (causal mask)</td><td>Encoder 2 chiều + decoder 1 chiều</td></tr><tr><td>Pretrain</td><td>MLM (+NSP)</td><td>Đoán token tiếp theo</td><td>Khử nhiễu: đọc văn bản hỏng, viết lại bản gốc</td></tr><tr><td>Mạnh ở</td><td>Hiểu: phân loại, NER, QA trích xuất</td><td>Sinh: chat, viết, code</td><td>Biến đổi chuỗi: dịch, tóm tắt</td></tr><tr><td>Đầu ra</td><td>Vector cho từng token / [CLS]</td><td>Token kế tiếp</td><td>Chuỗi mới</td></tr><tr><td>Trong lab</td><td>LAB 4 (PhoBERT)</td><td>LAB 5 (GPT-2 thơ)</td><td>LAB 6 (BARTpho)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Hiểu ⇒ encoder; sinh tự do ⇒ decoder; đọc rồi viết lại ⇒ encoder–decoder.</p>
+<p class="lk">Liên hệ: A6–A8 · LAB 4, 5, 6</p>
+</div>
+<div class="it">
+<h3 id="s8">BERT vs RoBERTa / PhoBERT</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>PhoBERT khác BERT gốc ở đâu?</i> · <i>Vì sao LAB 4 tìm context_start bằng &lt;/s&gt; + 2?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>BERT</th><th>RoBERTa / PhoBERT</th></tr><tr><td>NSP</td><td>Có</td><td>Bỏ (không giúp ích)</td></tr><tr><td>Masking</td><td>Tĩnh (che 1 lần khi tiền xử lý)</td><td>Động (mỗi epoch che khác)</td></tr><tr><td>Tokenizer</td><td>WordPiece</td><td>BPE; PhoBERT cần văn bản đã tách từ (tráng_miệng)</td></tr><tr><td>Định dạng cặp câu</td><td>[CLS] A [SEP] B [SEP] + token_type_ids</td><td>&lt;s&gt; A &lt;/s&gt;&lt;/s&gt; B &lt;/s&gt;</td></tr><tr><td>Dữ liệu</td><td>Tiếng Anh</td><td>PhoBERT: ~20 GB tiếng Việt</td></tr></table>
+<p class="kl"><b>Chốt:</b> PhoBERT là RoBERTa cho tiếng Việt: bỏ NSP, che động, BPE trên văn bản tách từ, dùng &lt;s&gt; &lt;/s&gt;.</p>
+<p class="lk">Liên hệ: A6 · LAB 4</p>
+</div>
+<div class="it">
+<h3 id="s9">Single-head vs multi-head attention</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Vì sao dùng nhiều head?</i> · <i>Multi-head có tốn thêm tham số không?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>1 head</th><th>h head</th></tr><tr><td>Kích thước mỗi head</td><td>d</td><td>d/h (LAB 3: 256/8 = 32)</td></tr><tr><td>Quan hệ học được</td><td>Một kiểu chú ý</td><td>Mỗi head một kiểu (cú pháp, đồng tham chiếu, vị trí…)</td></tr><tr><td>Tham số / chi phí</td><td>≈ như nhau (chia nhỏ d) + W<sub>O</sub> ghép</td><td>≈ như nhau</td></tr><tr><td>Kết hợp</td><td>—</td><td>Nối các head rồi nhân W<sub>O</sub></td></tr></table>
+<p class="kl"><b>Chốt:</b> Cùng chi phí nhưng nhìn câu theo nhiều góc cùng lúc.</p>
+<p class="lk">Liên hệ: A4 · LAB 3</p>
+</div>
+<h2 id="p2" class="pb">II · Huấn luyện, thích nghi và giải mã</h2>
+<div class="it">
+<h3 id="s10">MLM vs CLM vs khử nhiễu (denoising)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh các mục tiêu tiền huấn luyện.</i> · <i>Vì sao mục tiêu pretrain quyết định mô hình dùng vào việc gì?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>MLM (BERT)</th><th>CLM (GPT)</th><th>Denoising (BART)</th></tr><tr><td>Nhiệm vụ</td><td>Đoán 15% token bị che</td><td>Đoán token tiếp theo</td><td>Khôi phục văn bản bị che/xoá/đảo</td></tr><tr><td>Ngữ cảnh dùng</td><td>Hai phía</td><td>Bên trái</td><td>Toàn bộ văn bản hỏng</td></tr><tr><td>Loss tính trên</td><td>Chỉ vị trí bị che</td><td>Mọi vị trí</td><td>Mọi token của bản gốc</td></tr><tr><td>Hiệu quả dữ liệu</td><td>Thấp hơn (15% vị trí có loss)</td><td>Cao</td><td>Cao</td></tr><tr><td>Collator HF</td><td>mlm=True</td><td>mlm=False (LAB 5)</td><td>DataCollatorForSeq2Seq (LAB 6)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Mục tiêu nào thì khả năng đó: điền chỗ trống ⇒ hiểu; đoán tiếp ⇒ sinh; khôi phục ⇒ viết lại.</p>
+<p class="lk">Liên hệ: A6–A8 · Buổi 5 · LAB 4, 5, 6</p>
+</div>
+<div class="it">
+<h3 id="s11">Train từ đầu vs fine-tune mô hình pretrained</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh LAB 3b và LAB 4.2 (cùng bài hỏi đáp tiếng Việt).</i> · <i>Vì sao cần pre-training?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Train từ đầu (LAB 3a, 3b)</th><th>Fine-tune pretrained (LAB 3c, 4.2, 5, 6)</th></tr><tr><td>Khởi tạo</td><td>Ngẫu nhiên</td><td>Trọng số đã học từ kho văn bản lớn</td></tr><tr><td>Dữ liệu cần</td><td>Rất nhiều</td><td>Ít (vài nghìn mẫu)</td></tr><tr><td>lr điển hình</td><td>Lớn (3e-4)</td><td>Nhỏ (2e-5 – 5e-5) để không phá kiến thức cũ</td></tr><tr><td>Kết quả QA</td><td>LAB 3b: EM 1,25%, F1 11,5%</td><td>LAB 4.2: EM 68,67%, F1 76,22% (1 epoch, 2 000 mẫu)</td></tr><tr><td>Rủi ro</td><td>Underfit, học chậm</td><td>Overfit, quên kiến thức (catastrophic forgetting)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Pre-training mang sẵn hiểu biết ngôn ngữ; fine-tune chỉ cần dạy thêm tác vụ nên ít dữ liệu vẫn tốt.</p>
+<p class="lk">Liên hệ: A8 · LAB 3b vs LAB 4.2</p>
+</div>
+<div class="it">
+<h3 id="s12">Full fine-tune vs LoRA vs soft prompt vs hard prompt</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh các cách thích nghi LLM cho tác vụ mới.</i> · <i>Khi nào chọn LoRA?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Full fine-tune</th><th>LoRA</th><th>Soft prompt (prompt tuning)</th><th>Hard prompt / in-context</th></tr><tr><td>Tham số học</td><td>Toàn bộ</td><td>A, B hạng thấp (≈ 0.1–1%)</td><td>Vài vector đầu vào</td><td>Không</td></tr><tr><td>Bộ nhớ train</td><td>Rất lớn</td><td>Nhỏ</td><td>Rất nhỏ</td><td>Không train</td></tr><tr><td>Lưu theo tác vụ</td><td>Cả mô hình</td><td>Adapter vài MB</td><td>Vài KB</td><td>Chuỗi chữ</td></tr><tr><td>Chất lượng</td><td>Cao nhất</td><td>Gần full</td><td>Kém hơn với mô hình nhỏ</td><td>Phụ thuộc cách viết</td></tr><tr><td>Gặp ở</td><td>LAB 4.2, 5, 6</td><td>LAB 7 (ý tưởng)</td><td>Bài 7 câu 3</td><td>Bài 7 câu 1–2</td></tr></table>
+<p class="kl"><b>Chốt:</b> Càng ít tham số học càng rẻ và linh hoạt nhưng trần chất lượng thấp hơn; LoRA là điểm cân bằng phổ biến.</p>
+<p class="lk">Liên hệ: A7, A9 · Bài 7 · LAB 7</p>
+</div>
+<div class="it">
+<h3 id="s13">Hard prompt vs soft prompt</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Phân biệt hard prompt và soft prompt (Bài 7).</i> · <i>Vì sao soft prompt có thể cho loss thấp hơn?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Hard prompt</th><th>Soft prompt</th></tr><tr><td>Bản chất</td><td>Chuỗi chữ người viết</td><td>Vector liên tục học bằng gradient</td></tr><tr><td>Nằm trong vocab</td><td>Có</td><td>Không (không cần là từ thật)</td></tr><tr><td>Tối ưu</td><td>Thử tay</td><td>Backprop, mô hình đóng băng</td></tr><tr><td>Đọc hiểu</td><td>Đọc được</td><td>Không diễn giải được</td></tr><tr><td>Bài 7</td><td>loss 0.922333</td><td>loss 0.905476 (thấp hơn)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Soft prompt tìm được điểm tối ưu trong không gian liên tục, không bị giới hạn bởi từ có sẵn.</p>
+<p class="lk">Liên hệ: A7 · Bài 7</p>
+</div>
+<div class="it">
+<h3 id="s14">LoRA vs phân rã ma trận LAB 7</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>LAB 7 có phải là LoRA không? So sánh.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>LAB 7</th><th>LoRA</th></tr><tr><td>Công thức</td><td>W ≈ A·B, cập nhật A, B</td><td>W = W₀ + (α/r)·B·A</td></tr><tr><td>W gốc</td><td>Bị thay hẳn</td><td>Giữ nguyên, đóng băng</td></tr><tr><td>Khởi tạo</td><td>SVD của W</td><td>B = 0 (ΔW = 0 lúc đầu), A ngẫu nhiên</td></tr><tr><td>Tham số</td><td>r(d + k) = 1 230 thay 4 000</td><td>r(d + k) cho mỗi ma trận được gắn</td></tr><tr><td>Suy luận</td><td>Dùng A·B</td><td>Gộp W₀ + BA, không thêm độ trễ</td></tr></table>
+<p class="kl"><b>Chốt:</b> Chung ý tưởng hạng thấp; LoRA học phần cộng thêm nên không mất kiến thức gốc và tháo lắp được.</p>
+<p class="lk">Liên hệ: A9 · LAB 7</p>
+</div>
+<div class="it">
+<h3 id="s15">Teacher forcing vs không teacher forcing</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh teacher forcing và free running (Buổi 2).</i> · <i>Exposure bias là gì?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Teacher forcing</th><th>Không teacher forcing</th></tr><tr><td>Đầu vào bước sau</td><td>Token đúng (nhãn)</td><td>Token mô hình vừa đoán</td></tr><tr><td>Huấn luyện</td><td>Nhanh, ổn định, song song được (Transformer)</td><td>Chậm, lỗi dây chuyền</td></tr><tr><td>Nhược</td><td>Exposure bias: lúc dùng thật không có nhãn</td><td>Khó hội tụ lúc đầu</td></tr><tr><td>Buổi 2</td><td>Loss 4.993867</td><td>Loss 5.009183</td></tr><tr><td>Dùng khi</td><td>Train (LAB 2, 3, 5, 6)</td><td>Suy luận / generate</td></tr></table>
+<p class="kl"><b>Chốt:</b> Train dùng nhãn cho nhanh; suy luận buộc dùng dự đoán của chính mình, khoảng cách đó gọi là exposure bias.</p>
+<p class="lk">Liên hệ: A2 · Buổi 2 · LAB 2</p>
+</div>
+<div class="it">
+<h3 id="s16">Greedy vs beam vs sampling (temperature, top-k, top-p)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh các chiến lược sinh.</i> · <i>Vì sao LAB 5 dùng sampling còn LAB 3c dùng beam?</i> · <i>Temperature tăng/giảm thì sao?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Greedy</th><th>Beam (k)</th><th>Sampling</th></tr><tr><td>Cách chọn</td><td>argmax mỗi bước</td><td>Giữ k chuỗi tốt nhất</td><td>Bốc ngẫu nhiên theo phân phối</td></tr><tr><td>Kết quả</td><td>Tất định, dễ lặp</td><td>Tất định, xác suất chuỗi cao hơn</td><td>Đa dạng, sáng tạo</td></tr><tr><td>Hợp với</td><td>Nhanh, demo</td><td>Dịch, tóm tắt (LAB 3c, k = 5)</td><td>Thơ, chat (LAB 5)</td></tr><tr><td>Núm chỉnh</td><td>—</td><td>num_beams, length_penalty</td><td>T &lt; 1 nhọn hơn, T &gt; 1 phẳng hơn; top-k: giữ k token; top-p: giữ nhóm nhỏ nhất có tổng ≥ p</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cần đúng ⇒ beam; cần hay và khác nhau ⇒ sampling với T, top-p, repetition_penalty.</p>
+<p class="lk">Liên hệ: A1 · LAB 3c, LAB 5</p>
+</div>
+<div class="it">
+<h3 id="s17">AdamW vs Adafactor vs RMSprop (vs SGD)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh các optimizer trong LAB 6.</i> · <i>Vì sao AdamW là mặc định khi fine-tune Transformer?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>SGD</th><th>RMSprop</th><th>AdamW</th><th>Adafactor</th></tr><tr><td>Ý tưởng</td><td>W −= lr·g</td><td>Chia cho √(trung bình g²)</td><td>Momentum + chia √v, weight decay tách rời</td><td>Xấp xỉ v bằng hàng × cột, thường không momentum</td></tr><tr><td>Bộ nhớ thêm</td><td>0</td><td>1 bản</td><td>2 bản</td><td>Rất ít (dưới tuyến tính)</td></tr><tr><td>Ổn định</td><td>Phụ thuộc lr</td><td>Dao động hơn (không momentum)</td><td>Mượt</td><td>Có thể kém ổn định</td></tr><tr><td>Hợp với</td><td>LAB 1.1</td><td>RNN</td><td>Fine-tune Transformer</td><td>Mô hình rất lớn, ít RAM</td></tr></table>
+<p class="kl"><b>Chốt:</b> AdamW cân bằng tốc độ và ổn định; Adafactor tiết kiệm bộ nhớ; so sánh phải cùng lr, seed, dữ liệu (LAB 6).</p>
+<p class="lk">Liên hệ: A8 · LAB 6</p>
+</div>
+<div class="it">
+<h3 id="s18">Fine-tune vs RAG vs prompting</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Muốn chatbot trả lời theo tài liệu của trường: fine-tune hay RAG?</i> · <i>So sánh RAG và fine-tune.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Prompting</th><th>RAG</th><th>Fine-tune</th></tr><tr><td>Tri thức mới</td><td>Chỉ trong prompt</td><td>Truy xuất từ kho tài liệu mỗi lần hỏi</td><td>Nạp vào trọng số</td></tr><tr><td>Cập nhật</td><td>Sửa prompt</td><td>Thêm/sửa tài liệu, không train</td><td>Phải train lại</td></tr><tr><td>Trích nguồn</td><td>Không</td><td>Có</td><td>Không</td></tr><tr><td>Bịa</td><td>Cao</td><td>Giảm (có bằng chứng)</td><td>Vẫn có</td></tr><tr><td>Hợp với</td><td>Việc chung</td><td>Tri thức thay đổi, cần nguồn</td><td>Đổi phong cách, định dạng, kỹ năng</td></tr></table>
+<p class="kl"><b>Chốt:</b> RAG cho tri thức (cái gì), fine-tune cho hành vi (cách nói); thực tế hay kết hợp cả hai.</p>
+<p class="lk">Liên hệ: A11</p>
+</div>
+<div class="it">
+<h3 id="s19">Batch lớn vs gradient accumulation</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Gradient accumulation là gì, khác tăng batch size thế nào? (LAB 5)</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Batch 4 trực tiếp</th><th>Batch 1 × accumulation 4</th></tr><tr><td>Gradient</td><td>Trung bình 4 mẫu</td><td>Cộng dồn 4 lần ⇒ tương đương</td></tr><tr><td>Bộ nhớ GPU</td><td>Chứa 4 mẫu một lúc</td><td>Chỉ 1 mẫu</td></tr><tr><td>Tốc độ</td><td>Nhanh hơn</td><td>Chậm hơn (4 lượt forward/backward cho 1 lần cập nhật)</td></tr><tr><td>Khác biệt nhỏ</td><td>BatchNorm thấy 4 mẫu</td><td>BatchNorm chỉ thấy 1 (Transformer dùng LayerNorm nên không ảnh hưởng)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Đổi thời gian lấy bộ nhớ, kết quả gradient gần như nhau.</p>
+<p class="lk">Liên hệ: A8 · LAB 5</p>
+</div>
+<div class="it">
+<h3 id="s20">Dropout vs weight decay vs early stopping</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Các cách chống overfit trong lab? So sánh.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Dropout</th><th>Weight decay</th><th>Early stopping + load_best</th></tr><tr><td>Làm gì</td><td>Tắt ngẫu nhiên nơ-ron khi train</td><td>Kéo trọng số về 0 mỗi bước</td><td>Dừng khi chỉ số val không tiến bộ</td></tr><tr><td>Tác động</td><td>Mô hình không phụ thuộc vài nơ-ron</td><td>Trọng số nhỏ ⇒ hàm mượt</td><td>Không train quá đà</td></tr><tr><td>Lúc suy luận</td><td>Tắt (model.eval())</td><td>—</td><td>Dùng checkpoint tốt nhất</td></tr><tr><td>Trong lab</td><td>LAB 1.2 (0.1), LAB 3 (0.1)</td><td>LAB 6 (0.01, trừ bias/LayerNorm)</td><td>LAB 5 (eval_loss), LAB 6 (BLEU, patience 3)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Ba lớp phòng thủ khác nhau: làm nhiễu mô hình, phạt trọng số lớn, dừng đúng lúc.</p>
+<p class="lk">Liên hệ: A8 · LAB 1.2, 5, 6</p>
+</div>
+<h2 id="p3" class="pb">III · Ý nghĩa và công dụng của các thành phần</h2>
+<div class="it">
+<h3 id="s21">Q vs K vs V</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa của Query, Key, Value.</i> · <i>Vì sao cần 3 ma trận riêng thay vì dùng thẳng embedding?</i></p>
+<table class="t cmp"><tr><th>Thành phần</th><th>Ý nghĩa</th><th>Ví dụ đời thường</th><th>Tính</th></tr><tr><td>Query</td><td>Từ đang hỏi: tôi cần thông tin gì?</td><td>Câu bạn gõ vào ô tìm kiếm</td><td>q = W<sub>Q</sub>ᵀe</td></tr><tr><td>Key</td><td>Nhãn của mỗi từ để so khớp</td><td>Tiêu đề từng tài liệu</td><td>k = W<sub>K</sub>ᵀe</td></tr><tr><td>Value</td><td>Nội dung thật sẽ được lấy</td><td>Nội dung tài liệu</td><td>v = W<sub>V</sub>ᵀe</td></tr></table>
+<p class="kl"><b>Chốt:</b> Tách 3 vai để “cách so khớp” và “nội dung mang đi” học độc lập; dùng chung một vector thì mô hình bị trói, q·k luôn lớn nhất với chính nó.</p>
+<p class="lk">Liên hệ: A4 · Buổi 4</p>
+</div>
+<div class="it">
+<h3 id="s22">Chia √d<sub>k</sub> vs không chia</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa của việc chia √d<sub>k</sub>.</i> · <i>Nếu không chia thì sao?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Không chia</th><th>Chia √d<sub>k</sub></th></tr><tr><td>Độ lớn q·k</td><td>Phương sai tăng theo d<sub>k</sub></td><td>Đưa về cỡ ~1</td></tr><tr><td>Softmax</td><td>Rất nhọn, gần one-hot</td><td>Mềm hơn</td></tr><tr><td>Gradient</td><td>Gần 0 (bão hoà)</td><td>Học được</td></tr><tr><td>Bài tính tay</td><td>Buổi 3 (dot product thường)</td><td>Buổi 4, Bài 6 (chia √3)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Chia √d<sub>k</sub> giữ softmax không bão hoà nên gradient không tắt; không đổi thứ tự các điểm.</p>
+<p class="lk">Liên hệ: A4 · Buổi 4</p>
+</div>
+<div class="it">
+<h3 id="s23">Các cách “bỏ qua”: padding mask, causal mask, attention_mask, labels −100</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Phân biệt công dụng của padding mask và causal mask.</i> · <i>attention_mask và labels = −100 khác gì nhau?</i></p>
+<table class="t cmp"><tr><th>Công cụ</th><th>Bỏ qua cái gì</th><th>Tác động ở đâu</th><th>Lab</th></tr><tr><td>Padding mask / attention_mask</td><td>Vị trí PAD</td><td>Attention: không ai nhìn vào PAD (−∞ trước softmax)</td><td>LAB 3a, mọi tokenizer HF</td></tr><tr><td>Causal mask</td><td>Token tương lai</td><td>Attention: vị trí i chỉ nhìn ≤ i</td><td>LAB 3a decoder, GPT LAB 5, Bài 8</td></tr><tr><td>labels = −100 / ignore_index</td><td>Vị trí không cần chấm</td><td>Loss: không tính CE tại đó</td><td>LAB 1.2, 5, 6</td></tr><tr><td>MLM chỉ chấm vị trí che</td><td>Token không bị che</td><td>Loss (nhãn −100 chỗ không che)</td><td>LAB 4, Buổi 5</td></tr></table>
+<p class="kl"><b>Chốt:</b> Mask tác động lên attention (ai được nhìn ai); −100 tác động lên loss (chỗ nào được chấm). Thường phải dùng cả hai.</p>
+<p class="lk">Liên hệ: A5 · LAB 3a, 5, 6</p>
+</div>
+<div class="it">
+<h3 id="s24">Các token đặc biệt</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa của [CLS], [SEP], [MASK], [PAD], &lt;s&gt;, &lt;/s&gt;, EOS.</i> · <i>Vì sao LAB 5 thêm &lt;KIEU&gt;&lt;LB&gt;&lt;/LB&gt;?</i></p>
+<table class="t cmp"><tr><th>Token</th><th>Công dụng</th><th>Gặp ở</th></tr><tr><td>[CLS] / &lt;s&gt;</td><td>Đầu câu; vector của nó đại diện cả câu khi phân loại</td><td>BERT, PhoBERT, Bài 6</td></tr><tr><td>[SEP] / &lt;/s&gt;</td><td>Ngăn cách câu, kết thúc</td><td>QA (LAB 3b, 4.2)</td></tr><tr><td>[MASK] / &lt;mask&gt;</td><td>Chỗ cần đoán</td><td>Buổi 5, LAB 4.1</td></tr><tr><td>[PAD]</td><td>Độn cho đủ độ dài batch, bị mask/−100</td><td>Mọi lab</td></tr><tr><td>EOS</td><td>Báo dừng khi sinh; GPT-2 mượn làm PAD</td><td>LAB 5</td></tr><tr><td>SOS</td><td>Bắt đầu chuỗi đích cho decoder</td><td>LAB 2</td></tr><tr><td>&lt;KIEU&gt;&lt;LB&gt; … &lt;/LB&gt;</td><td>Token tự thêm: mồi và điểm dừng của một cặp lục bát</td><td>LAB 5</td></tr></table>
+<p class="kl"><b>Chốt:</b> Token đặc biệt là “tín hiệu điều khiển”: đánh dấu vị trí, ranh giới, chỗ đoán, chỗ dừng.</p>
+<p class="lk">Liên hệ: A6, A7 · LAB 4, 5</p>
+</div>
+<div class="it">
+<h3 id="s25">Positional encoding sin/cos vs học được vs không có</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa của positional encoding.</i> · <i>Sin/cos khác PE học được thế nào?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Không có PE</th><th>Sin/cos (LAB 3a)</th><th>Học được (BERT, GPT-2)</th></tr><tr><td>Biết thứ tự</td><td>Không: “chó cắn người” = “người cắn chó”</td><td>Có</td><td>Có</td></tr><tr><td>Tham số</td><td>—</td><td>Không</td><td>max_len × d</td></tr><tr><td>Câu dài hơn lúc train</td><td>—</td><td>Vẫn tính được</td><td>Không (giới hạn max_len)</td></tr><tr><td>Cách cộng</td><td>—</td><td>e + PE</td><td>e + PE</td></tr></table>
+<p class="kl"><b>Chốt:</b> Attention không phân biệt thứ tự nên phải cộng thông tin vị trí; sin/cos cố định, PE học được linh hoạt nhưng giới hạn độ dài.</p>
+<p class="lk">Liên hệ: A4 · LAB 3a</p>
+</div>
+<div class="it">
+<h3 id="s26">Residual vs LayerNorm vs FFN trong một block Transformer</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa từng thành phần trong một lớp Transformer.</i></p>
+<table class="t cmp"><tr><th>Thành phần</th><th>Công dụng</th><th>Bỏ đi thì sao</th></tr><tr><td>Self-attention</td><td>Trộn thông tin giữa các vị trí</td><td>Mỗi token tự xử lý riêng, mất ngữ cảnh</td></tr><tr><td>Residual x + f(x)</td><td>Giữ thông tin gốc, gradient đi thẳng</td><td>Mạng sâu khó train</td></tr><tr><td>LayerNorm</td><td>Chuẩn hoá từng token ⇒ ổn định số</td><td>Huấn luyện dao động, khó hội tụ</td></tr><tr><td>FFN (2 lớp)</td><td>Biến đổi phi tuyến từng vị trí, “bộ nhớ” tri thức</td><td>Năng lực biểu diễn giảm mạnh</td></tr></table>
+<p class="kl"><b>Chốt:</b> Attention trộn giữa các token, FFN xử lý từng token; residual và LayerNorm giúp xếp chồng nhiều lớp.</p>
+<p class="lk">Liên hệ: A4 · LAB 3</p>
+</div>
+<div class="it">
+<h3 id="s27">Logits vs xác suất; softmax vs sigmoid; argmax vs sampling</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Logit là gì, khác xác suất thế nào?</i> · <i>Khi nào dùng softmax, khi nào sigmoid?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Logits</th><th>Softmax</th><th>Sigmoid</th></tr><tr><td>Miền giá trị</td><td>(−∞, +∞)</td><td>(0, 1), tổng = 1</td><td>(0, 1) từng giá trị độc lập</td></tr><tr><td>Dùng cho</td><td>Đầu ra thô của lớp cuối</td><td>Chọn 1 trong nhiều lớp (từ kế tiếp)</td><td>Nhiều nhãn độc lập / 2 lớp</td></tr><tr><td>Sau đó</td><td>softmax/log_softmax</td><td>argmax (greedy) hoặc sampling</td><td>Ngưỡng 0.5</td></tr></table>
+<p class="kl"><b>Chốt:</b> Loss CE trong PyTorch nhận logits trực tiếp (tự làm log_softmax) để ổn định số.</p>
+<p class="lk">Liên hệ: A0 · mọi lab</p>
+</div>
+<div class="it">
+<h3 id="s28">One-hot vs embedding; ký tự vs từ vs subword</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Vì sao dùng embedding thay one-hot?</i> · <i>So sánh tokenizer mức ký tự, từ, subword.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Ký tự (LAB 1)</th><th>Từ</th><th>Subword BPE/WordPiece (LAB 3–6)</th></tr><tr><td>Kích thước vocab</td><td>Rất nhỏ (27, 71)</td><td>Rất lớn</td><td>Vừa (vài chục nghìn)</td></tr><tr><td>Từ lạ (OOV)</td><td>Không có</td><td>Nhiều ⇒ [UNK]</td><td>Ghép từ mảnh, gần như không có</td></tr><tr><td>Độ dài chuỗi</td><td>Dài</td><td>Ngắn</td><td>Vừa</td></tr><tr><td>Ý nghĩa</td><td>Mỗi đơn vị ít nghĩa</td><td>Nhiều nghĩa</td><td>Cân bằng</td></tr></table>
+<p class="kl"><b>Chốt:</b> One-hot thưa, không thể hiện độ giống nhau; embedding dày, học được (vua − nam + nữ ≈ hoàng hậu) và = one-hot × W.</p>
+<p class="lk">Liên hệ: A0 · LAB 1, 5</p>
+</div>
+<div class="it">
+<h3 id="s29">Loss vs metric; loss vs perplexity; log₂ vs log₁₀ vs ln</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Vì sao train theo loss nhưng báo cáo BLEU/EM?</i> · <i>Perplexity liên hệ loss thế nào?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Loss (CE)</th><th>Metric (BLEU, EM, F1…)</th><th>Perplexity</th></tr><tr><td>Mục đích</td><td>Tối ưu bằng gradient</td><td>Đo đúng điều người dùng quan tâm</td><td>Diễn giải loss của LM</td></tr><tr><td>Khả vi</td><td>Có</td><td>Thường không</td><td>—</td></tr><tr><td>Công thức</td><td>−log p(đúng)</td><td>So khớp với đáp án</td><td>e<sup>loss ln</sup> = 2<sup>loss bit</sup></td></tr><tr><td>Đơn vị log</td><td>ln: nat; log₂: bit; log₁₀</td><td>—</td><td>Phải cùng cơ số</td></tr></table>
+<p class="kl"><b>Chốt:</b> Loss để học, metric để đánh giá; ln p = 2.302585·log₁₀ p = 0.693147·log₂ p.</p>
+<p class="lk">Liên hệ: A10 · Buổi 2, 3, 5</p>
+</div>
+<div class="it">
+<h3 id="s30">Train vs validation vs test</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Ý nghĩa của từng tập dữ liệu.</i> · <i>Vì sao chọn checkpoint theo tập validation?</i></p>
+<table class="t cmp"><tr><th>Tập</th><th>Công dụng</th><th>Lab</th></tr><tr><td>Train</td><td>Cập nhật trọng số</td><td>Mọi lab</td></tr><tr><td>Validation</td><td>Chọn siêu tham số, early stopping, load_best</td><td>LAB 5 (82 cặp), LAB 3b</td></tr><tr><td>Test</td><td>Đánh giá cuối, chỉ dùng 1 lần</td><td>LAB 3b, 4.2, 6</td></tr></table>
+<p class="kl"><b>Chốt:</b> Chọn mô hình bằng test là gian lận (rò rỉ): con số báo cáo sẽ lạc quan.</p>
+<p class="lk">Liên hệ: A10 · LAB 3b, 5, 6</p>
+</div>
+<div class="it">
+<h3 id="s31">Warmup vs scheduler vs clip gradient</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Công dụng của warmup, lịch lr và clip gradient.</i></p>
+<table class="t cmp"><tr><th>Kỹ thuật</th><th>Công dụng</th><th>Lab</th></tr><tr><td>Warmup</td><td>Tăng lr từ 0 trong vài trăm bước đầu, tránh bước quá lớn khi gradient còn nhiễu</td><td>LAB 5 (100 bước), LAB 4.2 (10%)</td></tr><tr><td>Lịch giảm lr (linear/cosine)</td><td>Giảm lr về cuối để hội tụ mịn</td><td>LAB 5 cosine, LAB 6 linear</td></tr><tr><td>Clip gradient</td><td>Giới hạn độ lớn gradient, chống bùng nổ</td><td>LAB 1.1 (giá trị ±5), LAB 3b, 4.2 (norm 1.0)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Warmup và scheduler điều khiển lr theo thời gian; clip giới hạn từng bước cập nhật.</p>
+<p class="lk">Liên hệ: A8 · LAB 1, 4, 5, 6</p>
+</div>
+<div class="it">
+<h3 id="s32">Biểu diễn câu: [CLS] vs mean pooling vs token cuối</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Lấy vector đại diện cho câu bằng cách nào? So sánh (Bài 6, Bài 8).</i></p>
+<table class="t cmp"><tr><th>Cách</th><th>Dùng khi</th><th>Ghi chú</th></tr><tr><td>Vector [CLS]</td><td>BERT phân loại câu (Bài 6)</td><td>CLS nhìn mọi từ qua self-attention</td></tr><tr><td>Trung bình các token</td><td>Embedding câu cho tìm kiếm / RAG</td><td>Ổn định, không cần token đặc biệt</td></tr><tr><td>Token cuối</td><td>GPT (Bài 8)</td><td>Causal mask: chỉ token cuối đã nhìn thấy cả câu</td></tr></table>
+<p class="kl"><b>Chốt:</b> Chọn vị trí nào đã “nhìn” được toàn câu: hai chiều thì CLS hoặc trung bình, một chiều thì token cuối.</p>
+<p class="lk">Liên hệ: A6, A7 · Bài 6, 8</p>
+</div>
+<div class="it">
+<h3 id="s33">h (RNN) vs c (LSTM) vs vector ngữ cảnh (attention)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Phân biệt hidden state, cell state và context vector.</i></p>
+<table class="t cmp"><tr><th>Khái niệm</th><th>Ý nghĩa</th><th>Gặp ở</th></tr><tr><td>Hidden state h<sub>t</sub></td><td>Tóm tắt quá khứ tới bước t, dùng để dự đoán</td><td>RNN, LSTM, GRU</td></tr><tr><td>Cell state c<sub>t</sub></td><td>“Băng chuyền” trí nhớ dài hạn, sửa bằng cổng</td><td>LSTM</td></tr><tr><td>Context vector c<sub>t</sub></td><td>Tổng có trọng số các h<sub>i</sub> encoder tại bước giải mã t</td><td>Seq2seq attention (Buổi 3, LAB 2)</td></tr></table>
+<p class="kl"><b>Chốt:</b> h là trí nhớ làm việc, c (LSTM) là trí nhớ dài hạn, context vector là thứ decoder “đọc lại” từ nguồn.</p>
+<p class="lk">Liên hệ: A2, A3</p>
+</div>
+<h2 id="p4" class="pb">IV · Độ đo</h2>
+<div class="it">
+<h3 id="s34">Perplexity vs BLEU vs chrF vs ROUGE vs EM/F1</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh các độ đo trong môn học.</i> · <i>Vì sao LAB 6 dùng thêm chrF?</i></p>
+<table class="t cmp"><tr><th>Độ đo</th><th>Đo gì</th><th>Tốt khi</th><th>Dùng cho</th><th>Lab</th></tr><tr><td>Perplexity</td><td>Mức “bối rối” của LM</td><td>Thấp</td><td>Mô hình ngôn ngữ</td><td>LAB 5</td></tr><tr><td>BLEU</td><td>Precision n-gram 1–4 từ × phạt ngắn (BP)</td><td>Cao</td><td>Dịch máy</td><td>LAB 2, 3, 6</td></tr><tr><td>chrF</td><td>F-score n-gram ký tự</td><td>Cao</td><td>Dịch, câu ngắn, tiếng ít tài nguyên</td><td>LAB 6</td></tr><tr><td>ROUGE</td><td>Recall n-gram</td><td>Cao</td><td>Tóm tắt</td><td>—</td></tr><tr><td>EM / F1</td><td>Khớp nguyên văn / trùng token</td><td>Cao</td><td>Hỏi đáp trích xuất</td><td>LAB 3b, 4.2</td></tr></table>
+<p class="kl"><b>Chốt:</b> Chọn độ đo theo đầu ra: phân phối ⇒ PPL; câu dịch ⇒ BLEU/chrF; tóm tắt ⇒ ROUGE; span ⇒ EM/F1.</p>
+<p class="lk">Liên hệ: A10</p>
+</div>
+<div class="it">
+<h3 id="s35">EM vs F1; corpus BLEU vs sentence BLEU; precision vs recall</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Vì sao EM luôn ≤ F1?</i> · <i>corpus_bleu khác trung bình BLEU từng câu?</i> · <i>Ngưỡng kiểm tra chính tả cao/thấp ảnh hưởng gì?</i></p>
+<table class="t cmp"><tr><th>Cặp</th><th>Khác nhau</th><th>Ví dụ trong lab</th></tr><tr><td>EM vs F1</td><td>EM: đúng nguyên văn mới tính 1; F1: cho điểm phần trùng</td><td>LAB 4.2: EM 68,67 &lt; F1 76,22</td></tr><tr><td>Corpus vs sentence BLEU</td><td>Corpus gộp đếm cả tập rồi tính; sentence tính từng câu rồi lấy trung bình (câu ngắn dễ ra 0)</td><td>LAB 6 corpus_bleu; LAB 2 từng câu</td></tr><tr><td>Precision vs recall</td><td>Precision: báo lỗi có đúng không; recall: có bắt đủ lỗi không</td><td>LAB 4.1: ngưỡng cao ⇒ recall ↑ precision ↓ (báo nhầm “mì”)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Mỗi cặp đánh đổi giữa nghiêm khắc và khoan dung; báo cáo cả hai để thấy đủ.</p>
+<p class="lk">Liên hệ: A10 · LAB 4, 6</p>
+</div>
+<h2 id="p5" class="pb">V · So sánh giữa các LAB</h2>
+<div class="it">
+<h3 id="s36">LAB 1.1 (numpy) vs LAB 1.2 (PyTorch)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh hai cách cài đặt mô hình ngôn ngữ ký tự trong LAB 1.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>LAB 1.1</th><th>LAB 1.2</th></tr><tr><td>Dữ liệu</td><td>Tên khủng long, vocab 27</td><td>Họ người Đức, vocab 71, pad trái 30</td></tr><tr><td>Mô hình</td><td>RNN 1 tầng, n_a 50, tự viết</td><td>Embedding 200 → LSTM 2 tầng 256 → Linear</td></tr><tr><td>Gradient</td><td>Tự viết BPTT + clip ±5</td><td>autograd (loss.backward())</td></tr><tr><td>Optimizer</td><td>SGD lr 0.01, 1 tên mỗi bước</td><td>Adam 1e-4, batch 256, 300 epoch</td></tr><tr><td>PAD</td><td>Không cần</td><td>ignore_index = 0</td></tr></table>
+<p class="kl"><b>Chốt:</b> 1.1 để hiểu bên trong; 1.2 là cách làm thực tế: framework lo gradient, batch, GPU.</p>
+<p class="lk">Liên hệ: LAB 1</p>
+</div>
+<div class="it">
+<h3 id="s37">LAB 2 (GRU + attention) vs LAB 3a (Transformer) cho dịch máy</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh hai mô hình dịch máy trong LAB 2 và LAB 3a.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>LAB 2</th><th>LAB 3a</th></tr><tr><td>Kiến trúc</td><td>Encoder/decoder GRU + additive attention</td><td>nn.Transformer 3 + 3 lớp, 8 head, emb 256</td></tr><tr><td>Cặp ngôn ngữ</td><td>Anh–Catalan (TODO: Đức–Anh)</td><td>Anh → Đức (tokenizer opus-mt-en-de)</td></tr><tr><td>Tokenizer</td><td>Mức từ, tự xây</td><td>Subword pretrained</td></tr><tr><td>Xử lý</td><td>Tuần tự</td><td>Song song, cần mask + PE</td></tr><tr><td>Loss</td><td>NLLLoss sau log_softmax</td><td>CrossEntropyLoss(ignore_index=pad)</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cùng bài toán, cùng teacher forcing; Transformer thay vòng lặp bằng attention nên song song và nhìn xa tốt hơn.</p>
+<p class="lk">Liên hệ: LAB 2, LAB 3</p>
+</div>
+<div class="it">
+<h3 id="s38">LAB 3a/3b (tự train) vs LAB 3c (MarianMT)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Vì sao LAB 3c dịch tốt hơn hẳn LAB 3a?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>3a / 3b</th><th>3c</th></tr><tr><td>Khởi tạo</td><td>Ngẫu nhiên</td><td>Helsinki-NLP/opus-mt-en-vi đã train</td></tr><tr><td>Việc cần làm</td><td>Viết mô hình, mask, vòng train</td><td>Tokenize, DataLoader, from_pretrained, generate</td></tr><tr><td>Giải mã</td><td>3a: argmax khi đánh giá; 3b: chọn span start/end</td><td>Beam search 5</td></tr><tr><td>Chất lượng</td><td>Thấp (3b: EM 1,25%)</td><td>Dùng được ngay</td></tr></table>
+<p class="kl"><b>Chốt:</b> Khác biệt chính là pre-training, không phải kiến trúc (MarianMT cũng là Transformer enc–dec).</p>
+<p class="lk">Liên hệ: LAB 3</p>
+</div>
+<div class="it">
+<h3 id="s39">LAB 4.1 (kiểm tra chính tả) vs LAB 4.2 (hỏi đáp)</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh cách dùng PhoBERT ở LAB 4.1 và 4.2.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>4.1</th><th>4.2</th></tr><tr><td>Đầu</td><td>Giữ nguyên đầu MLM</td><td>Thay bằng đầu QA (start/end), khởi tạo mới</td></tr><tr><td>Huấn luyện</td><td>Không (zero-shot)</td><td>Fine-tune toàn bộ</td></tr><tr><td>Cách dùng</td><td>Che từng từ, đọc xác suất từ gốc</td><td>Ghép câu hỏi + ngữ cảnh, dự đoán span</td></tr><tr><td>Đánh giá</td><td>Precision/recall theo ngưỡng</td><td>EM 68,67, F1 76,22</td></tr></table>
+<p class="kl"><b>Chốt:</b> 4.1 tận dụng đúng mục tiêu pretrain (MLM); 4.2 chuyển giao sang tác vụ mới bằng fine-tune.</p>
+<p class="lk">Liên hệ: LAB 4</p>
+</div>
+<div class="it">
+<h3 id="s40">LAB 5 (GPT-2) vs LAB 6 (BARTpho): quy trình fine-tune</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh quy trình fine-tune ở LAB 5 và LAB 6.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>LAB 5</th><th>LAB 6</th></tr><tr><td>Mô hình</td><td>AutoModelForCausalLM</td><td>AutoModelForSeq2SeqLM</td></tr><tr><td>Dữ liệu</td><td>Một chuỗi: &lt;KIEU&gt;&lt;LB&gt; cặp thơ &lt;/LB&gt;</td><td>Cặp (tay → viet)</td></tr><tr><td>Nhãn</td><td>labels = input_ids (collator mlm=False)</td><td>labels = câu đích (text_target), PAD → −100</td></tr><tr><td>Trainer</td><td>Trainer</td><td>Seq2SeqTrainer, predict_with_generate</td></tr><tr><td>Chọn checkpoint</td><td>eval_loss (PPL)</td><td>sacreBLEU, early stopping 3</td></tr><tr><td>Siêu tham số</td><td>lr 5e-5, batch 1 × 4, cosine</td><td>lr 2e-5, batch 16, 5 epoch, wd 0.01</td></tr><tr><td>Sinh</td><td>Sampling T 0.9, top-p 0.95</td><td>generate khi đánh giá</td></tr></table>
+<p class="kl"><b>Chốt:</b> Decoder-only gộp nguồn và đích thành một chuỗi; encoder–decoder tách nguồn (input) và đích (labels).</p>
+<p class="lk">Liên hệ: LAB 5, LAB 6</p>
+</div>
+<div class="it">
+<h3 id="s41">LAB 3b vs LAB 4.2: cùng bài hỏi đáp tiếng Việt</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>Cùng QA tiếng Việt, vì sao kết quả chênh lệch lớn?</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>LAB 3b</th><th>LAB 4.2</th></tr><tr><td>Mô hình</td><td>Encoder 6 lớp tự train</td><td>PhoBERT-base pretrained</td></tr><tr><td>Tokenizer</td><td>Regex tự viết, vocab 19 285</td><td>BPE của PhoBERT</td></tr><tr><td>Văn bản dài</td><td>Sliding window, doc_stride 96</td><td>truncation only_second, max 256</td></tr><tr><td>Kết quả</td><td>EM 1,25%, F1 11,5%</td><td>EM 68,67%, F1 76,22%</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cùng đầu ra start/end; chênh lệch đến từ tri thức ngôn ngữ có sẵn của PhoBERT.</p>
+<p class="lk">Liên hệ: LAB 3, LAB 4</p>
+</div>
+<h2 id="p6" class="pb">VI · So sánh các bài tính tay</h2>
+<div class="it">
+<h3 id="s42">Buổi 2 vs Buổi 3 vs Buổi 4</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh cách tính ở RNN, seq2seq attention và self-attention.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Buổi 2 (RNN)</th><th>Buổi 3 (seq2seq)</th><th>Buổi 4 (self-attention)</th></tr><tr><td>Đầu vào</td><td>One-hot ký tự</td><td>One-hot, encoder + decoder RNN</td><td>Embedding từ WE</td></tr><tr><td>Công thức chính</td><td>h = tanh(Wxh·x + Whh·h + b)</td><td>α = softmax(h<sub>dec</sub>·h<sub>enc</sub>)</td><td>α = softmax(q·k/√3), z = Σα·v</td></tr><tr><td>Tham số attention</td><td>Không</td><td>Không (dot)</td><td>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></td></tr><tr><td>Hỏi</td><td>Loss cộng dồn (log₂)</td><td>Loss 2 từ đầu (log₁₀)</td><td>Vector z của “Tôi”</td></tr><tr><td>Đáp số</td><td>4.993867 / 5.009183</td><td>1.936460 / 1.445374</td><td>z₁ = 0.660384 …</td></tr></table>
+<p class="kl"><b>Chốt:</b> Đi từ nhớ tuần tự (RNN) → nhìn lại nguồn (attention) → mọi từ nhìn nhau (self-attention).</p>
+<p class="lk">Liên hệ: Buổi 2–4 (docx đã in)</p>
+</div>
+<div class="it">
+<h3 id="s43">Buổi 5 vs Bài 6 vs Bài 7 vs Bài 8</h3>
+<p class="lk"><b>Đề có thể hỏi:</b> <i>So sánh MLM, phân loại bằng [CLS] và GPT trong các bài tính tay.</i></p>
+<table class="t cmp"><tr><th>Tiêu chí</th><th>Buổi 5 (MLM)</th><th>Bài 6 (BERT CLS)</th><th>Bài 7 (GPT)</th><th>Bài 8 (causal)</th></tr><tr><td>Query</td><td>Vị trí [MASK]</td><td>[CLS]</td><td>MASK chờ sinh (vector 0)</td><td>Token cuối</td></tr><tr><td>Nhìn</td><td>Cả câu</td><td>Cả câu</td><td>Các token trước + MASK</td><td>Chỉ bên trái (độ dài 6)</td></tr><tr><td>Lớp ra</td><td>Wy·z → vocab</td><td>Output 2×3 → pos/neg</td><td>W<sub>O</sub>ᵀz → 6 token</td><td>W<sub>O</sub>ᵀz → 6 token</td></tr><tr><td>Log</td><td>ln</td><td>ln</td><td>log₁₀</td><td>log₁₀</td></tr><tr><td>Đáp số</td><td>7.129062</td><td>0.821289</td><td>0.922333; 0.782808; 0.905476</td><td>0.823919; 0.777924; 0.828053</td></tr></table>
+<p class="kl"><b>Chốt:</b> Cùng khung self-attention → logit → softmax → −log p; khác ở vị trí làm query và phạm vi được nhìn.</p>
+<p class="lk">Liên hệ: Buổi 5 · Bài 6–8</p>
+</div>

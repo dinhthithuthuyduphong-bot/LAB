@@ -25,7 +25,7 @@ for i in sorted(set(re.findall(r'class="pg" data-id="([^"]+)"', t))):
     hit = [n + 1 for n, p in enumerate(pages) if h in p]
     if not hit:
         sys.exit(f"heading not found in PDF: {i} {h!r}")
-    found[i] = hit[0]
+    found[i] = hit[-1]   # last hit: the table of contents also repeats titles
 t = re.sub(r'<span class="pg" data-id="([^"]+)">[^<]*</span>',
            lambda m: f'<span class="pg" data-id="{m.group(1)}"> tr.{found[m.group(1)]}</span>', t)
 open(src, "w", encoding="utf-8").write(t)

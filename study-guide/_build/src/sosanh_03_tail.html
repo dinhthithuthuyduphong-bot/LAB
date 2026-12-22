@@ -1,0 +1,14 @@
+</main>
+<script>
+const rootEl = document.documentElement;
+try { const t = localStorage.getItem("llm-theme"); if (t) rootEl.setAttribute("data-theme", t); } catch (e) {}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = rootEl.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark"; rootEl.setAttribute("data-theme", next);
+  try { localStorage.setItem("llm-theme", next); } catch (e) {}
+});
+const pr = document.getElementById("printBtn");
+if (pr) pr.addEventListener("click", () => window.print());
+</script>
+</body>
+</html>

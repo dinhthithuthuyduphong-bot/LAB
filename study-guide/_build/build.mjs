@@ -17,6 +17,7 @@ const pages = {
   "checklist.html": ["checklist_01"],
   "tongon.html": ["tongon_01"],
   "phongthi.html": ["phongthi_01_head","phongthi_02_labs_a","phongthi_03_labs_b","phongthi_04_ex","phongthi_05_tail"],
+  "sosanh.html": ["sosanh_01_head","sosanh_02_body","sosanh_03_tail"],
 };
 
 const decode = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");

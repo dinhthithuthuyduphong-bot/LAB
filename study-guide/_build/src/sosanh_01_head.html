@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câu hỏi so sánh LLM</title>
+<meta name="description" content="Tài liệu in bổ sung cho phòng thi môn Mô hình ngôn ngữ lớn: các câu so sánh hay gặp (mô hình, kỹ thuật huấn luyện, giải mã, độ đo, các LAB, các bài tính tay) kèm bảng tiêu chí và câu chốt.">
+<style>
+:root{--text:#111;--muted:#555;--line:#c9c9c9;--soft:#f3f3f1;--accent:#1f4e8c;--bg:#fafaf8;--surface:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}}
+:root[data-theme="dark"]{--text:#e8e8e4;--muted:#a8a8a0;--line:#44463f;--soft:#26282a;--accent:#86b2ee;--bg:#161716;--surface:#1e1f1d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 "DejaVu Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:920px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar a,.bar button{font:inherit;font-size:13.5px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);text-decoration:none;cursor:pointer}
+.bar a.pdf{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.bar .sp{flex:1}
+main{max-width:920px;margin:0 auto;padding:12px 16px 60px;background:var(--surface)}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:18px;margin:22px 0 6px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent)}
+h3{font-size:15.5px;margin:14px 0 4px}
+h4{font-size:14px;margin:10px 0 3px}
+h5{font-size:13.5px;margin:8px 0 2px;font-style:italic}
+p{margin:4px 0}
+ul,ol{margin:3px 0;padding-left:20px}
+li{margin:1px 0}
+a{color:var(--accent)}
+code,pre{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.88em;background:var(--soft);padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-size:12px;line-height:1.38;background:var(--soft);border-left:3px solid var(--accent);padding:6px 8px;margin:5px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;margin:5px 0;font-size:13px;max-width:100%}
+th,td{border:1px solid var(--line);padding:2px 6px;vertical-align:top;text-align:left}
+th{background:var(--soft)}
+.tw{overflow-x:auto}
+.pg{color:var(--muted);font-size:.85em;white-space:nowrap}
+.prt{font-style:italic}
+table.hint td:first-child{min-width:34%}
+@media print{table.hint{break-inside:auto} table.hint tr{break-inside:avoid} table.hint tr.grp{break-after:avoid}}
+table.hint tr.grp td{background:var(--soft);font-weight:700;color:var(--accent)}
+@media screen and (max-width:640px){table.t,table.m{display:block;overflow-x:auto}}
+.toc{columns:2;column-gap:24px;font-size:13.5px;margin:6px 0}
+.toc a{text-decoration:none}
+.box{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:1px 10px;font-size:13.5px}
+.kv b{white-space:nowrap}
+.qa{margin:3px 0 3px;padding-left:0;list-style:none}
+.qa li{margin:3px 0;padding-left:14px;text-indent:-14px}
+.qa li b:first-child{color:var(--accent)}
+.f{background:var(--soft);padding:2px 8px;margin:4px 0;border-radius:4px;overflow-x:auto}
+.note{font-size:13px;color:var(--muted)}
+.ans{border-left:3px solid #2f7d4f;padding:3px 8px;margin:6px 0;background:var(--soft)}
+.res{font-weight:600;margin:2px 0 6px}
+.sub{margin:6px 0 0}
+ul.calc{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12px;list-style:none;padding-left:8px;margin:2px 0}
+ul.calc li{margin:0}
+.mats{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}
+table.m{font-size:12px}
+table.m caption{font-weight:600;text-align:left;font-size:12.5px}
+table.t{font-size:12px}
+.pb{break-before:page}
+.theme{position:fixed;right:14px;bottom:14px;z-index:6;font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+@media (max-width:640px){.toc{columns:1}.kv{grid-template-columns:minmax(0,1fr)}.kv b{white-space:normal}}
+@page{size:A4;margin:11mm 10mm 12mm 10mm}
+@media print{
+  :root{--text:#000;--muted:#333;--line:#999;--soft:#f2f2f2;--accent:#1f4e8c;--bg:#fff;--surface:#fff}
+  .bar,.theme,.noprint{display:none!important}
+  body{font-size:9.6pt;line-height:1.32;background:#fff}
+  main{max-width:none;padding:0}
+  h1{font-size:15pt} h2{font-size:12.5pt;margin:10px 0 4px} h3{font-size:10.8pt;margin:8px 0 2px} h4{font-size:10pt;margin:6px 0 2px} h5{font-size:9.8pt;margin:5px 0 1px}
+  pre{font-size:7.9pt;line-height:1.25;padding:3px 6px;break-inside:avoid}
+  table{font-size:8.6pt} table.m,table.t{font-size:8pt}
+  ul.calc{font-size:8pt}
+  .box,.f,table{break-inside:avoid}
+  h2,h3,h4,h5{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+table.cmp td:first-child{font-weight:600;white-space:nowrap}
+table.cmp th:first-child{width:16%}
+p.kl{margin:3px 0 2px;padding:3px 8px;border-left:3px solid var(--accent);background:var(--soft)}
+p.lk{margin:1px 0 8px;color:var(--muted);font-size:.92em}
+@media print{p.kl{padding:2px 6px} table.cmp td:first-child{white-space:normal} .it{break-inside:avoid}}
+@media screen and (max-width:640px){table.cmp td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a href="index.html">← Bài giảng</a>
+  <a href="phongthi.html">Tài liệu phòng thi</a>
+  <span class="sp"></span>
+  <a class="pdf" href="sosanh.pdf" download>⬇ Tải PDF để in (nhẹ)</a>
+  <button type="button" onclick="window.print()">In trực tiếp</button>
+</div></div>
+<button class="theme" id="themeToggle" type="button">◐ Giao diện</button>
+<main>
